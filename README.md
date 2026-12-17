@@ -69,6 +69,11 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 | ![Painel da vila](docs/prints/3_painel_da_vila.png) | ![Registro de casa](docs/prints/5_registro_de_casa.png) |
 | ![Quadro de pedidos](docs/prints/6_quadro_de_pedidos.png) | ![Pedido aceito](docs/prints/7_pedido_aceito.png) |
 
+As fichas têm moldura de madeira e pergaminho, com o aldeão de corpo inteiro no retrato e as necessidades em
+ícones. Numa tela com altura de sobra, a ficha do cidadão põe a família embaixo do perfil:
+
+![Ficha em tela alta](docs/prints/9_ficha_em_tela_alta.png)
+
 ## Compatibilidade
 
 - **Profissões de outros mods** (como as do Industrial Nexus) funcionam sem nada a fazer: são aldeões

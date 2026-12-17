@@ -52,6 +52,7 @@ import net.villagercivilization.village.VillageContent;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -128,6 +129,17 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.clickScreenButton("villagercivilization.request.button.deliver");
             context.waitTicks(20);
             context.takeScreenshot("8_pedido_entregue");
+            context.runOnClient(client -> client.setScreenAndShow(null));
+
+            // Com a interface na escala 1, a ficha tem altura para a família ficar embaixo do perfil.
+            context.runOnClient(client -> {
+                client.options.guiScale().set(1);
+                client.resizeGui();
+            });
+            context.waitTicks(10);
+            context.setScreen(() -> new CitizenSheetScreen(sheets.citizen()));
+            context.waitTicks(5);
+            context.takeScreenshot("9_ficha_em_tela_alta");
             context.runOnClient(client -> client.setScreenAndShow(null));
         }
     }
@@ -251,7 +263,11 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             child.setPersistenceRequired();
             level.addFreshEntity(child);
         }
-        ReputationService.apply(player, ReputationAction.ATTACK_VILLAGER, second, second);
+        // Vários feitos, bons e maus, para a lista de lembranças ter o que rolar.
+        for (ReputationAction action : List.of(ReputationAction.GIVE_FOOD, ReputationAction.STEAL_CROP,
+                ReputationAction.DEFEND_VILLAGE, ReputationAction.KILL_GOLEM, ReputationAction.ATTACK_VILLAGER)) {
+            ReputationService.apply(player, action, second, second);
+        }
         // Um ofício para o marido, para o quadro ter o que pedir.
         first.setVillagerData(first.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.LIBRARIAN));
 
@@ -260,7 +276,7 @@ public class ScreenshotClientTest implements FabricClientGameTest {
                 Villages.assign(level, mob, false);
             }
         }
-        return new Sheets(CitizenSheetPayload.of(a, player.getUUID(), level.getGameTime(), registry),
+        return new Sheets(CitizenSheetPayload.of(a, first.getId(), player.getUUID(), level.getGameTime(), registry),
                 HouseSheetPayload.of(house, registry),
                 VillageSheetPayload.of(village, registry, player, server));
     }

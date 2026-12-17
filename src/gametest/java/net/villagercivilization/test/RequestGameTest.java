@@ -115,9 +115,8 @@ public class RequestGameTest {
             Villages.assign(level, guard, false);
             RequestData hunt = Requests.generate(registry, village, level.getRandom(), now).orElse(null);
             helper.assertTrue(hunt != null && hunt.kind() == RequestData.Kind.SLAY, "o guarda pede abates");
-            boolean zombies = hunt.target().equals("minecraft:zombie");
-            if (!zombies) {
-                // Para o teste não depender do sorteio: fica o pedido de zumbis.
+            // Para o teste não depender do sorteio: sorteia de novo até sair o pedido de zumbis.
+            for (int tries = 0; tries < 60 && !hunt.target().equals("minecraft:zombie"); tries++) {
                 hunt.setState(RequestData.State.CANCELLED);
                 hunt = Requests.generate(registry, village, level.getRandom(), now).orElseThrow();
             }

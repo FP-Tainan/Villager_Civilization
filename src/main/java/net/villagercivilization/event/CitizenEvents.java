@@ -109,7 +109,7 @@ public final class CitizenEvents {
 
         if (player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()) {
             if (ServerPlayNetworking.canSend(player, CitizenSheetPayload.TYPE)) {
-                ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, player.getUUID(), level.getGameTime(),
+                ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, target.getId(), player.getUUID(), level.getGameTime(),
                         CitizenRegistry.get(level.getServer())));
             }
             return InteractionResult.SUCCESS;

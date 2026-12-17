@@ -28,12 +28,12 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                                   String favoriteActivity, Needs needs, int reputation,
                                   List<String> friends, List<MemoryLine> memories,
                                   int house, String partner, List<String> parents, List<String> children,
-                                  String village) implements CustomPacketPayload {
+                                  String village, int entityId) implements CustomPacketPayload {
 
     /** Amizade mínima com outro cidadão para ele aparecer na ficha como amigo. */
     public static final int FRIEND_THRESHOLD = 10;
     public static final int MAX_FRIENDS = 3;
-    public static final int MAX_MEMORIES = 4;
+    public static final int MAX_MEMORIES = 12;
     /** O valor de {@link #house} para quem não tem casa. */
     public static final int HOMELESS = 0;
 
@@ -54,7 +54,8 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
     public static final StreamCodec<RegistryFriendlyByteBuf, CitizenSheetPayload> CODEC =
             StreamCodec.ofMember(CitizenSheetPayload::write, CitizenSheetPayload::read);
 
-    public static CitizenSheetPayload of(CitizenProfile profile, UUID viewer, long gameTime, CitizenRegistry registry) {
+    /** @param entityId o id de rede da entidade do cidadão, para o cliente desenhar o retrato dele */
+    public static CitizenSheetPayload of(CitizenProfile profile, int entityId, UUID viewer, long gameTime, CitizenRegistry registry) {
         List<String> friends = profile.social().relations().entrySet().stream()
                 .filter(entry -> entry.getValue() >= FRIEND_THRESHOLD)
                 .sorted(Map.Entry.<UUID, Integer>comparingByValue(Comparator.reverseOrder()))
@@ -86,7 +87,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 profile.home().house().flatMap(registry::findHouse).map(HouseData::number).orElse(HOMELESS),
                 profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),
                 names(registry, profile.home().parents()), names(registry, profile.home().children()),
-                profile.home().village().flatMap(registry::findVillage).map(VillageData::name).orElse(""));
+                profile.home().village().flatMap(registry::findVillage).map(VillageData::name).orElse(""), entityId);
     }
 
     /** Só o primeiro nome: pais e filhos quase sempre têm o sobrenome do dono da ficha. */
@@ -124,6 +125,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
         writeStrings(buf, parents);
         writeStrings(buf, children);
         buf.writeUtf(village);
+        buf.writeVarInt(entityId);
     }
 
     private static CitizenSheetPayload read(RegistryFriendlyByteBuf buf) {
@@ -132,7 +134,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 new Needs(buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte()),
                 buf.readByte(), readStrings(buf),
                 readList(buf, b -> new MemoryLine(b.readUtf(), b.readUtf(), b.readUtf(), b.readUtf())),
-                buf.readVarInt(), buf.readUtf(), readStrings(buf), readStrings(buf), buf.readUtf());
+                buf.readVarInt(), buf.readUtf(), readStrings(buf), readStrings(buf), buf.readUtf(), buf.readVarInt());
     }
 
     private static void writeStrings(RegistryFriendlyByteBuf buf, List<String> values) {

@@ -155,7 +155,7 @@ public class CitizenGameTest {
         helper.assertValueEqual(hurt.reputationOf(player.getUUID()), -25, "opinião da vítima não muda");
 
         // A ficha de quem ouviu mostra a lembrança, com quem contou.
-        CitizenSheetPayload sheet = CitizenSheetPayload.of(heard, player.getUUID(), level.getGameTime(), CitizenRegistry.get(level.getServer()));
+        CitizenSheetPayload sheet = CitizenSheetPayload.of(heard, 0, player.getUUID(), level.getGameTime(), CitizenRegistry.get(level.getServer()));
         helper.assertValueEqual(sheet.memories().size(), 1, "lembranças na ficha");
         helper.assertValueEqual(sheet.memories().getFirst().teller(), saw.firstName(), "quem contou, na ficha");
         helper.assertValueEqual(sheet.memories().getFirst().victim(), hurt.fullName(), "vítima, na ficha");
