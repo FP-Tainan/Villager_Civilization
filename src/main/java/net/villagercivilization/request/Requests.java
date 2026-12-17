@@ -1,5 +1,6 @@
 package net.villagercivilization.request;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -21,6 +22,8 @@ import net.villagercivilization.memory.MemorySource;
 import net.villagercivilization.migration.Exploration;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
+import net.villagercivilization.road.Bandits;
+import net.villagercivilization.road.Roads;
 import net.villagercivilization.reputation.ReputationService;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
@@ -58,11 +61,20 @@ public final class Requests {
     public static final int BROKEN_PROMISE = -5;
     /** O motivo do pedido de comida da vila, quando a reserva está baixa. */
     public static final String RESERVE = "reserve";
+    /** Os motivos dos pedidos de estrada e de patrulha, que são da vila e não de uma profissão. */
+    public static final String ROAD = "road";
+    public static final String PATROL = "patrol";
+    private static final String PILLAGER = "minecraft:pillager";
+    private static final String GUARD = "villagercivilization:village_guard";
+    /** Um abate da patrulha conta se foi a até esta distância de um bloco de estrada. */
+    public static final int ROAD_MARGIN = 6;
+    /** As estradas que estão sendo conferidas agora, para um clique repetido não começar outra conferência. */
+    private static final java.util.Set<UUID> CHECKING = new java.util.HashSet<>();
     private static final String BREAD = "minecraft:bread";
 
     /** O resultado de uma ação no quadro; o id é o sufixo de {@code villagercivilization.request.result.<id>}. */
     public enum Result {
-        OK, NOT_OPEN, TOO_MANY, NOT_YOURS, MISSING, NOT_HERE;
+        OK, NOT_OPEN, TOO_MANY, NOT_YOURS, MISSING, NOT_HERE, CHECKING;
 
         public String id() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -130,13 +142,33 @@ public final class Requests {
         List<CitizenProfile> adults = new ArrayList<>(members.stream().filter(member -> member.isAdult(now)).toList());
         VillageStock stock = village.stock();
         List<RequestData> active = active(registry, village);
-        // Cada morador tem um pedido de cada vez no quadro.
-        adults.removeIf(adult -> active.stream().anyMatch(request -> request.requester().equals(adult.id())));
+        // Cada morador tem um pedido de cada vez no quadro. O de estrada não conta: ele é da vila e não
+        // tem prazo, e prenderia quem o assinou para sempre.
+        adults.removeIf(adult -> active.stream().anyMatch(request -> request.kind() != RequestData.Kind.ROAD
+                && request.requester().equals(adult.id())));
         if (!adults.isEmpty() && stock.food() < Economy.reserve(members.size())
                 && active.stream().noneMatch(request -> request.reason().equals(RESERVE))) {
             int amount = Math.clamp(members.size() * 4, 16, 64);
             return Optional.of(create(registry, village, adults.get(random.nextInt(adults.size())),
                     new Template(RequestData.Kind.DELIVER, BREAD, amount, Math.max(6, amount * 24 / 64), 15), RESERVE, now));
+        }
+        // A estrada assaltada pede patrulha; quem pede é um guarda, se houver.
+        boolean roads = village.links().all().stream().anyMatch(link -> !link.sea());
+        if (!adults.isEmpty() && roads && village.links().raided()
+                && active.stream().noneMatch(request -> request.kind() == RequestData.Kind.PATROL)) {
+            CitizenProfile requester = adults.stream().filter(adult -> adult.profession().equals(GUARD)).findFirst()
+                    .orElseGet(() -> adults.get(random.nextInt(adults.size())));
+            return Optional.of(create(registry, village, requester, new Template(RequestData.Kind.PATROL, PILLAGER, 4, 20, 20), PATROL, now));
+        }
+        // Uma vila conhecida, na mesma dimensão e ainda sem ligação: a vila pede a estrada, uma de cada vez.
+        if (!adults.isEmpty() && active.stream().noneMatch(request -> request.kind() == RequestData.Kind.ROAD)) {
+            VillageData unlinked = village.known().stream().map(registry::findVillage).flatMap(Optional::stream)
+                    .filter(other -> other.dimension().equals(village.dimension()) && !Roads.linked(village, other))
+                    .min(java.util.Comparator.comparingDouble(other -> village.distanceSqr(other.centerPos()))).orElse(null);
+            if (unlinked != null) {
+                return Optional.of(create(registry, village, adults.get(random.nextInt(adults.size())),
+                        new Template(RequestData.Kind.ROAD, unlinked.id().toString(), 1, 32, 20), ROAD, now));
+            }
         }
         while (!adults.isEmpty()) {
             CitizenProfile requester = adults.remove(random.nextInt(adults.size()));
@@ -161,7 +193,9 @@ public final class Requests {
         int reserved = village.stock().takeEmeralds(template.emeralds());
         RequestData request = new RequestData(UUID.randomUUID(), village.id(), requester.id(), template.kind(),
                 template.target(), template.amount(), 0, reserved, template.friendship(),
-                reason, RequestData.State.OPEN, Optional.empty(), now, now + OPEN_LIFETIME);
+                reason, RequestData.State.OPEN, Optional.empty(), now,
+                // A estrada leva o tempo que levar (não tem prazo).
+                template.kind() == RequestData.Kind.ROAD ? RequestData.NO_DEADLINE : now + OPEN_LIFETIME);
         registry.addRequest(request);
         return request;
     }
@@ -204,7 +238,9 @@ public final class Requests {
         request.setState(RequestData.State.ACCEPTED);
         request.setAcceptedBy(Optional.of(player.getUUID()));
         request.setProgress(0);
-        request.setDeadline(level.getGameTime() + ACCEPTED_LIFETIME);
+        if (!request.timeless()) {
+            request.setDeadline(level.getGameTime() + ACCEPTED_LIFETIME);
+        }
         registry.setDirty();
         return Result.OK;
     }
@@ -217,7 +253,9 @@ public final class Requests {
         request.setState(RequestData.State.OPEN);
         request.setAcceptedBy(Optional.empty());
         request.setProgress(0);
-        request.setDeadline(level.getGameTime() + OPEN_LIFETIME);
+        if (!request.timeless()) {
+            request.setDeadline(level.getGameTime() + OPEN_LIFETIME);
+        }
         CitizenRegistry.get(level.getServer()).setDirty();
         return Result.OK;
     }
@@ -254,13 +292,82 @@ public final class Requests {
             Exploration.meet(registry, village, found);
             request.setProgress(request.amount());
             giveMap(level, player, found);
+        } else if (request.kind() == RequestData.Kind.ROAD) {
+            Result road = checkRoad(level, registry, player, request);
+            if (road != Result.OK) {
+                return road;
+            }
+            request.setProgress(request.amount());
         } else if (!request.complete()) {
             return Result.MISSING;
+        } else if (request.kind() == RequestData.Kind.PATROL) {
+            registry.findVillage(request.village()).ifPresent(village -> Bandits.patrolled(registry, village, level.getGameTime()));
         }
         request.setState(RequestData.State.DONE);
         reward(level, registry, player, request);
         registry.setDirty();
         return Result.OK;
+    }
+
+    /**
+     * A conferência do pedido de estrada. Se as vilas já estão ligadas, ou as duas têm porto, está
+     * cumprido. Senão, a estrada é conferida aos poucos, e o jogador é avisado quando acabar: se
+     * ela liga as duas vilas, o pedido é pago; se não, ele fica sabendo onde ela para.
+     */
+    private static Result checkRoad(ServerLevel level, CitizenRegistry registry, ServerPlayer player, RequestData request) {
+        VillageData village = registry.findVillage(request.village()).orElse(null);
+        VillageData other = otherVillage(registry, request).orElse(null);
+        if (village == null || other == null) {
+            return Result.MISSING;
+        }
+        if (Roads.linked(village, other)) {
+            return Result.OK;
+        }
+        if (Roads.bothHavePorts(village, other)) {
+            Roads.link(registry, village, other, true, Roads.distance(village, other), List.of());
+            return Result.OK;
+        }
+        if (CHECKING.add(request.id())) {
+            UUID asker = player.getUUID();
+            Roads.survey(level, village, other, (world, survey) -> roadChecked(world, request, village, other, asker, survey));
+        }
+        return Result.CHECKING;
+    }
+
+    private static void roadChecked(ServerLevel level, RequestData request, VillageData village, VillageData other,
+                                    UUID asker, Roads.Survey survey) {
+        CHECKING.remove(request.id());
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(asker);
+        if (!survey.complete()) {
+            if (player != null) {
+                BlockPos stop = survey.closest();
+                player.sendSystemMessage(survey.noStart()
+                        ? Component.translatable("villagercivilization.road.no_start", village.name(), Roads.REACH)
+                        : Component.translatable("villagercivilization.road.incomplete", other.name(), stop.getX(), stop.getY(), stop.getZ()));
+            }
+            return;
+        }
+        Roads.link(registry, village, other, false, survey.length(), survey.path());
+        if (player != null) {
+            player.sendSystemMessage(Component.translatable("villagercivilization.road.complete", village.name(), other.name(), survey.length()));
+            // Quem pediu a conferência ainda tem o pedido: ele é pago agora. Senão, fica pronto para quando voltar.
+            if (isMine(player, request)) {
+                request.setProgress(request.amount());
+                request.setState(RequestData.State.DONE);
+                reward(level, registry, player, request);
+                registry.setDirty();
+            }
+        }
+    }
+
+    /** A vila do alvo de um pedido de estrada. */
+    public static Optional<VillageData> otherVillage(CitizenRegistry registry, RequestData request) {
+        try {
+            return request.kind() == RequestData.Kind.ROAD ? registry.findVillage(UUID.fromString(request.target())) : Optional.empty();
+        } catch (IllegalArgumentException malformed) {
+            return Optional.empty();
+        }
     }
 
     /** O mapa da vila descoberta, que o cartógrafo dá junto com a recompensa (na mesma dimensão). */
@@ -307,16 +414,25 @@ public final class Requests {
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
         for (RequestData request : registry.requests()) {
-            if (request.kind() != RequestData.Kind.SLAY || request.complete() || !isMine(player, request) || !request.target().equals(type)) {
+            boolean patrol = request.kind() == RequestData.Kind.PATROL;
+            if ((request.kind() != RequestData.Kind.SLAY && !patrol) || request.complete() || !isMine(player, request)
+                    || !request.target().equals(type)) {
                 continue;
             }
             VillageData village = registry.findVillage(request.village()).orElse(null);
             if (village == null || !village.dimension().equals(Housing.dimensionOf(level))) {
                 continue;
             }
-            double reach = village.radius() + SLAY_MARGIN;
-            if (village.distanceSqr(victim.blockPosition()) > reach * reach) {
-                continue;
+            if (patrol) {
+                // A patrulha conta os saqueadores de estrada, e qualquer um abatido à beira de uma.
+                if (!victim.entityTags().contains(Bandits.TAG) && !nearRoad(level, victim.blockPosition())) {
+                    continue;
+                }
+            } else {
+                double reach = village.radius() + SLAY_MARGIN;
+                if (village.distanceSqr(victim.blockPosition()) > reach * reach) {
+                    continue;
+                }
             }
             request.setProgress(request.progress() + 1);
             registry.setDirty();
@@ -324,6 +440,15 @@ public final class Requests {
                     request.complete() ? "villagercivilization.request.slay_ready" : "villagercivilization.request.slay_progress",
                     request.progress(), request.amount()));
         }
+    }
+
+    private static boolean nearRoad(ServerLevel level, BlockPos pos) {
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-ROAD_MARGIN, -3, -ROAD_MARGIN), pos.offset(ROAD_MARGIN, 1, ROAD_MARGIN))) {
+            if (level.getBlockState(near).is(Roads.ROAD)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isMine(ServerPlayer player, RequestData request) {
@@ -347,7 +472,9 @@ public final class Requests {
     public static int have(CitizenRegistry registry, ServerPlayer player, RequestData request) {
         return switch (request.kind()) {
             case DELIVER -> count(player, request);
-            case SLAY -> request.progress();
+            case SLAY, PATROL -> request.progress();
+            case ROAD -> registry.findVillage(request.village())
+                    .filter(village -> otherVillage(registry, request).filter(other -> Roads.linked(village, other)).isPresent()).isPresent() ? 1 : 0;
             case DISCOVER -> registry.findVillage(request.village())
                     .flatMap(village -> Exploration.visitedUnknown(registry, village, player)).isPresent() ? 1 : 0;
         };
@@ -423,6 +550,13 @@ public final class Requests {
             // Morreu, a vila sumiu, ou ele se mudou para outra vila: o pedido não tem mais dono.
             if (requester == null || requester.state() != VitalState.ALIVE || registry.findVillage(request.village()).isEmpty()
                     || requester.home().village().filter(request.village()::equals).isEmpty()) {
+                request.setState(RequestData.State.CANCELLED);
+                refund(registry, request);
+                registry.setDirty();
+            } else if (request.kind() == RequestData.Kind.ROAD && request.state() == RequestData.State.OPEN
+                    && otherVillage(registry, request).filter(other -> !registry.findVillage(request.village())
+                    .filter(village -> Roads.linked(village, other)).isPresent()).isEmpty()) {
+                // A outra vila sumiu, ou alguém já fez a ligação: não há mais o que pedir.
                 request.setState(RequestData.State.CANCELLED);
                 refund(registry, request);
                 registry.setDirty();

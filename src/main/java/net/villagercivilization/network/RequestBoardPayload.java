@@ -37,7 +37,7 @@ public record RequestBoardPayload(String village, List<Entry> entries) implement
      * @param target    id do item ou do tipo de entidade
      * @param have      quanto quem olha já tem: itens na mochila, ou abates contados
      * @param status    {@link #OPEN}, {@link #MINE}, {@link #READY} ou {@link #TAKEN}
-     * @param hoursLeft horas de jogo até o prazo
+     * @param hoursLeft horas de jogo até o prazo; negativo, se o pedido não tem prazo
      */
     public record Entry(UUID id, String requester, String profession, String kind, String target, int amount, int have,
                         int emeralds, int friendship, String reason, String status, int hoursLeft) {
@@ -59,9 +59,12 @@ public record RequestBoardPayload(String village, List<Entry> entries) implement
             int have = request.kind() == RequestData.Kind.DELIVER || mine ? Requests.have(registry, viewer, request) : 0;
             String status = request.state() == RequestData.State.OPEN ? OPEN
                     : !mine ? TAKEN : have >= request.amount() ? READY : MINE;
-            entries.add(new Entry(request.id(), requester.fullName(), requester.profession(), request.kind().id(), request.target(),
+            // Para a estrada, o alvo que vai para a tela é o nome da outra vila.
+            String target = request.kind() == RequestData.Kind.ROAD
+                    ? Requests.otherVillage(registry, request).map(VillageData::name).orElse("?") : request.target();
+            entries.add(new Entry(request.id(), requester.fullName(), requester.profession(), request.kind().id(), target,
                     request.amount(), have, request.emeralds(), request.friendship(), request.reason(), status,
-                    (int) Math.max(0, (request.deadline() - now) / 1000)));
+                    request.timeless() ? -1 : (int) Math.max(0, (request.deadline() - now) / 1000)));
         }
         return new RequestBoardPayload(village.name(), entries);
     }
@@ -95,7 +98,7 @@ public record RequestBoardPayload(String village, List<Entry> entries) implement
             buf.writeVarInt(entry.friendship());
             buf.writeUtf(entry.reason());
             buf.writeUtf(entry.status());
-            buf.writeVarInt(entry.hoursLeft());
+            buf.writeInt(entry.hoursLeft());
         }
     }
 
@@ -105,7 +108,7 @@ public record RequestBoardPayload(String village, List<Entry> entries) implement
         List<Entry> entries = new ArrayList<>(size);
         for (int n = 0; n < size; n++) {
             entries.add(new Entry(buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readVarInt()));
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readInt()));
         }
         return new RequestBoardPayload(village, List.copyOf(entries));
     }

@@ -63,6 +63,14 @@ public final class VillageContent {
             new BlockItem(REQUEST_BOARD, new Item.Properties()
                     .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("request_board"))).useBlockDescriptionPrefix()));
 
+    /** O Porto: dentro de uma vila e perto da água, liga-a por mar às outras vilas com porto. */
+    public static final Block PORT = block("port",
+            new net.villagercivilization.road.PortBlock(properties("port").strength(2.5f).sound(BlockSoundSets.WOOD).ignitedByLava()));
+
+    public static final Item PORT_ITEM = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("port"),
+            new BlockItem(PORT, new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("port"))).useBlockDescriptionPrefix()));
+
     /** O Convite de Residência: ligado a uma casa registrada, convida um cidadão a morar nela. */
     public static final Item HOUSE_INVITATION = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("house_invitation"),
             new Item(new Item.Properties().stacksTo(16)
@@ -83,6 +91,7 @@ public final class VillageContent {
             output.accept(HOUSE_INVITATION);
             output.accept(VILLAGE_MARKER_ITEM);
             output.accept(REQUEST_BOARD_ITEM);
+            output.accept(PORT_ITEM);
         });
     }
 

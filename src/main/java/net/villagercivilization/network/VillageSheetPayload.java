@@ -27,7 +27,7 @@ import java.util.List;
  * @param reputation a reputação comunitária de quem está olhando
  * @param food       quantas refeições há no estoque
  * @param emeralds   o tesouro da vila
- * @param known      os nomes das vilas de que esta sabe
+ * @param known      os nomes das vilas de que esta sabe; com "=" na frente, há estrada até ela, e com "~", ligação por mar
  */
 public record VillageSheetPayload(String name, String tier, String founder, int radius, int population, int children,
                                   int houses, int beds, int homeless, int employed, int guards,
@@ -67,7 +67,8 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
                 members.size(), children, houses.size(), beds, homeless, employed, guards,
                 Villages.communityReputation(registry, village, viewer.getUUID()),
                 village.stock().food(), village.stock().emeralds(),
-                village.known().stream().map(registry::findVillage).flatMap(java.util.Optional::stream).map(VillageData::name).limit(16).toList());
+                village.known().stream().map(registry::findVillage).flatMap(java.util.Optional::stream)
+                        .map(other -> village.links().to(other.id()).map(link -> link.sea() ? "~" : "=").orElse("") + other.name()).limit(16).toList());
     }
 
     private static boolean hasJob(String profession) {

@@ -52,6 +52,7 @@ public record RequestActionPayload(UUID request, String action) implements Custo
         }
         String key = result == Requests.Result.OK ? "villagercivilization.request.done." + payload.action()
                 : "villagercivilization.request.result." + result.id();
+        // A estrada é conferida aos poucos: o resultado vem depois, e o pedido pode ter sido pago ali mesmo.
         player.sendOverlayMessage(Component.translatable(key));
         registry.findVillage(request.village()).ifPresent(village -> {
             if (ServerPlayNetworking.canSend(player, RequestBoardPayload.TYPE)) {

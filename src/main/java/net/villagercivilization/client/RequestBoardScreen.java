@@ -88,8 +88,9 @@ public final class RequestBoardScreen extends SheetScreen {
                     button(entry, RequestActionPayload.ABANDON, buttonX, y + 2 + BUTTON_HEIGHT + 1, true);
                 }
                 case RequestBoardPayload.MINE -> {
-                    // Um pedido de itens dá para entregar assim que os itens estiverem na mochila.
-                    button(entry, RequestActionPayload.DELIVER, buttonX, y + 2, false);
+                    // Um pedido de itens dá para entregar assim que os itens estiverem na mochila;
+                    // o de estrada dá para conferir a qualquer hora.
+                    button(entry, RequestActionPayload.DELIVER, buttonX, y + 2, entry.kind().equals("road"));
                     button(entry, RequestActionPayload.ABANDON, buttonX, y + 2 + BUTTON_HEIGHT + 1, true);
                 }
                 default -> button(entry, "taken", buttonX, y + 9, false);
@@ -114,7 +115,8 @@ public final class RequestBoardScreen extends SheetScreen {
     }
 
     private void button(RequestBoardPayload.Entry entry, String action, int x, int y, boolean active) {
-        Button button = Button.builder(Component.translatable("villagercivilization.request.button." + action),
+        String label = action.equals(RequestActionPayload.DELIVER) && entry.kind().equals("road") ? "check" : action;
+        Button button = Button.builder(Component.translatable("villagercivilization.request.button." + label),
                         pressed -> ClientPlayNetworking.send(new RequestActionPayload(entry.id(), action)))
                 .bounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT).build();
         button.active = active;
@@ -133,8 +135,12 @@ public final class RequestBoardScreen extends SheetScreen {
         for (RequestBoardPayload.Entry entry : visible()) {
             SheetArt.box(graphics, x, y, width, ROW - 2);
             boolean deliver = entry.kind().equals("deliver");
-            graphics.item(deliver ? itemOf(entry.target())
-                    : new ItemStack(entry.kind().equals("discover") ? Items.FILLED_MAP : Items.IRON_SWORD), x + 6, y + 8);
+            graphics.item(deliver ? itemOf(entry.target()) : new ItemStack(switch (entry.kind()) {
+                case "discover" -> Items.FILLED_MAP;
+                case "road" -> Items.STONE_BRICKS;
+                case "patrol" -> Items.CROSSBOW;
+                default -> Items.IRON_SWORD;
+            }), x + 6, y + 8);
 
             graphics.text(this.font, fit(Component.literal(entry.requester()).withStyle(ChatFormatting.BOLD).append(
                     Component.literal(" (").append(CitizenSheetScreen.professionName(entry.profession())).append(")")
@@ -146,8 +152,10 @@ public final class RequestBoardScreen extends SheetScreen {
             graphics.text(this.font, fit(Component.empty().append(goal).append(progress), textWidth), textX, y + 3 + SheetRows.LINE,
                     entry.status().equals(RequestBoardPayload.READY) ? SheetArt.GOOD_INK : SheetArt.INK_SOFT, false);
 
-            graphics.text(this.font, fit(Component.translatable("villagercivilization.request.reward",
-                    entry.emeralds(), entry.friendship(), entry.hoursLeft()), textWidth), textX, y + 3 + SheetRows.LINE * 2, SheetArt.INK_FAINT, false);
+            graphics.text(this.font, fit(entry.hoursLeft() < 0
+                    ? Component.translatable("villagercivilization.request.reward_timeless", entry.emeralds(), entry.friendship())
+                    : Component.translatable("villagercivilization.request.reward", entry.emeralds(), entry.friendship(), entry.hoursLeft()),
+                    textWidth), textX, y + 3 + SheetRows.LINE * 2, SheetArt.INK_FAINT, false);
             y += ROW;
         }
     }
@@ -168,6 +176,10 @@ public final class RequestBoardScreen extends SheetScreen {
     }
 
     private static Component targetName(RequestBoardPayload.Entry entry) {
+        if (entry.kind().equals("road")) {
+            // O alvo da estrada já vem como o nome da outra vila.
+            return Component.literal(entry.target());
+        }
         Identifier identifier = Identifier.tryParse(entry.target());
         if (identifier == null) {
             return Component.literal(entry.target());

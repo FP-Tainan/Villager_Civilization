@@ -19,6 +19,7 @@ import net.villagercivilization.migration.Migration;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.request.RequestData;
 import net.villagercivilization.request.Requests;
+import net.villagercivilization.road.Roads;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
 
@@ -72,7 +73,7 @@ public class MigrationGameTest {
                 citizen.setNeeds(new Needs(10, 100, 100, 100, 100));
                 Migration.Departure departure = Migration.consider(registry, famine, now).orElse(null);
                 helper.assertTrue(departure != null && departure.destination() == plenty, "a família vai para Fartura");
-                helper.assertValueEqual(departure.arrival(), now + 400L * Migration.TICKS_PER_BLOCK, "a viagem leva o tempo da distância");
+                helper.assertValueEqual(departure.arrival(), now + 400L * Migration.WILD_TICKS_PER_BLOCK, "sem estrada, a viagem é pelo mato, mais lenta");
                 helper.assertValueEqual(citizen.home().village(), Optional.of(plenty.id()), "no registro, já é de Fartura");
                 // A casa reservada é uma de Fartura (os testes vizinhos podem ter deixado outras no território).
                 HouseData reserved = Housing.houseOf(registry, citizen).orElse(null);
@@ -81,7 +82,8 @@ public class MigrationGameTest {
                 helper.assertTrue(Villages.members(registry, famine).isEmpty(), "Penúria ficou vazia");
                 helper.assertTrue(Migration.consider(registry, plenty, now).isEmpty(), "quem está em viagem não parte de novo");
 
-                // Antes da hora, a entidade fica onde está; chegada a hora, vai para a vila nova.
+                // Fora da vila de destino e antes da hora, a entidade fica onde está; chegada a hora, vai para a vila nova.
+                villager.teleportTo(here.getX() + 60.5, here.getY(), here.getZ() + 0.5);
                 helper.assertFalse(Migration.reconcile(level, villager), "ainda não chegou");
                 helper.assertTrue(citizen.home().travel().isPresent(), "segue em viagem");
                 citizen.home().setTravel(Optional.of(new Travel(plenty.id(), now)));
@@ -92,6 +94,8 @@ public class MigrationGameTest {
                         "a entidade está no centro de Fartura");
 
                 // ------------------------------------------------------ o pedido de descoberta
+                // (com Penúria já ligada por estrada, para a vila não pedir a estrada antes)
+                Roads.link(registry, plenty, famine, false, 400, java.util.List.of());
                 RequestData request = Requests.generate(registry, plenty, level.getRandom(), now).orElseThrow();
                 for (int tries = 0; tries < 80 && request.kind() != RequestData.Kind.DISCOVER; tries++) {
                     request.setState(RequestData.State.CANCELLED);

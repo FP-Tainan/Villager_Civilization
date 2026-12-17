@@ -78,8 +78,27 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   conhece, volte ao quadro e registre. A recompensa são esmeraldas e um mapa da vila descoberta.
 - **Migração.** Uma família passando fome (alimentação em 20 ou menos) se muda para a vila conhecida mais
   próxima que tenha comida guardada e uma casa com cama para todos. A mudança vale na hora no registro, com
-  a casa reservada; a viagem leva cinco ticks por bloco, e na chegada o aldeão aparece no centro da vila
-  nova e recebe a cama. No máximo uma família por vila por dia; guardas não migram.
+  a casa reservada, e o aldeão recebe a cama na chegada. No máximo uma família por vila por dia; guardas
+  não migram.
+- **Estradas.** Uma estrada é um caminho contínuo de blocos de estrada que sai de até 12 blocos do centro
+  de uma vila e chega a até 12 blocos do centro da outra. Valem tijolos de pedra, cascalho, pedregulho e
+  caminho de terra, com suas lajes e escadas; tábuas, lajes e escadas de madeira servem de ponte. O traçado
+  é seu: curvas, diagonais e degraus de um bloco valem. Cascalho debaixo d'água não conta, então rio e mar
+  pedem ponte. A lista é a tag de blocos `villagercivilization:road`.
+- **Pedido de estrada.** A vila que conhece outra e não tem ligação com ela põe no quadro o pedido de
+  ligá-las, sem prazo. Aceito o pedido, o botão **Conferir** manda o servidor percorrer a estrada aos
+  poucos; o resultado sai no chat: completa (e o pedido é pago), ou as coordenadas de onde ela para.
+- **Porto.** Vilas separadas por mar se ligam por portos: um bloco de **Porto** em cada vila, a até 4 blocos
+  da água. Duas vilas com porto que se conhecem ficam ligadas, e isso também cumpre o pedido de estrada.
+- **Tempo de viagem.** Pela estrada, cinco ticks por bloco do caminho; por mar, dois por bloco de
+  distância; sem ligação nenhuma, pelo mato, quinze. Quem vai pela estrada e está carregado anda por ela
+  de verdade, de ponto em ponto, e chega quando entra na vila de destino. Longe do jogador, e por mar ou
+  pelo mato, a viagem é uma conta de tempo e o aldeão aparece na vila nova na hora da chegada.
+- **Saqueadores e patrulha.** Com você numa estrada conferida, fora das vilas, podem aparecer saqueadores
+  por perto. Longe de você, cada viagem por estrada tem 20% de chance de assalto: a família chega no dobro
+  do tempo e com medo, e as duas vilas põem no quadro o pedido de **patrulha** (abater 4 saqueadores na
+  estrada). Patrulhadas, as estradas da vila ficam seguras por três dias. `/vc roads` mostra as ligações
+  e a situação das estradas da vila onde você está.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
@@ -130,7 +149,7 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | **0.4** | Vilas, nomes, territórios e fundação (feito; mapa, limites desenhados no mundo e governo ficam para os reinos) |
 | **0.5** | Quadro de pedidos (feito) |
 | **0.6** | Economia, necessidades e profissões reais (feito; a produção é uma conta, sem trabalho físico no mundo) |
-| **0.7** | Simulação virtual, migração e exploração (em andamento; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
+| **0.7** | Simulação virtual, migração e exploração (em andamento; estradas, portos e patrulhas entraram; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
 | 0.8 | Reinos, diplomacia e comércio avançado |
 | 1.0 | Polimento, compatibilidade e testes |
 

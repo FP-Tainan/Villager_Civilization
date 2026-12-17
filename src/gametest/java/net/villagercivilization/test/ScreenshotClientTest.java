@@ -213,6 +213,11 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             first = Requests.generate(registry, village, level.getRandom(), level.getGameTime()).orElseThrow();
         }
         player.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(first.target())), first.amount()));
+        // Uma vila conhecida e sem ligação, longe dali: o quadro passa a pedir a estrada até ela.
+        VillageData distant = Villages.found(level, player.blockPosition().offset(600, 0, 0), null, "Porto Azul").village();
+        if (distant != null) {
+            village.learn(distant.id());
+        }
         for (int n = 0; n < 5; n++) {
             Requests.generate(registry, village, level.getRandom(), level.getGameTime());
         }

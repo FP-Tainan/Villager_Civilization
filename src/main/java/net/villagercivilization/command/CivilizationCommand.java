@@ -42,6 +42,7 @@ import java.util.Comparator;
  *   <li>{@code /vc home}: a casa e a família do cidadão mais próximo;</li>
  *   <li>{@code /vc village}: a vila onde você está; {@code list} mostra todas, {@code name <nome>} dá o nome;</li>
  *   <li>{@code /vc requests}: o quadro de pedidos da vila onde você está; {@code new} gera um pedido (operador);</li>
+ *   <li>{@code /vc roads}: as estradas e ligações por mar da vila onde você está;</li>
  *   <li>{@code /vc stock}: o estoque e o tesouro da vila onde você está; {@code day} roda um dia da economia (operador);</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
@@ -81,6 +82,7 @@ public final class CivilizationCommand {
                         .then(Commands.literal("stock").executes(CivilizationCommand::stock)
                                 .then(Commands.literal("day").requires(Commands.hasPermission(GAMEMASTER))
                                         .executes(CivilizationCommand::economyDay)))
+                        .then(Commands.literal("roads").executes(CivilizationCommand::roads))
                         .then(Commands.literal("village").executes(CivilizationCommand::village)
                                 .then(Commands.literal("list").executes(CivilizationCommand::villages))
                                 .then(Commands.literal("name")
@@ -189,6 +191,20 @@ public final class CivilizationCommand {
         RequestBoardPayload board = RequestBoardPayload.of(villageHere(ctx), registry, player, ctx.getSource().getLevel().getGameTime());
         ctx.getSource().sendSuccess(board::asText, false);
         return board.entries().size();
+    }
+
+    /** As ligações da vila onde você está: estradas conferidas, mar, e se as estradas estão seguras. */
+    private static int roads(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        VillageData village = villageHere(ctx);
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        long now = ctx.getSource().getLevel().getGameTime();
+        net.villagercivilization.road.VillageLinks links = village.links();
+        StringBuilder text = new StringBuilder(village.name()).append(": port ").append(links.port().isPresent() ? "yes" : "no")
+                .append(", roads ").append(net.villagercivilization.road.Bandits.safe(village, now) ? "patrolled" : links.raided() ? "raided" : "unpatrolled");
+        links.all().forEach(link -> text.append("\n- ").append(registry.findVillage(link.to()).map(VillageData::name).orElse("?"))
+                .append(link.sea() ? ": sea, " : ": road, ").append(link.length()).append(" blocks"));
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return links.all().size();
     }
 
     private static int stock(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

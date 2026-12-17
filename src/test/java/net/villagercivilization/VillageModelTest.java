@@ -8,6 +8,7 @@ import net.villagercivilization.citizen.IdentityGenerator;
 import net.villagercivilization.citizen.HomeState;
 import net.villagercivilization.citizen.Travel;
 import net.villagercivilization.economy.VillageStock;
+import net.villagercivilization.road.VillageLinks;
 import net.villagercivilization.request.RequestData;
 import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.SettlementTier;
@@ -118,6 +119,32 @@ class VillageModelTest {
         home.setTravel(Optional.of(new Travel(other, 4321)));
         HomeState back = HomeState.CODEC.parse(JsonOps.INSTANCE, HomeState.CODEC.encodeStart(JsonOps.INSTANCE, home).getOrThrow()).getOrThrow();
         assertEquals(Optional.of(new Travel(other, 4321)), back.travel());
+    }
+
+    /** As estradas, o porto e a situação das estradas são salvos com a vila. */
+    @Test
+    void villageRemembersItsRoads() {
+        VillageData original = new VillageData(UUID.randomUUID(), "Vale Verde", OVERWORLD, 0L, 48, false, Optional.empty(), "", 0);
+        UUID byRoad = UUID.randomUUID();
+        UUID bySea = UUID.randomUUID();
+        original.links().put(new VillageLinks.Link(byRoad, false, 310, List.of(11L, 22L, 33L)));
+        original.links().put(new VillageLinks.Link(bySea, true, 900, List.of()));
+        original.links().setPort(Optional.of(77L));
+        original.links().setRaided(true);
+        original.links().setSafeUntil(5000);
+        JsonElement json = VillageData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        VillageLinks loaded = VillageData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().links();
+        assertEquals(new VillageLinks.Link(byRoad, false, 310, List.of(11L, 22L, 33L)), loaded.to(byRoad).orElseThrow());
+        assertTrue(loaded.to(bySea).orElseThrow().sea());
+        assertEquals(Optional.of(77L), loaded.port());
+        assertTrue(loaded.raided());
+        assertEquals(5000, loaded.safeUntil());
+
+        Travel travel = new Travel(bySea, 99, Optional.of(byRoad));
+        assertEquals(travel, Travel.CODEC.parse(JsonOps.INSTANCE, Travel.CODEC.encodeStart(JsonOps.INSTANCE, travel).getOrThrow()).getOrThrow());
+        assertEquals(RequestData.Kind.ROAD, RequestData.Kind.byId("road"));
+        assertEquals(RequestData.Kind.PATROL, RequestData.Kind.byId("patrol"));
+        assertEquals(RequestData.Kind.DELIVER, RequestData.Kind.byId("coisa de outra versão"));
     }
 
     /** O estoque tem limite, não fica negativo e serve primeiro a comida de que a pessoa gosta. */

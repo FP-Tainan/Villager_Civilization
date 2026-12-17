@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LBL",
+    "PPP"
+  ],
+  "key": {
+    "L": "#minecraft:logs",
+    "B": "#minecraft:boats",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "count": 1,
+    "id": "villagercivilization:port"
+  }
+}

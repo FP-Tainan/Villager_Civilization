@@ -191,5 +191,22 @@
   "villagercivilization.village.label.known": "Conhece",
   "villagercivilization.village.knows_none": "nenhuma outra vila",
   "villagercivilization.request.discover": "Descobrir uma vila que não conhecemos",
-  "villagercivilization.request.map": "Mapa de %s"
+  "villagercivilization.request.map": "Mapa de %s",
+  "block.villagercivilization.port": "Porto",
+  "villagercivilization.port.ok": "Porto registrado.",
+  "villagercivilization.port.no_village": "O porto precisa ficar dentro de uma vila.",
+  "villagercivilization.port.no_water": "O porto precisa ficar perto da água.",
+  "villagercivilization.port.has_port": "Esta vila já tem um porto.",
+  "villagercivilization.port.alone": "Porto de %s. Nenhuma vila conhecida com porto ainda.",
+  "villagercivilization.port.linked": "Porto de %s. Ligado por mar a: %s",
+  "villagercivilization.request.road": "Ligar a vila a %2$s (estrada ou portos)",
+  "villagercivilization.request.patrol": "Patrulhar as estradas: eliminar %s× %s",
+  "villagercivilization.request.reward_timeless": "%s esmeraldas, +%s amizade · sem prazo",
+  "villagercivilization.request.button.check": "Conferir",
+  "villagercivilization.request.result.checking": "Conferindo a estrada... o resultado sai no chat.",
+  "villagercivilization.road.complete": "A estrada entre %s e %s está completa: %s blocos.",
+  "villagercivilization.road.incomplete": "A estrada até %s ainda não chega lá. Ela para em %s, %s, %s.",
+  "villagercivilization.road.no_start": "Não há estrada saindo de %s: ela precisa começar a até %s blocos do centro da vila.",
+  "villagercivilization.village.link.road": "%s (estrada)",
+  "villagercivilization.village.link.sea": "%s (mar)"
 }

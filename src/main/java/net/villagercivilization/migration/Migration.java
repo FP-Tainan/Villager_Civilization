@@ -3,7 +3,9 @@ package net.villagercivilization.migration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.villagercivilization.citizen.CitizenProfile;
@@ -15,6 +17,9 @@ import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.housing.Invitations;
 import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.road.Bandits;
+import net.villagercivilization.road.Roads;
+import net.villagercivilization.road.VillageLinks;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
 import net.villagercivilization.social.Conversations;
@@ -31,22 +36,32 @@ import java.util.Optional;
  * família já é da vila de destino, com a casa reservada, e está "em viagem" até a hora da chegada.
  * A entidade é reconciliada depois: quando ela está carregada e a hora chegou, vai para a vila
  * nova. Se a vila de origem estava descarregada, isso acontece quando alguém a carregar.
+ *
+ * <p>O tempo da viagem depende do caminho: pela estrada conferida, o passo normal; por mar, de
+ * porto a porto, mais depressa; sem uma coisa nem outra, pelo mato, três vezes mais devagar. Quem
+ * vai pela estrada e está carregado anda por ela de verdade, de ponto em ponto; se chega andando
+ * antes da hora, chegou. Os outros ficam onde estão até a hora e aparecem na vila nova.
  */
 public final class Migration {
 
     /** Com a alimentação neste nível ou abaixo, a família desiste da vila ("crise prolongada"). */
     public static final int CRISIS = 20;
     /** De quanto em quanto tempo os viajantes carregados são conferidos. */
-    public static final int INTERVAL = 100;
-    /** O passo de um aldeão: cinco ticks por bloco. */
+    public static final int INTERVAL = 40;
+    /** O passo de um aldeão na estrada: cinco ticks por bloco. */
     public static final int TICKS_PER_BLOCK = 5;
+    /** De barco é mais rápido; pelo mato, sem estrada, bem mais lento. */
+    public static final int SEA_TICKS_PER_BLOCK = 2;
+    public static final int WILD_TICKS_PER_BLOCK = 15;
     public static final long MIN_TRAVEL = 200;
-    public static final long MAX_TRAVEL = 24000;
+    public static final long MAX_TRAVEL = 72000;
+    /** O viajante carregado segue o ponto da estrada até esta distância dele. */
+    public static final int WAYPOINT_RANGE = 32;
 
     private static final String GUARD = "villagercivilization:village_guard";
 
     /** Uma partida: quem foi, para onde e quando chega. */
-    public record Departure(List<CitizenProfile> family, VillageData destination, long arrival) {
+    public record Departure(List<CitizenProfile> family, VillageData destination, long arrival, Roads.Route route, boolean ambushed) {
     }
 
     private Migration() {
@@ -94,8 +109,15 @@ public final class Migration {
     /** Transfere os registros da família para a vila de destino e a põe em viagem. */
     public static Departure depart(CitizenRegistry registry, List<CitizenProfile> family, VillageData from,
                                    VillageData destination, long now) {
-        long distance = (long) Math.sqrt(from.distanceSqr(destination.centerPos()));
-        long arrival = now + Math.clamp(distance * TICKS_PER_BLOCK, MIN_TRAVEL, MAX_TRAVEL);
+        Roads.Route route = Roads.route(from, destination);
+        long time = Math.clamp(travelTime(from, destination), MIN_TRAVEL, MAX_TRAVEL);
+        // Na estrada sem patrulha a família pode ser assaltada: chega mais tarde e assustada.
+        boolean ambushed = route == Roads.Route.ROAD && Bandits.ambushed(from, destination, now);
+        if (ambushed) {
+            Bandits.ambush(registry, family, from, destination);
+            time = Math.min(MAX_TRAVEL, time * 2);
+        }
+        long arrival = now + time;
         HouseData house = houseFor(registry, destination, family.size()).orElse(null);
         for (CitizenProfile member : family) {
             Housing.moveOut(registry, member);
@@ -103,12 +125,22 @@ public final class Migration {
                 Housing.moveIn(registry, member, house);
             }
             member.home().setVillage(Optional.of(destination.id()));
-            member.home().setTravel(Optional.of(new Travel(destination.id(), arrival)));
+            member.home().setTravel(Optional.of(new Travel(destination.id(), arrival, Optional.of(from.id()))));
         }
         // Quem chega conta de onde veio: as duas vilas passam a se conhecer.
         destination.learn(from.id());
         registry.setDirty();
-        return new Departure(family, destination, arrival);
+        return new Departure(family, destination, arrival, route, ambushed);
+    }
+
+    /** Quanto leva a viagem entre as duas vilas, pelo melhor caminho que existe. */
+    public static long travelTime(VillageData from, VillageData to) {
+        VillageLinks.Link link = from.links().to(to.id()).orElse(null);
+        long distance = Roads.distance(from, to);
+        if (link == null) {
+            return distance * WILD_TICKS_PER_BLOCK;
+        }
+        return link.sea() ? distance * SEA_TICKS_PER_BLOCK : (long) link.length() * TICKS_PER_BLOCK;
     }
 
     /** Uma rodada por dimensão: reconcilia os viajantes que estão carregados. */
@@ -138,15 +170,26 @@ public final class Migration {
                 && Housing.houseOf(registry, profile).filter(house -> Beds.sleepsIn(level, villager, house)).isEmpty()) {
             villager.releasePoi(MemoryModuleType.HOME);
         }
-        if (level.getGameTime() < travel.arrival()) {
+        VillageData destination = registry.findVillage(travel.destination()).orElse(null);
+        boolean here = destination != null && destination.contains(Housing.dimensionOf(level), entity.blockPosition());
+        if (level.getGameTime() < travel.arrival() && !here) {
+            if (destination != null) {
+                walk(registry, entity, travel, destination);
+            }
             return false;
         }
         profile.home().setTravel(Optional.empty());
         registry.setDirty();
-        VillageData destination = registry.findVillage(travel.destination()).orElse(null);
         if (destination == null || !destination.dimension().equals(Housing.dimensionOf(level))) {
             // A vila sumiu no caminho: ele fica onde está, e a rodada das vilas decide de onde ele é.
             return false;
+        }
+        if (here) {
+            // Chegou andando: só falta a cama.
+            if (entity instanceof Villager villager) {
+                Housing.houseOf(registry, profile).ifPresent(house -> Beds.assign(level, villager, house));
+            }
+            return true;
         }
         // Chega ao lado do centro da vila; a busca da altura carrega o pedaço de mundo, uma vez só.
         BlockPos center = destination.centerPos().offset(1, 0, 1);
@@ -157,5 +200,38 @@ public final class Migration {
             Housing.houseOf(registry, profile).ifPresent(house -> Beds.assign(level, villager, house));
         }
         return true;
+    }
+
+    /**
+     * Põe o viajante a andar pela estrada: ele vai para o ponto seguinte ao mais próximo dele. Só
+     * vale para quem foi por estrada e está perto dela; os outros esperam a hora.
+     */
+    private static void walk(CitizenRegistry registry, LivingEntity entity, Travel travel, VillageData destination) {
+        VillageData from = travel.from().flatMap(registry::findVillage).orElse(null);
+        VillageLinks.Link link = from == null ? null : from.links().to(destination.id()).orElse(null);
+        if (link == null || link.sea()) {
+            return;
+        }
+        nextWaypoint(link.path(), entity.blockPosition()).ifPresent(target -> {
+            if (entity instanceof Villager villager) {
+                villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.6f, 1));
+            } else if (entity instanceof Mob mob) {
+                mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+            }
+        });
+    }
+
+    /** O ponto do caminho logo depois do mais próximo de {@code at}; vazio se a estrada está longe. */
+    public static Optional<BlockPos> nextWaypoint(List<Long> path, BlockPos at) {
+        int nearest = -1;
+        double best = (double) WAYPOINT_RANGE * WAYPOINT_RANGE;
+        for (int n = 0; n < path.size(); n++) {
+            double distance = BlockPos.of(path.get(n)).distSqr(at);
+            if (distance <= best) {
+                best = distance;
+                nearest = n;
+            }
+        }
+        return nearest < 0 ? Optional.empty() : Optional.of(BlockPos.of(path.get(Math.min(nearest + 1, path.size() - 1))));
     }
 }

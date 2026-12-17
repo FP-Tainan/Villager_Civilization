@@ -46,6 +46,21 @@ public final class VillageSheetScreen extends SheetScreen {
         return new ItemStack(VillageContent.VILLAGE_MARKER);
     }
 
+    /** As vilas conhecidas, cada uma com o caminho que há até ela. */
+    private Component knownNames() {
+        net.minecraft.network.chat.MutableComponent names = Component.empty();
+        for (String known : sheet.known()) {
+            if (!names.getSiblings().isEmpty()) {
+                names.append(", ");
+            }
+            boolean road = known.startsWith("=");
+            boolean sea = known.startsWith("~");
+            names.append(road || sea ? Component.translatable("villagercivilization.village.link." + (road ? "road" : "sea"), known.substring(1))
+                    : Component.literal(known));
+        }
+        return names;
+    }
+
     @Override
     protected int layout(int width, int room) {
         int column = (width - GAP) / 2;
@@ -56,7 +71,7 @@ public final class VillageSheetScreen extends SheetScreen {
                 ? Component.translatable("villagercivilization.village.no_founder") : Component.literal(sheet.founder()));
         general.text(label("territory"), Component.translatable("villagercivilization.village.radius", sheet.radius()));
         general.text(label("known"), sheet.known().isEmpty()
-                ? Component.translatable("villagercivilization.village.knows_none") : Component.literal(String.join(", ", sheet.known())));
+                ? Component.translatable("villagercivilization.village.knows_none") : knownNames());
         this.generalHeight = general.layout();
 
         this.structure = new SheetRows(this.font, column - 8, true, true);

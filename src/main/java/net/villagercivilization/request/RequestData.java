@@ -12,8 +12,12 @@ import java.util.UUID;
  * Um pedido do quadro (seção 10): quem pede, o que quer, até quando e o que dá em troca.
  * O alvo é um id de registro: de item, para uma entrega; de tipo de entidade, para um abate.
  * O pedido de descoberta não tem alvo: vale qualquer vila que a do pedido ainda não conheça.
+ * O alvo do pedido de estrada é o id da vila a ligar. Ele não tem prazo: {@link #NO_DEADLINE}.
  */
 public final class RequestData {
+
+    /** O prazo de um pedido que não vence. */
+    public static final long NO_DEADLINE = Long.MAX_VALUE;
 
     /** O que o pedido quer. O id é salvo em disco e vai para a tela. */
     public enum Kind {
@@ -22,7 +26,11 @@ public final class RequestData {
         /** Abater criaturas perto da vila, depois de aceitar o pedido. */
         SLAY,
         /** Visitar uma vila que a do pedido não conhece e voltar para registrar. */
-        DISCOVER;
+        DISCOVER,
+        /** Ligar a vila a outra: por uma estrada completa, ou com um porto em cada uma. */
+        ROAD,
+        /** Abater saqueadores nas estradas, depois de aceitar o pedido. */
+        PATROL;
 
         public static final Codec<Kind> CODEC = Codec.STRING.xmap(Kind::byId, Kind::id);
 
@@ -31,7 +39,12 @@ public final class RequestData {
         }
 
         public static Kind byId(String id) {
-            return "slay".equals(id) ? SLAY : "discover".equals(id) ? DISCOVER : DELIVER;
+            for (Kind kind : values()) {
+                if (kind.id().equals(id)) {
+                    return kind;
+                }
+            }
+            return DELIVER;
         }
     }
 
@@ -186,6 +199,10 @@ public final class RequestData {
 
     public void setDeadline(long deadline) {
         this.deadline = deadline;
+    }
+
+    public boolean timeless() {
+        return deadline == NO_DEADLINE;
     }
 
     public boolean complete() {

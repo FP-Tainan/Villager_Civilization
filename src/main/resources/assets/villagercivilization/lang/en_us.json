@@ -191,5 +191,22 @@
   "villagercivilization.village.label.known": "Knows",
   "villagercivilization.village.knows_none": "no other village",
   "villagercivilization.request.discover": "Discover a village we do not know",
-  "villagercivilization.request.map": "Map of %s"
+  "villagercivilization.request.map": "Map of %s",
+  "block.villagercivilization.port": "Port",
+  "villagercivilization.port.ok": "Port registered.",
+  "villagercivilization.port.no_village": "The port must be inside a village.",
+  "villagercivilization.port.no_water": "The port must be near water.",
+  "villagercivilization.port.has_port": "This village already has a port.",
+  "villagercivilization.port.alone": "Port of %s. No known village with a port yet.",
+  "villagercivilization.port.linked": "Port of %s. Linked by sea to: %s",
+  "villagercivilization.request.road": "Link the village to %2$s (road or ports)",
+  "villagercivilization.request.patrol": "Patrol the roads: slay %s× %s",
+  "villagercivilization.request.reward_timeless": "%s emeralds, +%s friendship · no deadline",
+  "villagercivilization.request.button.check": "Check",
+  "villagercivilization.request.result.checking": "Checking the road... the result will show in chat.",
+  "villagercivilization.road.complete": "The road between %s and %s is complete: %s blocks.",
+  "villagercivilization.road.incomplete": "The road to %s does not get there yet. It stops at %s, %s, %s.",
+  "villagercivilization.road.no_start": "No road leaves %s: it must start within %s blocks of the village center.",
+  "villagercivilization.village.link.road": "%s (road)",
+  "villagercivilization.village.link.sea": "%s (sea)"
 }
