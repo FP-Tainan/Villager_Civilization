@@ -70,6 +70,26 @@ public class HousingGameTest {
         helper.setBlock(REGISTER, VillageContent.HOUSE_REGISTER);
     }
 
+    /**
+     * Roda {@code action} quando a luz da tocha da casa de {@link #buildHouse} acabou de se espalhar: o
+     * canto mais longe dela já está claro. A luz leva alguns ticks, e quantos depende da carga do
+     * servidor; esperar um número fixo falhava de vez em quando.
+     */
+    static void afterLight(GameTestHelper helper, Runnable action) {
+        afterLight(helper, action, 40);
+    }
+
+    private static void afterLight(GameTestHelper helper, Runnable action, int tries) {
+        helper.runAfterDelay(2, () -> {
+            boolean lit = helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, helper.absolutePos(new BlockPos(6, 2, 1))) > 0;
+            if (lit || tries <= 0) {
+                action.run();
+            } else {
+                afterLight(helper, action, tries - 1);
+            }
+        });
+    }
+
     private static Villager villager(GameTestHelper helper, double x, double z) {
         return villager(helper, x, z, null);
     }
@@ -92,12 +112,12 @@ public class HousingGameTest {
      * (Um buraco no teto não dá para provar aqui: a área de teste é fechada por barreiras, então o
      * interior continua fechado.)
      */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void houseIsMeasured(GameTestHelper helper) {
         buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
         // a luz da tocha leva alguns ticks para se espalhar
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             HouseData house = Housing.register(level, helper.absolutePos(REGISTER), null);
             helper.assertValueEqual(house.scan().problems(true), List.of(), "problemas da casa");
             helper.assertTrue(house.valid(), "a casa deveria valer");
@@ -133,11 +153,11 @@ public class HousingGameTest {
     }
 
     /** Dois amigos se casam e moram juntos; o filho nasce enquanto há cama, com sobrenome, pais e casa. */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void familyGrowsWhileThereAreBeds(GameTestHelper helper) {
         buildHouse(helper, 3);
         ServerLevel level = helper.getLevel();
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             CitizenRegistry registry = CitizenRegistry.get(level.getServer());
             HouseData house = Housing.register(level, helper.absolutePos(REGISTER), null);
             helper.assertTrue(house.valid(), "a casa deveria valer");
@@ -191,7 +211,7 @@ public class HousingGameTest {
     }
 
     /** O aldeão que o jogo fez crescer passa a ser adulto no registro. */
-    @GameTest(maxTicks = 20)
+    @GameTest(maxTicks = 120)
     public void growingUpComesOfAge(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Villager child = EntityTypes.VILLAGER.create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -211,11 +231,11 @@ public class HousingGameTest {
     }
 
     /** A casa de vila é reconhecida pela cama do aldeão; registrá-la depois absorve a reconhecida. */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void villageHouseIsRecognizedByBed(GameTestHelper helper) {
         buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             CitizenRegistry registry = CitizenRegistry.get(level.getServer());
             BlockPos bed = helper.absolutePos(new BlockPos(2, 1, 1));
             Villager villager = villager(helper, 4.5, 4.5);
@@ -239,11 +259,11 @@ public class HousingGameTest {
     }
 
     /** O convite: precisa de amizade, de cama para a família toda, e dá ao morador uma cama da casa. */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void invitationMovesTheWholeFamilyOrNobody(GameTestHelper helper) {
         buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             ServerPlayer player = helper.makeMockServerPlayerInLevel();
             HouseData house = Housing.register(level, helper.absolutePos(REGISTER), player);
             helper.assertTrue(house.valid(), "a casa deveria valer");

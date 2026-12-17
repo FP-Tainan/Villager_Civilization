@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 a 0.8)
+## O que já existe (0.1 a 1.0)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -115,6 +115,12 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   tesouro. O preço é de tabela, 50% mais caro se o vendedor tem pouco, 25% mais barato se tem muito, e com
   20% de desconto entre aliados e dentro do mesmo reino. A carga que vai por estrada sem patrulha pode ser
   roubada. `/vc trade` mostra o que a vila quer e as cargas em viagem; `/vc kingdom` mostra o reino.
+- **Mapa territorial.** O botão **Mapa** do painel da vila (ou `/vc map`) abre o mapa do que a vila
+  conhece: as vilas, cada uma com o território na cor do reino, as terras livres em cinza, as estradas, as
+  ligações por mar e onde você está. Uma vila que a sua não conhece não aparece.
+- **Configuração.** `config/villagercivilization.json` é criado na primeira vez, com: a população que funda
+  um reino, a chance de assalto na estrada, se saqueadores aparecem, quantos dias atrasados uma vila
+  recupera, e se há comércio, migração e reinos. Vale para o servidor.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
@@ -127,6 +133,7 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 | ![Vila](docs/prints/1_mundo.png) | ![Ficha do cidadão](docs/prints/2_ficha_do_cidadao.png) |
 | ![Painel da vila](docs/prints/3_painel_da_vila.png) | ![Registro de casa](docs/prints/5_registro_de_casa.png) |
 | ![Quadro de pedidos](docs/prints/6_quadro_de_pedidos.png) | ![Pedido aceito](docs/prints/7_pedido_aceito.png) |
+| ![Mapa territorial](docs/prints/10_mapa_territorial.png) | ![Casa por dentro](docs/prints/4_casa_por_dentro.png) |
 
 As fichas têm moldura de madeira e pergaminho, com o aldeão de corpo inteiro no retrato e as necessidades em
 ícones. Numa tela com altura de sobra, a ficha do cidadão põe a família embaixo do perfil:
@@ -166,10 +173,34 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | **0.5** | Quadro de pedidos (feito) |
 | **0.6** | Economia, necessidades e profissões reais (feito; a produção é uma conta, sem trabalho físico no mundo) |
 | **0.7** | Simulação virtual, migração e exploração (feito, com estradas, portos e patrulhas; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
-| **0.8** | Reinos, diplomacia e comércio avançado (em andamento; não há mercador andando no mundo nem tela de diplomacia, e o jogador ainda não governa nem negocia entre reinos) |
-| 1.0 | Polimento, compatibilidade e testes |
+| **0.8** | Reinos, diplomacia e comércio avançado (feito; não há mercador andando no mundo nem tela de diplomacia, e o jogador ainda não governa nem negocia entre reinos) |
+| **1.0** | Polimento, compatibilidade e testes (em andamento; ver "Testes e desempenho") |
 
 ## Créditos
 
 Criado por Tainan Fermino Peres. O Guarda da Aldeia, a Torre de Vigia, o Forte e a muralha vieram do
 Codex Arcanum, do mesmo autor, onde são um porte do Witchery de Emoniph.
+
+## Testes e desempenho
+
+`./gradlew build` roda os testes de unidade e 27 testes de jogo num servidor dedicado de teste. O plano de
+testes do documento (seção 13) está coberto assim:
+
+| Item do plano | Onde |
+| --- | --- |
+| Salvar e reabrir o mundo sem alterar identidade, relações ou estoque | `WorldSaveTest`: o registro inteiro vai e volta do formato de disco, igual campo a campo |
+| Migração de dados | `WorldSaveTest`: um mundo no formato anterior (sem estradas, reinos e cargas) abre |
+| Descarregar a vila por vários dias e reconciliar sem duplicação | `SimulationGameTest`: dez dias parada, recupera só o limite, ninguém é criado |
+| Residência insuficiente, destruída ou inacessível | `HousingGameTest` |
+| Crime com e sem testemunhas, propagação de memória | `CitizenGameTest` |
+| Missão concorrente, recompensa única, expiração | `SimulationGameTest` (dois jogadores, um pedido) e `RequestGameTest` |
+| Benchmark com 1, 10 e 50 vilas lógicas | `SimulationGameTest`, linhas `VC-BENCH` no log |
+
+O que o plano pede e **não** foi testado: mundo existente com vilas geradas, vários jogadores reais,
+desconexão no meio de um pedido, e comparação de TPS com o jogo sem o mod.
+
+**Benchmark.** Um dia inteiro (economia, migração, política e comércio) de vilas de 12 habitantes ligadas em
+fila, na máquina de desenvolvimento, em sete execuções: 1 vila, cerca de 1 ms; 10 vilas, de 4 a 7 ms;
+50 vilas (600 cidadãos), de 11 a 21 ms em média, com pior dia de 42 a 91 ms. No jogo as vilas não rodam o
+dia todas juntas: são 4 por segundo, então 50 vilas levam uns 13 segundos para virar o dia, a 1 ou 2 ms por
+rodada. São números de vilas só no registro; não medem as entidades carregadas nem a navegação.

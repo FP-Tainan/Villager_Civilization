@@ -219,5 +219,11 @@
   "villagercivilization.relation.rivalry": "Rivalry",
   "villagercivilization.relation.hostility": "Hostility",
   "villagercivilization.command.no_kingdom": "There is no kingdom here, or no kingdom with that name.",
-  "villagercivilization.command.has_kingdom": "This village already belongs to a kingdom."
+  "villagercivilization.command.has_kingdom": "This village already belongs to a kingdom.",
+  "villagercivilization.map.title": "Territorial Map",
+  "villagercivilization.map.button": "Map",
+  "villagercivilization.map.free": "free lands",
+  "villagercivilization.map.road": "road",
+  "villagercivilization.map.sea": "sea",
+  "villagercivilization.map.no_village": "The map belongs to the village: you must be in one."
 }

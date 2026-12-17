@@ -72,6 +72,7 @@ public final class HomeState {
 
     public void setVillage(Optional<UUID> village) {
         this.village = village;
+        Membership.changed();
     }
 
     /** A viagem em andamento (0.7), se ele está de mudança para outra vila. */

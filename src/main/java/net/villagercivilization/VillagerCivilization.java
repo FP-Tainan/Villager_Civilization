@@ -9,8 +9,10 @@ import net.villagercivilization.command.CivilizationCommand;
 import net.villagercivilization.event.CitizenEvents;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.network.HouseSheetPayload;
+import net.villagercivilization.network.MapRequestPayload;
 import net.villagercivilization.network.RequestActionPayload;
 import net.villagercivilization.network.RequestBoardPayload;
+import net.villagercivilization.network.TerritoryMapPayload;
 import net.villagercivilization.network.VillageSheetPayload;
 import net.villagercivilization.village.VillageContent;
 import org.slf4j.Logger;
@@ -18,7 +20,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Villager Civilization: aldeões como cidadãos persistentes e vilas como sociedades.
- * Versão 0.1 do roadmap: identidade, ficha, persistência e reputação básica.
+ * O servidor é a autoridade: o cliente só pede e mostra.
  */
 public final class VillagerCivilization implements ModInitializer {
 
@@ -31,13 +33,17 @@ public final class VillagerCivilization implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Config.load();
         Citizens.init();
         VillageContent.init();
         PayloadTypeRegistry.clientboundPlay().register(CitizenSheetPayload.TYPE, CitizenSheetPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(HouseSheetPayload.TYPE, HouseSheetPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(VillageSheetPayload.TYPE, VillageSheetPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RequestBoardPayload.TYPE, RequestBoardPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TerritoryMapPayload.TYPE, TerritoryMapPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RequestActionPayload.TYPE, RequestActionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(MapRequestPayload.TYPE, MapRequestPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(MapRequestPayload.TYPE, (payload, context) -> TerritoryMapPayload.send(context.player()));
         ServerPlayNetworking.registerGlobalReceiver(RequestActionPayload.TYPE,
                 (payload, context) -> RequestActionPayload.handle(payload, context.player()));
         CitizenEvents.register();

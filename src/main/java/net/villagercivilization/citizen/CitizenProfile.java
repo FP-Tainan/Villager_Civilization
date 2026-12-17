@@ -151,6 +151,7 @@ public final class CitizenProfile {
 
     public void setState(VitalState state) {
         this.state = state;
+        Membership.changed();
     }
 
     /**

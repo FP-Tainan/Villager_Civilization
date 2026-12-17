@@ -46,6 +46,16 @@ public final class VillageSheetScreen extends SheetScreen {
         return new ItemStack(VillageContent.VILLAGE_MARKER);
     }
 
+    @Override
+    protected void init() {
+        super.init();
+        // O mapa territorial: o servidor manda o da vila em que o jogador está.
+        int mapWidth = 34;
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("villagercivilization.map.button"),
+                        pressed -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.villagercivilization.network.MapRequestPayload()))
+                .bounds(left + panelWidth - EDGE - 18 - mapWidth - 4, top + EDGE + 5, mapWidth, 13).build());
+    }
+
     /** As vilas conhecidas, cada uma com o caminho que há até ela. */
     private Component knownNames() {
         net.minecraft.network.chat.MutableComponent names = Component.empty();

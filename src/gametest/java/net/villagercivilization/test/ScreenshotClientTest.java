@@ -129,6 +129,15 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.clickScreenButton("villagercivilization.request.button.deliver");
             context.waitTicks(20);
             context.takeScreenshot("8_pedido_entregue");
+
+            // O mapa territorial: o botão do painel da vila pede o mapa ao servidor, como no jogo.
+            context.setScreen(() -> new VillageSheetScreen(sheets.village()));
+            context.waitTicks(5);
+            context.clickScreenButton("villagercivilization.map.button");
+            context.waitForScreen(net.villagercivilization.client.TerritoryMapScreen.class);
+            // O aviso de receitas novas (da entrega) cobre o canto da tela por uns segundos.
+            context.waitTicks(140);
+            context.takeScreenshot("10_mapa_territorial");
             context.runOnClient(client -> client.setScreenAndShow(null));
 
             // Com a interface na escala 1, a ficha tem altura para a família ficar embaixo do perfil.
@@ -282,7 +291,18 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             }
         }
         // A vila da cena é a capital de um reino, para o painel mostrar reino e governante.
-        net.villagercivilization.kingdom.Kingdoms.found(registry, village, "Eldoria", level.getGameTime());
+        var eldoria = net.villagercivilization.kingdom.Kingdoms.found(registry, village, "Eldoria", level.getGameTime());
+        // Duas vizinhas que a vila conhece: uma do mesmo reino, com estrada; outra de outro reino, por mar.
+        VillageData lake = Villages.found(level, scene.marker().offset(420, 0, -160), null, "Vila do Lago").village();
+        VillageData stone = Villages.found(level, scene.marker().offset(-380, 0, 300), null, "Pedra Alta").village();
+        if (lake != null && stone != null) {
+            village.learn(lake.id());
+            village.learn(stone.id());
+            net.villagercivilization.kingdom.Kingdoms.join(registry, lake, eldoria);
+            net.villagercivilization.kingdom.Kingdoms.found(registry, stone, "Valoria", level.getGameTime());
+            net.villagercivilization.road.Roads.link(registry, village, lake, false, 460, List.of());
+            net.villagercivilization.road.Roads.link(registry, village, stone, true, 480, List.of());
+        }
         return new Sheets(CitizenSheetPayload.of(a, first.getId(), player.getUUID(), level.getGameTime(), registry),
                 HouseSheetPayload.of(house, registry),
                 VillageSheetPayload.of(village, registry, player, server));

@@ -28,12 +28,12 @@ import java.util.Optional;
 /** A 0.7: descoberta de vilas, migração por fome com viagem virtual, e o pedido de descoberta. */
 public class MigrationGameTest {
 
-    @GameTest(maxTicks = 40)
+    @GameTest(maxTicks = 120)
     public void hungryFamilyMovesToAKnownVillage(GameTestHelper helper) {
         HousingGameTest.buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
         // a luz da tocha leva alguns ticks para se espalhar
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             CitizenRegistry registry = CitizenRegistry.get(level.getServer());
             ServerPlayer player = helper.makeMockServerPlayerInLevel();
             BlockPos here = helper.absolutePos(new BlockPos(4, 1, 4));

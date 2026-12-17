@@ -122,6 +122,10 @@ public final class Trade {
      */
     public static int surplus(CitizenRegistry registry, VillageData village, String item, long now) {
         VillageStock stock = village.stock();
+        if (stock.amount(item) <= 0) {
+            // Não tem: nem vale contar o que a vila gasta.
+            return 0;
+        }
         int spare = stock.amount(item) - dailyUse(registry, village, now).getOrDefault(item, 0) * STOCK_DAYS;
         if (VillageStock.FOODS.contains(item)) {
             spare = Math.min(spare, stock.food() - Economy.reserve(Villages.members(registry, village).size()) * 2);
@@ -156,7 +160,9 @@ public final class Trade {
                 if (seller == null || !relation.trades()) {
                     continue;
                 }
-                List<String> items = want.getKey().equals(FOOD) ? List.copyOf(VillageStock.FOODS) : List.of(want.getKey());
+                // Para a comida, só o que o vendedor tem no estoque e se come.
+                List<String> items = want.getKey().equals(FOOD)
+                        ? seller.stock().items().keySet().stream().filter(VillageStock.FOODS::contains).toList() : List.of(want.getKey());
                 for (String item : items) {
                     Offer offer = offer(registry, buyer, seller, item, want.getValue(), relation, now);
                     // A melhor oferta é a que traz mais; no empate, a mais barata.

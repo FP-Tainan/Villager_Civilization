@@ -8,6 +8,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.Membership;
 import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.kingdom.KingdomData;
 import net.villagercivilization.trade.Shipment;
@@ -70,11 +71,13 @@ public final class CitizenRegistry extends SavedData {
     private final Map<UUID, Shipment> shipments = new LinkedHashMap<>();
 
     public CitizenRegistry() {
+        Membership.changed();
     }
 
     private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events, List<HouseData> houses,
                             List<VillageData> villages, List<RequestData> requests, List<KingdomData> kingdoms,
                             List<Shipment> shipments) {
+        Membership.changed();
         kingdoms.forEach(kingdom -> this.kingdoms.put(kingdom.id(), kingdom));
         shipments.forEach(shipment -> this.shipments.put(shipment.id(), shipment));
         if (schema > SCHEMA) {
@@ -107,6 +110,7 @@ public final class CitizenRegistry extends SavedData {
 
     /** Guarda um cidadão novo. Se o id já existe, o registro antigo vale: ninguém é duplicado. */
     public CitizenProfile add(CitizenProfile profile) {
+        Membership.changed();
         CitizenProfile existing = citizens.putIfAbsent(profile.id(), profile);
         if (existing != null) {
             return existing;

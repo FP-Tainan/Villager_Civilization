@@ -1,5 +1,6 @@
 package net.villagercivilization.kingdom;
 
+import net.villagercivilization.Config;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.VitalState;
 import net.villagercivilization.economy.Economy;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
  */
 public final class Kingdoms {
 
-    /** A população com que uma vila independente funda um reino. */
+    /** A população com que uma vila independente funda um reino, se a configuração não disser outra. */
     public static final int FOUNDING_POPULATION = 8;
     /** O que cada carga entregue entre dois reinos rende à relação, e o que um assalto custa. */
     public static final int TRADE_BONUS = 3;
@@ -129,6 +130,9 @@ public final class Kingdoms {
      * está ligada, ou funda o dela se já é grande. A capital cuida do governo do reino.
      */
     public static void daily(CitizenRegistry registry, VillageData village, long now) {
+        if (!Config.get().kingdoms) {
+            return;
+        }
         KingdomData kingdom = kingdomOf(registry, village).orElse(null);
         if (kingdom == null && village.kingdom().isPresent()) {
             // O reino acabou: a vila volta a ser independente.
@@ -139,7 +143,7 @@ public final class Kingdoms {
             kingdom = neighbourKingdom(registry, village).orElse(null);
             if (kingdom != null) {
                 join(registry, village, kingdom);
-            } else if (Villages.members(registry, village).size() >= FOUNDING_POPULATION) {
+            } else if (Villages.members(registry, village).size() >= Config.get().foundingPopulation) {
                 kingdom = found(registry, village, "", now);
             }
         }

@@ -28,6 +28,8 @@ public final class VillagerCivilizationClient implements ClientModInitializer {
                 Minecraft.getInstance().setScreenAndShow(new HouseSheetScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(VillageSheetPayload.TYPE, (payload, context) ->
                 Minecraft.getInstance().setScreenAndShow(new VillageSheetScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(net.villagercivilization.network.TerritoryMapPayload.TYPE, (payload, context) ->
+                Minecraft.getInstance().setScreenAndShow(new TerritoryMapScreen(payload)));
         // O quadro chega de novo depois de cada ação: se já está aberto, só troca o conteúdo.
         ClientPlayNetworking.registerGlobalReceiver(RequestBoardPayload.TYPE, (payload, context) -> {
             Minecraft client = Minecraft.getInstance();

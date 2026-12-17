@@ -1,6 +1,7 @@
 package net.villagercivilization.economy;
 
 import net.minecraft.server.level.ServerLevel;
+import net.villagercivilization.Config;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Needs;
 import net.villagercivilization.housing.Housing;
@@ -32,11 +33,14 @@ public final class Economy {
     public static final long DAY = 24000;
     /** De quanto em quanto tempo se confere se o dia virou: um minuto. */
     public static final int INTERVAL = 1200;
+    /** De quanto em quanto tempo se vê se o dia virou, e quantas vilas rodam o dia delas de cada vez (seção 11: "limite por tick"). */
+    public static final int ROUND = 20;
+    public static final int VILLAGES_PER_ROUND = 4;
     /** Quantos dias de comida a vila quer ter guardados ("reservas mínimas"). */
     public static final int RESERVE_DAYS = 2;
     /** Abaixo disto de alimentação, a pessoa trabalha pela metade ("fome reduz produtividade"). */
     public static final int HUNGRY = 30;
-    /** Quantos dias atrasados uma vila recupera de uma vez ("limite de recuperação para evitar picos"). */
+    /** Quantos dias atrasados uma vila recupera de uma vez ("limite de recuperação para evitar picos"), se a configuração não disser outro. */
     public static final int MAX_CATCH_UP = 3;
 
     private static final int FED = 25;
@@ -173,30 +177,50 @@ public final class Economy {
     }
 
     /**
-     * Confere, de minuto em minuto, se o dia virou para as vilas desta dimensão, carregadas ou não.
+     * Confere, de segundo em segundo, se o dia virou para as vilas desta dimensão, carregadas ou não,
+     * e roda o dia de poucas de cada vez.
      * A vila atrasada recupera poucos dias por vez; depois de cada dia, uma família em crise pode migrar.
      */
     public static void tick(ServerLevel level) {
-        if (!Villages.automatic || (level.getGameTime() + 300) % INTERVAL != 0) {
+        if (!Villages.automatic || (level.getGameTime() + 7) % ROUND != 0) {
             return;
         }
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
         long now = level.getGameTime();
         long today = now / DAY;
         String dimension = Housing.dimensionOf(level);
+        int done = 0;
         for (VillageData village : List.copyOf(registry.villages())) {
             if (!village.dimension().equals(dimension) || village.lastDay() >= today) {
                 continue;
             }
-            long days = Math.min(MAX_CATCH_UP, today - village.lastDay());
-            village.setLastDay(today);
-            for (long n = 0; n < days; n++) {
-                day(registry, village, now);
+            catchUp(registry, village, today, now);
+            if (++done >= VILLAGES_PER_ROUND) {
+                // As outras ficam para as próximas rodadas: o dia de muitas vilas não cai num tick só.
+                break;
+            }
+        }
+    }
+
+    /**
+     * Põe a vila em dia: roda os dias que ela perdeu, até o limite de recuperação, e a marca como
+     * em dia (os dias além do limite se perdem, de propósito). Cada dia é o dia inteiro: a economia,
+     * a migração, a política e a compra. Devolve quantos dias rodou.
+     */
+    public static int catchUp(CitizenRegistry registry, VillageData village, long today, long now) {
+        Config config = Config.get();
+        int days = (int) Math.clamp(today - village.lastDay(), 0, config.maxCatchUpDays);
+        village.setLastDay(Math.max(today, village.lastDay()));
+        for (int n = 0; n < days; n++) {
+            day(registry, village, now);
+            if (config.migration) {
                 Migration.consider(registry, village, now);
-                // Depois do dia da vila, a política e a compra do dia (0.8).
-                Kingdoms.daily(registry, village, now);
+            }
+            Kingdoms.daily(registry, village, now);
+            if (config.trade) {
                 Trade.daily(registry, village, now);
             }
         }
+        return days;
     }
 }

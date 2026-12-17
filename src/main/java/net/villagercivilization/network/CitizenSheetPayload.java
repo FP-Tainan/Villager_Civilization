@@ -87,7 +87,10 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 profile.home().house().flatMap(registry::findHouse).map(HouseData::number).orElse(HOMELESS),
                 profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),
                 names(registry, profile.home().parents()), names(registry, profile.home().children()),
-                profile.home().village().flatMap(registry::findVillage).map(VillageData::name).orElse(""), entityId);
+                // A vila e, se ela é de um reino, o reino: "Vale Verde, Eldoria".
+                profile.home().village().flatMap(registry::findVillage).map(village -> village.name()
+                        + net.villagercivilization.kingdom.Kingdoms.kingdomOf(registry, village).map(kingdom -> ", " + kingdom.name()).orElse("")).orElse(""),
+                entityId);
     }
 
     /** Só o primeiro nome: pais e filhos quase sempre têm o sobrenome do dono da ficha. */

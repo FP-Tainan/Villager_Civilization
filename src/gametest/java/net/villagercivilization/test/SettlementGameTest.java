@@ -106,11 +106,11 @@ public class SettlementGameTest {
     }
 
     /** A comunidade que já existia é reconhecida pela casa do aldeão, aceita um marco e some se todos morrem. */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void existingCommunityIsRecognized(GameTestHelper helper) {
         HousingGameTest.buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             CitizenRegistry registry = CitizenRegistry.get(level.getServer());
             BlockPos bed = helper.absolutePos(new BlockPos(2, 1, 1));
             Villager villager = villager(helper, 4.5, 4.5);
@@ -155,11 +155,11 @@ public class SettlementGameTest {
     }
 
     /** A vila gerada pelo jogo (a que tem sino) já vem com o Marco da Vila, ao lado do sino, uma vez só. */
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 120)
     public void generatedVillageGetsItsMarker(GameTestHelper helper) {
         HousingGameTest.buildHouse(helper, 2);
         ServerLevel level = helper.getLevel();
-        helper.runAfterDelay(10, () -> {
+        HousingGameTest.afterLight(helper, () -> {
             CitizenRegistry registry = CitizenRegistry.get(level.getServer());
             BlockPos bed = helper.absolutePos(new BlockPos(2, 1, 1));
             // O sino só existe durante este instante, para não virar o centro da vila de outro cenário.

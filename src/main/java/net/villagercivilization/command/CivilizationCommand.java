@@ -51,6 +51,7 @@ import java.util.Optional;
  *   <li>{@code /vc requests}: o quadro de pedidos da vila onde você está; {@code new} gera um pedido (operador);</li>
  *   <li>{@code /vc kingdom}: o reino da vila onde você está; {@code list} lista os reinos; {@code found [nome]} funda um com
  *       esta vila por capital e {@code relation <valor> <reino>} acerta a relação com outro (operador);</li>
+ *   <li>{@code /vc map}: o mapa territorial da vila onde você está;</li>
  *   <li>{@code /vc trade}: o que a vila onde você está quer comprar e as cargas em viagem;</li>
  *   <li>{@code /vc roads}: as estradas e ligações por mar da vila onde você está;</li>
  *   <li>{@code /vc stock}: o estoque e o tesouro da vila onde você está; {@code day} roda um dia da economia (operador);</li>
@@ -98,6 +99,7 @@ public final class CivilizationCommand {
                                         .executes(CivilizationCommand::economyDay)))
                         .then(Commands.literal("roads").executes(CivilizationCommand::roads))
                         .then(Commands.literal("trade").executes(CivilizationCommand::trade))
+                        .then(Commands.literal("map").executes(CivilizationCommand::map))
                         .then(Commands.literal("kingdom").executes(CivilizationCommand::kingdom)
                                 .then(Commands.literal("list").executes(CivilizationCommand::kingdoms))
                                 .then(Commands.literal("found").requires(Commands.hasPermission(GAMEMASTER))
@@ -216,6 +218,13 @@ public final class CivilizationCommand {
         RequestBoardPayload board = RequestBoardPayload.of(villageHere(ctx), registry, player, ctx.getSource().getLevel().getGameTime());
         ctx.getSource().sendSuccess(board::asText, false);
         return board.entries().size();
+    }
+
+    /** O mapa territorial da vila onde você está: a tela, para quem tem o mod no cliente; senão, em texto. */
+    private static int map(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        villageHere(ctx);
+        net.villagercivilization.network.TerritoryMapPayload.send(ctx.getSource().getPlayerOrException());
+        return 1;
     }
 
     private static KingdomData kingdomHere(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

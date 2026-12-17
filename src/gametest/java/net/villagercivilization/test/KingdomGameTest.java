@@ -29,7 +29,7 @@ import java.util.UUID;
 public class KingdomGameTest {
 
     /** As vilas e os cidadãos de um teste, para desfazer tudo no fim. */
-    private static final class World implements AutoCloseable {
+    static final class World implements AutoCloseable {
         final CitizenRegistry registry;
         final String dimension;
         final BlockPos origin;

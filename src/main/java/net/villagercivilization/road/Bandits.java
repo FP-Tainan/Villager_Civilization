@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.villagercivilization.Config;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Needs;
 import net.villagercivilization.housing.Housing;
@@ -28,7 +29,7 @@ import java.util.Random;
  */
 public final class Bandits {
 
-    /** A chance de uma viagem por estrada sem patrulha ser assaltada. */
+    /** A chance de uma viagem por estrada sem patrulha ser assaltada, se a configuração não disser outra. */
     public static final float AMBUSH_CHANCE = 0.2f;
     /** Por quanto tempo as estradas de uma vila ficam seguras depois de patrulhadas: três dias. */
     public static final long SAFE_TIME = 72000;
@@ -65,7 +66,7 @@ public final class Bandits {
             return false;
         }
         long seed = from.id().getLeastSignificantBits() ^ to.id().getMostSignificantBits() ^ (now * 0x9E3779B97F4A7C15L);
-        return new Random(seed).nextFloat() < AMBUSH_CHANCE;
+        return new Random(seed).nextFloat() < Config.get().ambushChance;
     }
 
     /** O assalto: os viajantes chegam assustados, e as duas vilas sabem que a estrada está perigosa. */
@@ -82,7 +83,7 @@ public final class Bandits {
     // ------------------------------------------------------------------ com o jogador por perto
 
     public static void tick(ServerLevel level) {
-        if (!Villages.automatic || (level.getGameTime() + 250) % INTERVAL != 0) {
+        if (!Villages.automatic || !Config.get().banditSpawns || (level.getGameTime() + 250) % INTERVAL != 0) {
             return;
         }
         for (ServerPlayer player : level.players()) {

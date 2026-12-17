@@ -11,6 +11,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.citizen.Membership;
 import net.villagercivilization.citizen.VitalState;
 import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
@@ -165,6 +166,7 @@ public final class Villages {
             }
         }
         REPUTATIONS.remove(village.id());
+        MEMBERS.remove(village.id());
         registry.removeVillage(village.id());
         net.villagercivilization.kingdom.Kingdoms.prune(registry);
     }
@@ -312,11 +314,24 @@ public final class Villages {
 
     /** Os cidadãos vivos da vila. */
     public static List<CitizenProfile> members(CitizenRegistry registry, VillageData village) {
-        return registry.all().stream()
+        long version = Membership.version();
+        Members cached = MEMBERS.get(village.id());
+        if (cached != null && cached.version() == version && cached.registry() == registry) {
+            return cached.list();
+        }
+        List<CitizenProfile> list = registry.all().stream()
                 .filter(profile -> profile.state() == VitalState.ALIVE
                         && profile.home().village().filter(village.id()::equals).isPresent())
                 .toList();
+        MEMBERS.put(village.id(), new Members(version, registry, list));
+        return list;
     }
+
+    /** A lista de moradores de uma vila, válida enquanto ninguém no mundo mudar de vila, nascer ou morrer. */
+    private record Members(long version, CitizenRegistry registry, List<CitizenProfile> list) {
+    }
+
+    private static final Map<UUID, Members> MEMBERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** As casas dentro do território. */
     public static List<HouseData> houses(CitizenRegistry registry, VillageData village) {
@@ -463,5 +478,6 @@ public final class Villages {
     public static void clear() {
         WHEREABOUTS.clear();
         REPUTATIONS.clear();
+        MEMBERS.clear();
     }
 }

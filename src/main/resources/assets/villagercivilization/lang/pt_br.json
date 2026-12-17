@@ -219,5 +219,11 @@
   "villagercivilization.relation.rivalry": "Rivalidade",
   "villagercivilization.relation.hostility": "Hostilidade",
   "villagercivilization.command.no_kingdom": "Não há reino aqui, ou não há reino com esse nome.",
-  "villagercivilization.command.has_kingdom": "Esta vila já é de um reino."
+  "villagercivilization.command.has_kingdom": "Esta vila já é de um reino.",
+  "villagercivilization.map.title": "Mapa Territorial",
+  "villagercivilization.map.button": "Mapa",
+  "villagercivilization.map.free": "terras livres",
+  "villagercivilization.map.road": "estrada",
+  "villagercivilization.map.sea": "mar",
+  "villagercivilization.map.no_village": "O mapa é da vila: você precisa estar em uma."
 }
