@@ -25,9 +25,14 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 - **Residências.** O bloco **Registro de Residência** (8 tábuas em volta de um papel), posto dentro de
   uma construção, registra-a como casa. A casa é medida por dentro: precisa ser fechada, ter cama, porta,
   chão livre e iluminação; baú ou barril melhora a qualidade. Cada cama abriga um morador. Clique no bloco
-  para ver a situação da casa. As casas das vilas geradas são reconhecidas sozinhas, pela cama do aldeão.
+  para abrir o registro da casa. As casas das vilas geradas são reconhecidas sozinhas, pela cama do aldeão.
 - **Moradores.** Quem não tem casa procura uma: a da cama que já usa, a do cônjuge ou dos pais, ou a
   casa registrada com vaga mais próxima (até 48 blocos). Casa que deixa de valer desabriga os moradores.
+- **Cama da casa.** O morador de uma casa registrada recebe uma cama dela e passa a dormir lá.
+- **Convite.** O **Convite de Residência** (papel + esmeralda) é ligado a uma casa clicando no Registro
+  dela e depois entregue a um cidadão. Ele aceita se é amigável com você (+25), se a casa fica a até 128
+  blocos, se cabe a família toda (cônjuge e filhos crianças) e se a casa nova não é pior que a atual.
+  Aceito, a família inteira se muda de uma vez.
 - **Famílias.** Dois adultos solteiros que ficam amigos (amizade 15) se casam, passam a ter o mesmo
   sobrenome e a morar juntos. Um filho só nasce de um casal e só se a casa tem cama sobrando; a criança
   já nasce com sobrenome, pais anotados e casa. Quando o jogo a faz crescer, ela vira adulta no registro.
@@ -55,8 +60,8 @@ Precisa do Java 25.
 | `./gradlew runClient` | abre o jogo com o mod |
 
 Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
-`node tools/aldeia/{torre,forte,muralha}.js`, e a textura do Registro de Residência por
-`node tools/texturas/house_register.js`.
+`node tools/aldeia/{torre,forte,muralha}.js`, e as texturas do Registro e do Convite de Residência por
+`node tools/texturas/house_register.js` e `house_invitation.js`.
 
 ## Roadmap
 
@@ -64,7 +69,7 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 |---|---|
 | **0.1** | Identidade, ficha, persistência e reputação básica (feito) |
 | **0.2** | Memórias, crimes, testemunhas e relações (feito; expulsão e mensageiros dependem das vilas) |
-| **0.3** | Residências, famílias e crescimento (em andamento; falta o convite do jogador) |
+| **0.3** | Residências, famílias e crescimento (feito; a viagem longa do convite vem com a simulação virtual) |
 | 0.4 | Vilas, nomes, territórios e fundação |
 | 0.5 | Quadro de pedidos |
 | 0.6 | Economia, necessidades e profissões reais |

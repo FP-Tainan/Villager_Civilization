@@ -26,8 +26,13 @@ public final class Gifts {
     private Gifts() {
     }
 
-    public static boolean isGift(ItemStack stack) {
-        return stack.has(DataComponents.FOOD);
+    /** Serve de presente o que é comida e também o que o cidadão tem por comida preferida (o bolo é um bloco, não uma comida). */
+    public static boolean isGift(ItemStack stack, CitizenProfile profile) {
+        return !stack.isEmpty() && (stack.has(DataComponents.FOOD) || isFavorite(stack, profile));
+    }
+
+    private static boolean isFavorite(ItemStack stack, CitizenProfile profile) {
+        return profile.favoriteFoods().contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     /** Entrega o presente. Devolve se o cidadão aceitou (e a comida foi consumida). */
@@ -39,7 +44,7 @@ public final class Gifts {
             return false;
         }
 
-        boolean favorite = profile.favoriteFoods().contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        boolean favorite = isFavorite(stack, profile);
         profile.social().setLastGift(player.getUUID(), now);
         ReputationService.apply(player, favorite ? ReputationAction.DELIVER_FOOD : ReputationAction.GIVE_FOOD, target, target);
         CitizenRegistry.get(level.getServer()).setDirty();

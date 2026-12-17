@@ -259,10 +259,26 @@ public final class Housing {
                 continue;
             }
             CitizenProfile profile = Citizens.resolve(level, citizen);
-            if (houseOf(registry, profile).isEmpty()) {
+            HouseData house = houseOf(registry, profile).orElse(null);
+            if (house == null) {
                 settle(level, citizen);
                 settled++;
+            } else if (citizen instanceof Villager villager) {
+                keepBed(level, registry, villager, profile, house);
             }
+        }
+    }
+
+    /**
+     * Mantém a cama e a casa de acordo. Na casa registrada manda o registro: o morador recebe uma
+     * cama dela. Na casa reconhecida manda o aldeão: se ele trocou de cama para fora dela, deixa a
+     * casa e procura outra na próxima rodada.
+     */
+    private static void keepBed(ServerLevel level, CitizenRegistry registry, Villager villager, CitizenProfile profile, HouseData house) {
+        if (house.registered()) {
+            Beds.assign(level, villager, house);
+        } else if (Beds.homeOf(level, villager).filter(bed -> !house.scan().beds().contains(bed.asLong())).isPresent()) {
+            moveOut(registry, profile);
         }
     }
 

@@ -3,10 +3,14 @@ package net.villagercivilization.test;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -20,8 +24,10 @@ import net.minecraft.world.phys.Vec3;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.family.Families;
+import net.villagercivilization.housing.Beds;
 import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
+import net.villagercivilization.housing.Invitations;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.village.VillageContent;
 
@@ -180,5 +186,79 @@ public class HousingGameTest {
         helper.assertValueEqual(profile.ageYears(level.getGameTime()), CitizenProfile.ADULT_AGE, "idade ao virar adulto");
         child.discard();
         helper.succeed();
+    }
+
+    /** A casa de vila é reconhecida pela cama do aldeão; registrá-la depois absorve a reconhecida. */
+    @GameTest(maxTicks = 60)
+    public void villageHouseIsRecognizedByBed(GameTestHelper helper) {
+        buildHouse(helper, 2);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(10, () -> {
+            CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+            BlockPos bed = helper.absolutePos(new BlockPos(2, 1, 1));
+            Villager villager = villager(helper, 4.5, 4.5);
+            villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed));
+
+            helper.assertTrue(Housing.settle(level, villager), "o aldeão com cama deveria ficar com casa");
+            CitizenProfile profile = Citizens.resolve(level, villager);
+            HouseData recognized = Housing.houseOf(registry, profile).orElseThrow();
+            helper.assertTrue(!recognized.registered(), "a casa foi reconhecida, não registrada");
+            helper.assertValueEqual(recognized.capacity(), 2, "camas da casa reconhecida");
+            helper.assertTrue(Housing.houseWithBed(level, bed).filter(house -> house == recognized).isPresent(), "a casa é a da cama");
+
+            HouseData registered = Housing.register(level, helper.absolutePos(REGISTER), null);
+            helper.assertTrue(registered.registered() && registered.valid(), "a casa registrada vale");
+            helper.assertTrue(registry.findHouse(recognized.id()).isEmpty(), "a reconhecida foi absorvida");
+            helper.assertValueEqual(registered.residents(), List.of(profile.id()), "o morador passou para a registrada");
+            helper.assertTrue(Beds.sleepsIn(level, villager, registered), "a cama dele continua a mesma");
+            villager.discard();
+            helper.succeed();
+        });
+    }
+
+    /** O convite: precisa de amizade, de cama para a família toda, e dá ao morador uma cama da casa. */
+    @GameTest(maxTicks = 60)
+    public void invitationMovesTheWholeFamilyOrNobody(GameTestHelper helper) {
+        buildHouse(helper, 2);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(10, () -> {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            HouseData house = Housing.register(level, helper.absolutePos(REGISTER), player);
+            helper.assertTrue(house.valid(), "a casa deveria valer");
+
+            ItemStack invitation = new ItemStack(VillageContent.HOUSE_INVITATION);
+            Villager single = villager(helper, 4.5, 4.5);
+            helper.assertValueEqual(Invitations.use(player, level, single, invitation), Invitations.Answer.UNBOUND, "convite sem casa");
+            Invitations.bind(invitation, house);
+            helper.assertTrue(Invitations.boundHouse(invitation).filter(house.id()::equals).isPresent(), "o convite guarda a casa");
+
+            CitizenProfile loner = Citizens.resolve(level, single);
+            helper.assertValueEqual(Invitations.invite(level, player, single, house.id()), Invitations.Answer.NOT_FRIENDLY, "sem amizade");
+            loner.setReputation(player.getUUID(), 30);
+            helper.assertValueEqual(Invitations.invite(level, player, single, house.id()), Invitations.Answer.ACCEPTED, "amigo aceita");
+            helper.assertValueEqual(house.residents(), List.of(loner.id()), "o convidado mora na casa");
+            helper.assertTrue(Beds.sleepsIn(level, single, house), "e dorme numa cama dela");
+            helper.assertValueEqual(Invitations.invite(level, player, single, house.id()), Invitations.Answer.ALREADY_HOME, "já mora lá");
+
+            // Um casal: sobra uma cama só, então ninguém se muda.
+            Villager husband = villager(helper, 3.5, 5.5);
+            Villager wife = villager(helper, 5.5, 3.5);
+            CitizenProfile a = Citizens.resolve(level, husband);
+            CitizenProfile b = Citizens.resolve(level, wife);
+            Families.marry(level, a, b);
+            a.setReputation(player.getUUID(), 30);
+            b.setReputation(player.getUUID(), -30);
+            helper.assertValueEqual(Invitations.invite(level, player, husband, house.id()), Invitations.Answer.FAMILY_OBJECTS, "o cônjuge é hostil");
+            b.setReputation(player.getUUID(), 0);
+            helper.assertValueEqual(Invitations.invite(level, player, husband, house.id()), Invitations.Answer.NO_ROOM, "não cabe a família");
+            helper.assertValueEqual(house.residents().size(), 1, "ninguém da família entrou");
+            helper.assertTrue(a.home().house().isEmpty() && b.home().house().isEmpty(), "o casal continua sem casa");
+
+            single.discard();
+            husband.discard();
+            wife.discard();
+            player.discard();
+            helper.succeed();
+        });
     }
 }

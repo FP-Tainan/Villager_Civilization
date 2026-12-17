@@ -173,8 +173,8 @@ public class CitizenGameTest {
         player.setGameMode(GameType.SURVIVAL); // no criativo o presente não gasta a comida
 
         ItemStack favorite = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(profile.favoriteFoods().getFirst())), 3);
-        helper.assertTrue(Gifts.isGift(favorite), "a comida preferida deveria servir de presente");
-        helper.assertTrue(!Gifts.isGift(new ItemStack(Items.STICK)), "graveto não é presente");
+        helper.assertTrue(Gifts.isGift(favorite, profile), "a comida preferida deveria servir de presente");
+        helper.assertTrue(!Gifts.isGift(new ItemStack(Items.STICK), profile), "graveto não é presente");
 
         helper.assertTrue(Gifts.give(player, level, villager, profile, favorite), "deveria aceitar o presente");
         helper.assertValueEqual(profile.reputationOf(player.getUUID()), 5, "opinião depois do presente");

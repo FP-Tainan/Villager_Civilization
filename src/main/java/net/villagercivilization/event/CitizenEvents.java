@@ -22,6 +22,7 @@ import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.citizen.VitalState;
 import net.villagercivilization.housing.Housing;
+import net.villagercivilization.housing.Invitations;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
@@ -103,8 +104,14 @@ public final class CitizenEvents {
             return InteractionResult.SUCCESS;
         }
 
+        // Com um Convite de Residência na mão: o convite para morar.
+        if (Invitations.isInvitation(player.getItemInHand(hand))) {
+            Invitations.use(player, level, (LivingEntity) target, player.getItemInHand(hand));
+            return InteractionResult.SUCCESS;
+        }
+
         // Agachado com comida na mão: um presente. Aceito ou não, o clique não abre o comércio.
-        if (player.isShiftKeyDown() && Gifts.isGift(player.getItemInHand(hand))) {
+        if (player.isShiftKeyDown() && Gifts.isGift(player.getItemInHand(hand), profile)) {
             return Gifts.give(player, level, (LivingEntity) target, profile, player.getItemInHand(hand))
                     ? InteractionResult.SUCCESS : InteractionResult.FAIL;
         }

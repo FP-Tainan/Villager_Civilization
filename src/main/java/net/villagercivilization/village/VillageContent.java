@@ -45,6 +45,11 @@ public final class VillageContent {
             new BlockItem(HOUSE_REGISTER, new Item.Properties()
                     .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("house_register"))).useBlockDescriptionPrefix()));
 
+    /** O Convite de Residência: ligado a uma casa registrada, convida um cidadão a morar nela. */
+    public static final Item HOUSE_INVITATION = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("house_invitation"),
+            new Item(new Item.Properties().stacksTo(16)
+                    .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("house_invitation")))));
+
     public static final BlockEntityType<VillageWallGenBlockEntity> VILLAGE_WALL_GEN_ENTITY =
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, VillagerCivilization.id("village_wall_gen"),
                     new BlockEntityType<>(VillageWallGenBlockEntity::new, Set.of(VILLAGE_WALL_GEN)));
@@ -55,7 +60,10 @@ public final class VillageContent {
     public static void init() {
         FabricDefaultAttributeRegistry.register(VILLAGE_GUARD, VillageGuardEntity.attributes());
         VillagePieces.init();
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(HOUSE_REGISTER_ITEM));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
+            output.accept(HOUSE_REGISTER_ITEM);
+            output.accept(HOUSE_INVITATION);
+        });
     }
 
     private static <T extends net.minecraft.world.entity.Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {

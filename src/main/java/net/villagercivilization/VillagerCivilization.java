@@ -7,6 +7,7 @@ import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.command.CivilizationCommand;
 import net.villagercivilization.event.CitizenEvents;
 import net.villagercivilization.network.CitizenSheetPayload;
+import net.villagercivilization.network.HouseSheetPayload;
 import net.villagercivilization.village.VillageContent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,7 @@ public final class VillagerCivilization implements ModInitializer {
         Citizens.init();
         VillageContent.init();
         PayloadTypeRegistry.clientboundPlay().register(CitizenSheetPayload.TYPE, CitizenSheetPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(HouseSheetPayload.TYPE, HouseSheetPayload.CODEC);
         CitizenEvents.register();
         CivilizationCommand.register();
     }

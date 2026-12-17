@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.network.HouseSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import org.jspecify.annotations.Nullable;
 
@@ -51,7 +54,31 @@ public class HouseRegisterBlock extends Block {
             } else {
                 Housing.rescan(server, house);
             }
-            report(server, viewer, house);
+            // A tela do registro; quem não tem o mod no cliente recebe o mesmo no chat.
+            if (ServerPlayNetworking.canSend(viewer, HouseSheetPayload.TYPE)) {
+                ServerPlayNetworking.send(viewer, HouseSheetPayload.of(house, CitizenRegistry.get(server.getServer())));
+            } else {
+                report(server, viewer, house);
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Um Convite de Residência usado no bloco fica ligado a esta casa. */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          InteractionHand hand, BlockHitResult hit) {
+        if (!Invitations.isInvitation(stack)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer viewer) {
+            HouseData house = Housing.register(server, pos, null);
+            if (house.valid()) {
+                Invitations.bind(stack, house);
+                viewer.sendOverlayMessage(Component.translatable("villagercivilization.invite.bound", house.number()));
+            } else {
+                viewer.sendOverlayMessage(Component.translatable("villagercivilization.invite.house_invalid"));
+            }
         }
         return InteractionResult.SUCCESS;
     }
