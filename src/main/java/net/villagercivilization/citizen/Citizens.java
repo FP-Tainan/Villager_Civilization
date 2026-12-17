@@ -70,6 +70,12 @@ public final class Citizens {
             profile.setEntityId(entity.getUUID());
             changed = true;
         }
+        // O corpo cresceu (regra vanilla) e o registro ainda diz criança: a maioridade passa a valer agora.
+        long now = level.getGameTime();
+        if (!entity.isBaby() && !profile.isAdult(now)) {
+            profile.setBirthTime(now - CitizenProfile.ADULT_AGE * CitizenProfile.TICKS_PER_YEAR);
+            changed = true;
+        }
         String profession = professionOf(entity);
         if (!profession.equals(profile.profession())) {
             profile.setProfession(profession);

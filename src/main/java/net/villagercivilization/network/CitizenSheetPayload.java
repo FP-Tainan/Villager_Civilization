@@ -6,6 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Needs;
+import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
 import net.villagercivilization.persistence.CitizenRegistry;
@@ -24,12 +25,15 @@ import java.util.function.Function;
 public record CitizenSheetPayload(String firstName, String surname, String gender, int age, String profession,
                                   String origin, List<String> traits, List<String> favoriteFoods,
                                   String favoriteActivity, Needs needs, int reputation,
-                                  List<String> friends, List<MemoryLine> memories) implements CustomPacketPayload {
+                                  List<String> friends, List<MemoryLine> memories,
+                                  int house, String partner, List<String> parents, List<String> children) implements CustomPacketPayload {
 
     /** Amizade mínima com outro cidadão para ele aparecer na ficha como amigo. */
     public static final int FRIEND_THRESHOLD = 10;
     public static final int MAX_FRIENDS = 3;
     public static final int MAX_MEMORIES = 4;
+    /** O valor de {@link #house} para quem não tem casa. */
+    public static final int HOMELESS = 0;
 
     /**
      * Uma lembrança sobre o jogador que está vendo a ficha.
@@ -76,7 +80,16 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
         return new CitizenSheetPayload(profile.firstName(), profile.surname(), profile.gender().id(),
                 profile.ageYears(gameTime), profile.profession(), profile.origin(),
                 profile.personality().dominantTraits(3), profile.favoriteFoods(), profile.favoriteActivity(),
-                profile.needs(), profile.reputationOf(viewer), friends, lines);
+                profile.needs(), profile.reputationOf(viewer), friends, lines,
+                profile.home().house().flatMap(registry::findHouse).map(HouseData::number).orElse(HOMELESS),
+                profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),
+                names(registry, profile.home().parents()), names(registry, profile.home().children()));
+    }
+
+    /** Só o primeiro nome: pais e filhos quase sempre têm o sobrenome do dono da ficha. */
+    private static List<String> names(CitizenRegistry registry, List<UUID> citizens) {
+        return citizens.stream().map(id -> registry.find(id).map(CitizenProfile::firstName).orElse(null))
+                .filter(name -> name != null).limit(8).toList();
     }
 
     private void write(RegistryFriendlyByteBuf buf) {
@@ -103,6 +116,10 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
             buf.writeUtf(line.victim());
             buf.writeUtf(line.teller());
         }
+        buf.writeVarInt(house);
+        buf.writeUtf(partner);
+        writeStrings(buf, parents);
+        writeStrings(buf, children);
     }
 
     private static CitizenSheetPayload read(RegistryFriendlyByteBuf buf) {
@@ -110,7 +127,8 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 buf.readUtf(), readStrings(buf), readStrings(buf), buf.readUtf(),
                 new Needs(buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte()),
                 buf.readByte(), readStrings(buf),
-                readList(buf, b -> new MemoryLine(b.readUtf(), b.readUtf(), b.readUtf(), b.readUtf())));
+                readList(buf, b -> new MemoryLine(b.readUtf(), b.readUtf(), b.readUtf(), b.readUtf())),
+                buf.readVarInt(), buf.readUtf(), readStrings(buf), readStrings(buf));
     }
 
     private static void writeStrings(RegistryFriendlyByteBuf buf, List<String> values) {

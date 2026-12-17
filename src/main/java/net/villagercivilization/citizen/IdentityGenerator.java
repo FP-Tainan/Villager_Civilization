@@ -69,7 +69,19 @@ public final class IdentityGenerator {
 
         return new CitizenProfile(id, Optional.of(entityId), firstName, surname, gender, birthTime, "",
                 VitalState.ALIVE, profession, Personality.random(random), favorites, pick(random, ACTIVITIES),
-                Needs.FULL, Map.of(), Optional.empty());
+                Needs.FULL, Map.of(), Optional.empty(), Optional.empty());
+    }
+
+    /**
+     * Um recém-nascido: o sobrenome vem da família, a idade é zero e os pais já ficam anotados.
+     * O resto é sorteado como o de qualquer cidadão.
+     */
+    public static CitizenProfile newborn(UUID entityId, String surname, List<UUID> parents, long gameTime) {
+        CitizenProfile base = generate(entityId, true, "minecraft:none", gameTime);
+        return new CitizenProfile(base.id(), base.entityId(), base.firstName(), surname, base.gender(), gameTime, base.origin(),
+                VitalState.ALIVE, base.profession(), base.personality(), base.favoriteFoods(), base.favoriteActivity(),
+                Needs.FULL, Map.of(), Optional.empty(),
+                Optional.of(new HomeState(Optional.empty(), Optional.empty(), parents, List.of())));
     }
 
     private static String pick(Random random, List<String> list) {

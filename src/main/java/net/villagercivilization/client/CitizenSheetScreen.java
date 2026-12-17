@@ -55,6 +55,18 @@ public final class CitizenSheetScreen extends Screen {
                 : join(sheet.traits().stream().map(trait -> (Component) Component.translatable("villagercivilization.trait." + trait)).toList())));
         rows.add(Row.text("likes", join(sheet.favoriteFoods().stream().map(CitizenSheetScreen::itemName).toList())));
         rows.add(Row.text("activity", Component.translatable("villagercivilization.activity." + sheet.favoriteActivity())));
+        rows.add(Row.text("home", sheet.house() == CitizenSheetPayload.HOMELESS
+                ? Component.translatable("villagercivilization.sheet.homeless")
+                : Component.translatable("villagercivilization.sheet.house", sheet.house())));
+        if (!sheet.partner().isEmpty()) {
+            rows.add(Row.text("partner", Component.literal(sheet.partner())));
+        }
+        if (!sheet.parents().isEmpty()) {
+            rows.add(Row.text("parents", Component.literal(String.join(", ", sheet.parents()))));
+        }
+        if (!sheet.children().isEmpty()) {
+            rows.add(Row.text("children", Component.literal(String.join(", ", sheet.children()))));
+        }
         if (!sheet.friends().isEmpty()) {
             rows.add(Row.text("friends", join(sheet.friends().stream().map(name -> (Component) Component.literal(name)).toList())));
         }

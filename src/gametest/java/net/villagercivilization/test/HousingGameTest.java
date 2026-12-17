@@ -1,0 +1,184 @@
+package net.villagercivilization.test;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.Vec3;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.family.Families;
+import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.housing.Housing;
+import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.village.VillageContent;
+
+import java.util.List;
+
+/** Residências, famílias e crescimento (0.3), numa casa de verdade montada bloco a bloco. */
+public class HousingGameTest {
+
+    /** Onde fica o Registro de Residência dentro da casa de teste. */
+    private static final BlockPos REGISTER = new BlockPos(6, 1, 6);
+
+    /**
+     * Uma casa de tábuas de 8x4x8, com 6x6 de chão por dentro: uma porta, uma tocha, um baú e
+     * {@code beds} camas (até 3). O Registro de Residência é posto, mas a casa ainda não é registrada.
+     */
+    private static void buildHouse(GameTestHelper helper, int beds) {
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 4; y++) {
+                for (int z = 0; z < 8; z++) {
+                    boolean shell = x == 0 || x == 7 || y == 0 || y == 3 || z == 0 || z == 7;
+                    helper.setBlock(x, y, z, shell ? Blocks.OAK_PLANKS : Blocks.AIR);
+                }
+            }
+        }
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+        helper.setBlock(new BlockPos(0, 1, 3), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        helper.setBlock(new BlockPos(0, 2, 3), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        helper.setBlock(1, 1, 6, Blocks.TORCH);
+        helper.setBlock(6, 1, 1, Blocks.CHEST);
+        BlockState bed = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("red_bed")).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+        for (int n = 0; n < beds; n++) {
+            helper.setBlock(new BlockPos(1, 1, 1 + n), bed.setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
+            helper.setBlock(new BlockPos(2, 1, 1 + n), bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD));
+        }
+        helper.setBlock(REGISTER, VillageContent.HOUSE_REGISTER);
+    }
+
+    private static Villager villager(GameTestHelper helper, double x, double z) {
+        Villager villager = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        helper.assertTrue(villager != null, "deveria criar o aldeão");
+        villager.setPos(helper.absoluteVec(new Vec3(x, 1, z)));
+        villager.setNoAi(true);
+        helper.getLevel().addFreshEntity(villager);
+        return villager;
+    }
+
+    /**
+     * A varredura conta o que a casa tem, e a casa que perde as camas deixa de valer.
+     * (Um buraco no teto não dá para provar aqui: a área de teste é fechada por barreiras, então o
+     * interior continua fechado.)
+     */
+    @GameTest(maxTicks = 60)
+    public void houseIsMeasured(GameTestHelper helper) {
+        buildHouse(helper, 2);
+        ServerLevel level = helper.getLevel();
+        // a luz da tocha leva alguns ticks para se espalhar
+        helper.runAfterDelay(10, () -> {
+            HouseData house = Housing.register(level, helper.absolutePos(REGISTER), null);
+            helper.assertValueEqual(house.scan().problems(true), List.of(), "problemas da casa");
+            helper.assertTrue(house.valid(), "a casa deveria valer");
+            helper.assertValueEqual(house.capacity(), 2, "camas");
+            helper.assertValueEqual(house.scan().doors(), 1, "portas");
+            helper.assertValueEqual(house.scan().storage(), 1, "despensa");
+            helper.assertValueEqual(house.scan().area(), 30, "chão livre");
+            helper.assertValueEqual(house.scan().quality(), 100, "qualidade");
+
+            Villager villager = villager(helper, 4.5, 4.5);
+            helper.assertTrue(Housing.settle(level, villager), "o desabrigado deveria achar a casa registrada");
+            CitizenProfile resident = Citizens.resolve(level, villager);
+            helper.assertValueEqual(house.residents(), List.of(resident.id()), "moradores");
+
+            // Tira as camas: a casa continua registrada, mas não abriga mais ninguém.
+            for (int z = 1; z <= 2; z++) {
+                helper.setBlock(2, 1, z, Blocks.AIR);
+                helper.setBlock(1, 1, z, Blocks.AIR);
+            }
+            Housing.rescan(level, house);
+            helper.assertTrue(!house.valid(), "casa sem cama não vale");
+            helper.assertValueEqual(house.scan().problems(true), List.of("no_bed"), "o problema é não ter cama");
+            helper.assertTrue(house.residents().isEmpty(), "ninguém mora numa casa que não vale");
+            helper.assertTrue(resident.home().house().isEmpty(), "o morador ficou desabrigado");
+            helper.assertTrue(Housing.houseAt(level, helper.absolutePos(REGISTER)).isPresent(), "o registro continua");
+
+            // Quebrar o bloco de registro tira a casa do registro.
+            helper.setBlock(REGISTER, Blocks.AIR);
+            helper.assertTrue(Housing.houseAt(level, helper.absolutePos(REGISTER)).isEmpty(), "a casa saiu do registro");
+            villager.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Dois amigos se casam e moram juntos; o filho nasce enquanto há cama, com sobrenome, pais e casa. */
+    @GameTest(maxTicks = 60)
+    public void familyGrowsWhileThereAreBeds(GameTestHelper helper) {
+        buildHouse(helper, 3);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(10, () -> {
+            CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+            HouseData house = Housing.register(level, helper.absolutePos(REGISTER), null);
+            helper.assertTrue(house.valid(), "a casa deveria valer");
+
+            Villager first = villager(helper, 4.5, 3.5);
+            Villager second = villager(helper, 4.5, 5.5);
+            CitizenProfile a = Citizens.resolve(level, first);
+            CitizenProfile b = Citizens.resolve(level, second);
+            helper.assertTrue(Housing.settle(level, first), "o primeiro acha casa");
+
+            // Ainda não são amigos o bastante.
+            helper.assertTrue(!Families.tryMarry(level, a, b), "sem amizade não há casamento");
+            a.social().addRelation(b.id(), Families.MARRIAGE_RELATION);
+            b.social().addRelation(a.id(), Families.MARRIAGE_RELATION);
+            helper.assertTrue(Families.tryMarry(level, a, b), "amigos solteiros se casam");
+            helper.assertTrue(a.home().partner().filter(b.id()::equals).isPresent(), "a é casado com b");
+            helper.assertTrue(b.home().partner().filter(a.id()::equals).isPresent(), "b é casado com a");
+            helper.assertValueEqual(a.surname(), b.surname(), "sobrenome da família");
+            helper.assertValueEqual(second.getCustomName().getString(), b.fullName(), "nome à vista depois do casamento");
+            helper.assertValueEqual(house.residents().size(), 2, "os dois moram juntos");
+
+            // O jogo põe os dois para ter um filho: há uma cama livre, então nasce.
+            Villager child = first.getBreedOffspring(level, second);
+            helper.assertTrue(child != null, "com cama livre o filho nasce");
+            CitizenProfile baby = registry.find(child.getAttached(Citizens.CITIZEN_ID)).orElse(null);
+            helper.assertTrue(baby != null, "a criança já nasce registrada");
+            helper.assertValueEqual(baby.surname(), a.surname(), "sobrenome da criança");
+            helper.assertValueEqual(baby.ageYears(level.getGameTime()), 0, "idade da criança");
+            helper.assertTrue(baby.home().parents().containsAll(List.of(a.id(), b.id())), "pais anotados");
+            helper.assertTrue(a.home().children().contains(baby.id()) && b.home().children().contains(baby.id()), "filho anotado nos pais");
+            helper.assertValueEqual(house.residents().size(), 3, "a criança mora com os pais");
+            helper.assertTrue(Families.areKin(a, baby), "pai e filho são parentes");
+
+            // A casa encheu: o próximo filho não nasce.
+            helper.assertTrue(first.getBreedOffspring(level, second) == null, "sem cama livre não nasce");
+            helper.assertValueEqual(house.residents().size(), 3, "a casa continua com três");
+
+            first.discard();
+            second.discard();
+            helper.succeed();
+        });
+    }
+
+    /** O aldeão que o jogo fez crescer passa a ser adulto no registro. */
+    @GameTest(maxTicks = 20)
+    public void growingUpComesOfAge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Villager child = EntityTypes.VILLAGER.create(level, EntitySpawnReason.MOB_SUMMONED);
+        helper.assertTrue(child != null, "deveria criar o aldeão");
+        child.setPos(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        child.setNoAi(true);
+        child.setAge(-24000);
+        level.addFreshEntity(child);
+
+        CitizenProfile profile = Citizens.resolve(level, child);
+        helper.assertTrue(!profile.isAdult(level.getGameTime()), "nasce criança no registro");
+        child.setAge(0);
+        Citizens.resolve(level, child);
+        helper.assertValueEqual(profile.ageYears(level.getGameTime()), CitizenProfile.ADULT_AGE, "idade ao virar adulto");
+        child.discard();
+        helper.succeed();
+    }
+}

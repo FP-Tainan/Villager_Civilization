@@ -21,6 +21,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.housing.Housing;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
@@ -48,6 +49,7 @@ public final class CitizenEvents {
             }
         });
         ServerTickEvents.END_LEVEL_TICK.register(Conversations::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(Housing::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Conversations.clear());
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
@@ -70,6 +72,8 @@ public final class CitizenEvents {
         if (Citizens.isCitizen(entity)) {
             CitizenProfile profile = Citizens.resolve(level, entity);
             profile.setState(VitalState.DEAD);
+            // O morto deixa a cama; a família continua anotada, porque a história dele ainda conta.
+            Housing.moveOut(CitizenRegistry.get(level.getServer()), profile);
             CitizenRegistry.get(level.getServer()).setDirty();
             if (killer != null) {
                 // O morto não guarda rancor; quem viu, guarda.

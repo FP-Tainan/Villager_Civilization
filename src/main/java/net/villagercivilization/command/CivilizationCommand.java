@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,8 @@ import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.citizen.Personality;
 import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.housing.Housing;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
 import net.villagercivilization.persistence.CitizenRegistry;
@@ -29,6 +32,7 @@ import java.util.Comparator;
  * <ul>
  *   <li>{@code /vc info}: o registro completo do cidadão mais próximo (até 8 blocos);</li>
  *   <li>{@code /vc memories}: o que o cidadão mais próximo lembra, e as amizades dele;</li>
+ *   <li>{@code /vc home}: a casa e a família do cidadão mais próximo;</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
  * </ul>
@@ -51,6 +55,7 @@ public final class CivilizationCommand {
                 Commands.literal("vc")
                         .then(Commands.literal("info").executes(CivilizationCommand::info))
                         .then(Commands.literal("census").executes(CivilizationCommand::census))
+                        .then(Commands.literal("home").executes(CivilizationCommand::home))
                         .then(Commands.literal("memories").executes(CivilizationCommand::memories))
                         .then(Commands.literal("reputation").requires(Commands.hasPermission(GAMEMASTER))
                                 .then(Commands.argument("value", IntegerArgument.integer(ReputationLevel.MIN, ReputationLevel.MAX))
@@ -106,11 +111,42 @@ public final class CivilizationCommand {
         return profile.social().memories().size();
     }
 
+    private static int home(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        CitizenProfile profile = Citizens.resolve(level, nearest(player, level));
+        HouseData house = Housing.houseOf(registry, profile).orElse(null);
+
+        StringBuilder text = new StringBuilder(profile.fullName()).append('\n');
+        if (house == null) {
+            text.append("house: none");
+        } else {
+            BlockPos anchor = BlockPos.of(house.anchor());
+            text.append("house: #").append(house.number()).append(house.registered() ? " (registered)" : " (recognized)")
+                    .append(" at ").append(anchor.getX()).append(' ').append(anchor.getY()).append(' ').append(anchor.getZ())
+                    .append(", beds ").append(house.capacity()).append(", residents ").append(house.residents().size())
+                    .append(", quality ").append(house.scan().quality());
+        }
+        text.append("\npartner: ").append(profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse("-"));
+        text.append("\nparents: ").append(names(registry, profile.home().parents()));
+        text.append("\nchildren: ").append(names(registry, profile.home().children()));
+
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return 1;
+    }
+
+    private static String names(CitizenRegistry registry, java.util.List<java.util.UUID> citizens) {
+        String names = citizens.stream().map(id -> registry.find(id).map(CitizenProfile::fullName).orElse("?"))
+                .collect(java.util.stream.Collectors.joining(", "));
+        return names.isEmpty() ? "-" : names;
+    }
+
     private static int census(CommandContext<CommandSourceStack> ctx) {
         CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
         int dead = (int) registry.all().stream().filter(profile -> profile.state() == VitalState.DEAD).count();
         int alive = registry.size() - dead;
-        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.census", alive, dead), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.census", alive, dead, registry.houses().size()), false);
         return alive;
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.family.Families;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
 import net.villagercivilization.memory.MemorySource;
@@ -52,6 +53,12 @@ public final class Conversations {
         if (loaded != null) {
             loaded.remove(citizen);
         }
+    }
+
+    /** Os cidadãos com corpo carregado nesta dimensão, agora. */
+    public static List<LivingEntity> loaded(ServerLevel level) {
+        Set<LivingEntity> loaded = LOADED.get(level);
+        return loaded == null ? List.of() : new ArrayList<>(loaded);
     }
 
     public static void clear() {
@@ -104,6 +111,8 @@ public final class Conversations {
         speaker.social().addRelation(listener.id(), 1);
         listener.social().addRelation(speaker.id(), 1);
         registry.setDirty();
+        // Amizade que cresce o bastante entre dois adultos solteiros vira casamento.
+        Families.tryMarry(level, speaker, listener);
 
         if (listener.social().relationOf(speaker.id()) < DISTRUST) {
             return false;

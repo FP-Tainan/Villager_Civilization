@@ -20,6 +20,9 @@ public final class CitizenProfile {
     /** Ticks de jogo por ano de vida: 20 dias de Minecraft. Vai virar configuração. */
     public static final long TICKS_PER_YEAR = 24000L * 20L;
 
+    /** Idade, em anos, em que um cidadão passa a ser adulto. */
+    public static final int ADULT_AGE = 18;
+
     public static final Codec<UUID> UUID_CODEC = Codec.STRING.xmap(UUID::fromString, UUID::toString);
 
     public static final Codec<CitizenProfile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -37,7 +40,8 @@ public final class CitizenProfile {
             Codec.STRING.optionalFieldOf("favorite_activity", "").forGetter(CitizenProfile::favoriteActivity),
             Needs.CODEC.optionalFieldOf("needs", Needs.FULL).forGetter(CitizenProfile::needs),
             Codec.unboundedMap(UUID_CODEC, Codec.INT).optionalFieldOf("reputation", Map.of()).forGetter(CitizenProfile::reputation),
-            SocialState.CODEC.optionalFieldOf("social").forGetter(profile -> Optional.of(profile.social))
+            SocialState.CODEC.optionalFieldOf("social").forGetter(profile -> Optional.of(profile.social)),
+            HomeState.CODEC.optionalFieldOf("home").forGetter(profile -> Optional.of(profile.home))
     ).apply(i, CitizenProfile::new));
 
     private final UUID id;
@@ -45,7 +49,7 @@ public final class CitizenProfile {
     private final String firstName;
     private String surname;
     private final Gender gender;
-    private final long birthTime;
+    private long birthTime;
     private final String origin;
     private VitalState state;
     private String profession;
@@ -55,11 +59,12 @@ public final class CitizenProfile {
     private Needs needs;
     private final Map<UUID, Integer> reputation;
     private final SocialState social;
+    private final HomeState home;
 
     public CitizenProfile(UUID id, Optional<UUID> entityId, String firstName, String surname, Gender gender,
                           long birthTime, String origin, VitalState state, String profession,
                           Personality personality, List<String> favoriteFoods, String favoriteActivity,
-                          Needs needs, Map<UUID, Integer> reputation, Optional<SocialState> social) {
+                          Needs needs, Map<UUID, Integer> reputation, Optional<SocialState> social, Optional<HomeState> home) {
         this.id = id;
         this.entityId = entityId;
         this.firstName = firstName;
@@ -75,6 +80,7 @@ public final class CitizenProfile {
         this.needs = needs;
         this.reputation = new HashMap<>(reputation);
         this.social = social.orElseGet(SocialState::new);
+        this.home = home.orElseGet(HomeState::new);
     }
 
     public UUID id() {
@@ -114,6 +120,15 @@ public final class CitizenProfile {
     /** Tick de jogo do nascimento. É negativo para quem já era adulto quando o mundo começou. */
     public long birthTime() {
         return birthTime;
+    }
+
+    /** Acerta o nascimento quando o corpo e o registro discordam (o aldeão que virou adulto, por exemplo). */
+    public void setBirthTime(long birthTime) {
+        this.birthTime = birthTime;
+    }
+
+    public boolean isAdult(long gameTime) {
+        return ageYears(gameTime) >= ADULT_AGE;
     }
 
     public int ageYears(long gameTime) {
@@ -166,6 +181,11 @@ public final class CitizenProfile {
 
     public void setNeeds(Needs needs) {
         this.needs = needs;
+    }
+
+    /** Casa e família. */
+    public HomeState home() {
+        return home;
     }
 
     /** Memórias, amizades com outros cidadãos e presentes recebidos. */

@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 e 0.2)
+## O que já existe (0.1 a 0.3)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -22,10 +22,19 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   que conhece. Quem só ouviu falar sente um quarto (-7 por uma agressão), e a notícia chega com atraso.
 - **Presentes.** Agachado, com comida na mão, clique num cidadão: a comida preferida dele vale +5,
   outra comida vale +2. Um presente por dia de jogo para cada cidadão.
+- **Residências.** O bloco **Registro de Residência** (8 tábuas em volta de um papel), posto dentro de
+  uma construção, registra-a como casa. A casa é medida por dentro: precisa ser fechada, ter cama, porta,
+  chão livre e iluminação; baú ou barril melhora a qualidade. Cada cama abriga um morador. Clique no bloco
+  para ver a situação da casa. As casas das vilas geradas são reconhecidas sozinhas, pela cama do aldeão.
+- **Moradores.** Quem não tem casa procura uma: a da cama que já usa, a do cônjuge ou dos pais, ou a
+  casa registrada com vaga mais próxima (até 48 blocos). Casa que deixa de valer desabriga os moradores.
+- **Famílias.** Dois adultos solteiros que ficam amigos (amizade 15) se casam, passam a ter o mesmo
+  sobrenome e a morar juntos. Um filho só nasce de um casal e só se a casa tem cama sobrando; a criança
+  já nasce com sobrenome, pais anotados e casa. Quando o jogo a faz crescer, ela vira adulta no registro.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
-- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `census` e `reputation <valor>` (operador).
+- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `census` e `reputation <valor>` (operador).
 
 ## Compatibilidade
 
@@ -46,15 +55,16 @@ Precisa do Java 25.
 | `./gradlew runClient` | abre o jogo com o mod |
 
 Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
-`node tools/aldeia/{torre,forte,muralha}.js`.
+`node tools/aldeia/{torre,forte,muralha}.js`, e a textura do Registro de Residência por
+`node tools/texturas/house_register.js`.
 
 ## Roadmap
 
 | Versão | Entrega |
 |---|---|
 | **0.1** | Identidade, ficha, persistência e reputação básica (feito) |
-| **0.2** | Memórias, crimes, testemunhas e relações (em andamento) |
-| 0.3 | Residências, famílias e crescimento |
+| **0.2** | Memórias, crimes, testemunhas e relações (feito; expulsão e mensageiros dependem das vilas) |
+| **0.3** | Residências, famílias e crescimento (em andamento; falta o convite do jogador) |
 | 0.4 | Vilas, nomes, territórios e fundação |
 | 0.5 | Quadro de pedidos |
 | 0.6 | Economia, necessidades e profissões reais |

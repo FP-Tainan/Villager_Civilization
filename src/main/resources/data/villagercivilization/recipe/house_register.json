@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PAP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "A": "minecraft:paper"
+  },
+  "result": {
+    "count": 1,
+    "id": "villagercivilization:house_register"
+  }
+}

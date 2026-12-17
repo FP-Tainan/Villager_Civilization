@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-gametest": [
       "net.villagercivilization.test.CitizenGameTest",
-      "net.villagercivilization.test.VillageGameTest"
+      "net.villagercivilization.test.VillageGameTest",
+      "net.villagercivilization.test.HousingGameTest"
     ]
   }
 }
