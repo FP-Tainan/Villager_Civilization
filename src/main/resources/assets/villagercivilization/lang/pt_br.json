@@ -187,5 +187,9 @@
   "villagercivilization.village.label.treasury": "Tesouro",
   "villagercivilization.village.food.one": "%s (%s dia)",
   "villagercivilization.village.food.many": "%s (%s dias)",
-  "villagercivilization.village.stock_line": "Comida no estoque: %s refeições. Tesouro: %s esmeraldas."
+  "villagercivilization.village.stock_line": "Comida no estoque: %s refeições. Tesouro: %s esmeraldas.",
+  "villagercivilization.village.label.known": "Conhece",
+  "villagercivilization.village.knows_none": "nenhuma outra vila",
+  "villagercivilization.request.discover": "Descobrir uma vila que não conhecemos",
+  "villagercivilization.request.map": "Mapa de %s"
 }

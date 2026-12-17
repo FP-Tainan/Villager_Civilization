@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 a 0.6)
+## O que já existe (0.1 a 0.7)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -69,6 +69,17 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 - **Pedidos com lastro.** A recompensa sai do tesouro quando o pedido é gerado e volta se ele vence; o que
   você entrega entra no estoque. A vila com pouca comida guardada pede pão antes de qualquer outra coisa, e
   ninguém pede o que o estoque já tem de sobra.
+- **Simulação virtual.** A economia de uma vila roda igual com ela carregada ou não: longe do jogador, a
+  vila continua produzindo, comendo e pedindo. A vila atrasada recupera no máximo três dias por vez.
+- **Conhecimento entre vilas.** Uma vila não sabe das outras até alguém contar. O cartógrafo que trabalhou
+  no dia descobre a vila desconhecida mais próxima (até 2000 blocos), e as duas passam a se conhecer. O
+  painel da vila lista as que ela conhece.
+- **Pedido de descoberta.** O cartógrafo pode pedir que você descubra uma vila: visite uma que a dele não
+  conhece, volte ao quadro e registre. A recompensa são esmeraldas e um mapa da vila descoberta.
+- **Migração.** Uma família passando fome (alimentação em 20 ou menos) se muda para a vila conhecida mais
+  próxima que tenha comida guardada e uma casa com cama para todos. A mudança vale na hora no registro, com
+  a casa reservada; a viagem leva cinco ticks por bloco, e na chegada o aldeão aparece no centro da vila
+  nova e recebe a cama. No máximo uma família por vila por dia; guardas não migram.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
@@ -118,8 +129,8 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | **0.3** | Residências, famílias e crescimento (feito; a viagem longa do convite vem com a simulação virtual) |
 | **0.4** | Vilas, nomes, territórios e fundação (feito; mapa, limites desenhados no mundo e governo ficam para os reinos) |
 | **0.5** | Quadro de pedidos (feito) |
-| **0.6** | Economia, necessidades e profissões reais (em andamento; a produção é uma conta, sem trabalho físico no mundo) |
-| 0.7 | Simulação virtual, migração e exploração |
+| **0.6** | Economia, necessidades e profissões reais (feito; a produção é uma conta, sem trabalho físico no mundo) |
+| **0.7** | Simulação virtual, migração e exploração (em andamento; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
 | 0.8 | Reinos, diplomacia e comércio avançado |
 | 1.0 | Polimento, compatibilidade e testes |
 

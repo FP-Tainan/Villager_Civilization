@@ -56,6 +56,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_LEVEL_TICK.register(Villages::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Requests::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.economy.Economy::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.migration.Migration::tick);
         ServerTickEvents.END_SERVER_TICK.register(Villages::tickPlayers);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Conversations.clear();

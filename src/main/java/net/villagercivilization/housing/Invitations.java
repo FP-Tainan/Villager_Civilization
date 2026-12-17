@@ -27,8 +27,8 @@ import java.util.UUID;
  *
  * <p>O cidadão pesa amizade, distância, a casa que já tem e se cabe a família toda. Se aceita,
  * a família inteira muda de casa de uma vez só: ou todos, ou ninguém, e ninguém fica em duas casas.
- * Segurança, trabalho e alimentação entram na conta quando existirem vilas e economia (0.4 e 0.6);
- * a viagem longa, com a simulação virtual (0.7). Por isso o convite só vale até {@link #MAX_DISTANCE}.
+ * Segurança, trabalho e alimentação ainda não entram na conta. A viagem longa existe para quem migra
+ * por conta própria (0.7), mas não para o convite: ele só vale até {@link #MAX_DISTANCE}.
  */
 public final class Invitations {
 

@@ -56,7 +56,7 @@ public record RequestBoardPayload(String village, List<Entry> entries) implement
                 continue;
             }
             boolean mine = request.acceptedBy().filter(viewer.getUUID()::equals).isPresent();
-            int have = request.kind() == RequestData.Kind.DELIVER ? Requests.count(viewer, request) : mine ? request.progress() : 0;
+            int have = request.kind() == RequestData.Kind.DELIVER || mine ? Requests.have(registry, viewer, request) : 0;
             String status = request.state() == RequestData.State.OPEN ? OPEN
                     : !mine ? TAKEN : have >= request.amount() ? READY : MINE;
             entries.add(new Entry(request.id(), requester.fullName(), requester.profession(), request.kind().id(), request.target(),

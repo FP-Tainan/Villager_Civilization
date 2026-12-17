@@ -133,7 +133,8 @@ public final class RequestBoardScreen extends SheetScreen {
         for (RequestBoardPayload.Entry entry : visible()) {
             SheetArt.box(graphics, x, y, width, ROW - 2);
             boolean deliver = entry.kind().equals("deliver");
-            graphics.item(deliver ? itemOf(entry.target()) : new ItemStack(Items.IRON_SWORD), x + 6, y + 8);
+            graphics.item(deliver ? itemOf(entry.target())
+                    : new ItemStack(entry.kind().equals("discover") ? Items.FILLED_MAP : Items.IRON_SWORD), x + 6, y + 8);
 
             graphics.text(this.font, fit(Component.literal(entry.requester()).withStyle(ChatFormatting.BOLD).append(
                     Component.literal(" (").append(CitizenSheetScreen.professionName(entry.profession())).append(")")

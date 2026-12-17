@@ -259,6 +259,10 @@ public final class Housing {
                 continue;
             }
             CitizenProfile profile = Citizens.resolve(level, citizen);
+            if (profile.home().travel().isPresent()) {
+                // Em viagem: a casa dele é a de destino, e a cama vem na chegada.
+                continue;
+            }
             HouseData house = houseOf(registry, profile).orElse(null);
             if (house == null) {
                 settle(level, citizen);

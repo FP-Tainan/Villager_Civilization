@@ -438,6 +438,9 @@ public final class Villages {
             VillageData village = villageAt(registry, Housing.dimensionOf(level), player.blockPosition()).orElse(null);
             UUID now = village == null ? null : village.id();
             UUID before = now == null ? WHEREABOUTS.remove(player.getUUID()) : WHEREABOUTS.put(player.getUUID(), now);
+            if (village != null && village.visit(player.getUUID())) {
+                registry.setDirty();
+            }
             if (village != null && !village.id().equals(before)) {
                 player.sendOverlayMessage(arrival(level, registry, village, player));
             }

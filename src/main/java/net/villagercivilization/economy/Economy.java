@@ -4,6 +4,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Needs;
 import net.villagercivilization.housing.Housing;
+import net.villagercivilization.migration.Exploration;
+import net.villagercivilization.migration.Migration;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
@@ -11,6 +13,7 @@ import net.villagercivilization.settlement.Villages;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A economia da vila (seções 06 e 07), um dia de jogo de cada vez. Em cada dia, quem tem ofício
@@ -18,7 +21,8 @@ import java.util.Map;
  * as necessidades de cada um andam conforme o dia que tiveram.
  *
  * <p>É uma conta sobre o registro, sem mexer em blocos: o fazendeiro não precisa de uma horta de
- * verdade para o pão aparecer. O trabalho físico no mundo fica para depois.
+ * verdade para o pão aparecer. Por isso ela roda igual com a vila carregada ou não (seção 11:
+ * simulação virtual). O trabalho físico no mundo fica para depois.
  */
 public final class Economy {
 
@@ -30,10 +34,13 @@ public final class Economy {
     public static final int RESERVE_DAYS = 2;
     /** Abaixo disto de alimentação, a pessoa trabalha pela metade ("fome reduz produtividade"). */
     public static final int HUNGRY = 30;
+    /** Quantos dias atrasados uma vila recupera de uma vez ("limite de recuperação para evitar picos"). */
+    public static final int MAX_CATCH_UP = 3;
 
     private static final int FED = 25;
     private static final int UNFED = -20;
     private static final String GUARD = "villagercivilization:village_guard";
+    private static final String CARTOGRAPHER = "minecraft:cartographer";
 
     /**
      * O trabalho de um dia de uma profissão.
@@ -62,7 +69,7 @@ public final class Economy {
             Map.entry("minecraft:mason", work(Map.of("clay_ball", 4), Map.of("brick", 4), 1)));
 
     /** O que aconteceu num dia, para os testes e o comando. */
-    public record DayReport(int workers, int idle, int fed, int unfed, int emeraldsEarned) {
+    public record DayReport(int workers, int idle, int fed, int unfed, int emeraldsEarned, Optional<VillageData> discovered) {
     }
 
     private Economy() {
@@ -97,6 +104,7 @@ public final class Economy {
         int workers = 0;
         int idle = 0;
         int earned = 0;
+        boolean mapped = false;
         for (CitizenProfile member : members) {
             Work work = member.isAdult(now) ? WORK.get(member.profession()) : null;
             if (work == null) {
@@ -107,6 +115,7 @@ public final class Economy {
                 continue;
             }
             workers++;
+            mapped |= member.profession().equals(CARTOGRAPHER);
             // Com fome, rende a metade (arredondada para cima, para nunca ser nada).
             boolean hungry = member.needs().hunger() < HUNGRY;
             for (Map.Entry<String, Integer> output : work.outputs().entrySet()) {
@@ -128,8 +137,10 @@ public final class Economy {
             }
             member.setNeeds(after(member, ate, guards, members.size()));
         }
+        // O cartógrafo que trabalhou hoje traz notícia da vila desconhecida mais próxima.
+        Optional<VillageData> discovered = mapped ? Exploration.discover(registry, village) : Optional.empty();
         registry.setDirty();
-        return new DayReport(workers, idle, fed, unfed, earned);
+        return new DayReport(workers, idle, fed, unfed, earned, discovered);
     }
 
     /**
@@ -159,7 +170,10 @@ public final class Economy {
         return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
     }
 
-    /** Confere, de minuto em minuto, se o dia virou para as vilas carregadas desta dimensão. */
+    /**
+     * Confere, de minuto em minuto, se o dia virou para as vilas desta dimensão, carregadas ou não.
+     * A vila atrasada recupera poucos dias por vez; depois de cada dia, uma família em crise pode migrar.
+     */
     public static void tick(ServerLevel level) {
         if (!Villages.automatic || (level.getGameTime() + 300) % INTERVAL != 0) {
             return;
@@ -169,12 +183,15 @@ public final class Economy {
         long today = now / DAY;
         String dimension = Housing.dimensionOf(level);
         for (VillageData village : List.copyOf(registry.villages())) {
-            if (!village.dimension().equals(dimension) || !level.isLoaded(village.centerPos()) || village.lastDay() >= today) {
+            if (!village.dimension().equals(dimension) || village.lastDay() >= today) {
                 continue;
             }
-            // Um dia por vez: a vila que ficou descarregada não recupera os dias perdidos de uma vez só.
+            long days = Math.min(MAX_CATCH_UP, today - village.lastDay());
             village.setLastDay(today);
-            day(registry, village, now);
+            for (long n = 0; n < days; n++) {
+                day(registry, village, now);
+                Migration.consider(registry, village, now);
+            }
         }
     }
 }

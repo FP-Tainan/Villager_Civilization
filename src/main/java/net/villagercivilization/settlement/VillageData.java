@@ -7,7 +7,10 @@ import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.economy.Economy;
 import net.villagercivilization.economy.VillageStock;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -37,7 +40,9 @@ public final class VillageData {
             Codec.LONG.optionalFieldOf("founded_at", 0L).forGetter(VillageData::foundedAt),
             Codec.BOOL.optionalFieldOf("marker_offered", false).forGetter(VillageData::markerOffered),
             VillageStock.CODEC.optionalFieldOf("stock").forGetter(village -> Optional.of(village.stock())),
-            Codec.LONG.optionalFieldOf("last_day", -1L).forGetter(VillageData::lastDay)
+            Codec.LONG.optionalFieldOf("last_day", -1L).forGetter(VillageData::lastDay),
+            CitizenProfile.UUID_CODEC.listOf().optionalFieldOf("known", List.of()).forGetter(village -> List.copyOf(village.known)),
+            CitizenProfile.UUID_CODEC.listOf().optionalFieldOf("visitors", List.of()).forGetter(village -> List.copyOf(village.visitors))
     ).apply(i, VillageData::new));
 
     private final UUID id;
@@ -52,17 +57,22 @@ public final class VillageData {
     private boolean markerOffered;
     private final VillageStock stock;
     private long lastDay;
+    /** As outras vilas de que esta sabe (seção 09), e os jogadores que já estiveram aqui. */
+    private final Set<UUID> known = new LinkedHashSet<>();
+    private final Set<UUID> visitors = new LinkedHashSet<>();
 
     public VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
                        Optional<UUID> founder, String founderName, long foundedAt) {
         // A vila nova começa com um pouco de comida e de esmeraldas, e o primeiro dia dela é o seguinte.
         this(id, name, dimension, center, radius, marked, founder, founderName, foundedAt, false,
-                Optional.empty(), foundedAt / Economy.DAY);
+                Optional.empty(), foundedAt / Economy.DAY, List.of(), List.of());
     }
 
     private VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
                         Optional<UUID> founder, String founderName, long foundedAt, boolean markerOffered,
-                        Optional<VillageStock> stock, long lastDay) {
+                        Optional<VillageStock> stock, long lastDay, List<UUID> known, List<UUID> visitors) {
+        this.known.addAll(known);
+        this.visitors.addAll(visitors);
         this.markerOffered = markerOffered;
         this.stock = stock.orElseGet(VillageStock::starting);
         this.lastDay = lastDay;
@@ -157,6 +167,29 @@ public final class VillageData {
 
     public void setLastDay(long lastDay) {
         this.lastDay = lastDay;
+    }
+
+    /** As vilas de que esta sabe, na ordem em que soube. */
+    public List<UUID> known() {
+        return List.copyOf(known);
+    }
+
+    public boolean knows(UUID village) {
+        return known.contains(village);
+    }
+
+    /** Passa a saber de outra vila. Devolve se era novidade. */
+    public boolean learn(UUID village) {
+        return !village.equals(id) && known.add(village);
+    }
+
+    public boolean visitedBy(UUID player) {
+        return visitors.contains(player);
+    }
+
+    /** Registra que o jogador esteve aqui. Devolve se foi a primeira vez. */
+    public boolean visit(UUID player) {
+        return visitors.add(player);
     }
 
     /** Distância no plano, ao quadrado, do centro até {@code pos}. */

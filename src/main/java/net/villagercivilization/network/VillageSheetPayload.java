@@ -27,10 +27,11 @@ import java.util.List;
  * @param reputation a reputação comunitária de quem está olhando
  * @param food       quantas refeições há no estoque
  * @param emeralds   o tesouro da vila
+ * @param known      os nomes das vilas de que esta sabe
  */
 public record VillageSheetPayload(String name, String tier, String founder, int radius, int population, int children,
                                   int houses, int beds, int homeless, int employed, int guards,
-                                  int reputation, int food, int emeralds) implements CustomPacketPayload {
+                                  int reputation, int food, int emeralds, List<String> known) implements CustomPacketPayload {
 
     public static final Type<VillageSheetPayload> TYPE = new Type<>(VillagerCivilization.id("village_sheet"));
 
@@ -65,7 +66,8 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         return new VillageSheetPayload(village.name(), SettlementTier.of(members.size()).id(), village.founderName(), village.radius(),
                 members.size(), children, houses.size(), beds, homeless, employed, guards,
                 Villages.communityReputation(registry, village, viewer.getUUID()),
-                village.stock().food(), village.stock().emeralds());
+                village.stock().food(), village.stock().emeralds(),
+                village.known().stream().map(registry::findVillage).flatMap(java.util.Optional::stream).map(VillageData::name).limit(16).toList());
     }
 
     private static boolean hasJob(String profession) {
@@ -79,6 +81,8 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         text.append("\n").append(Component.translatable("villagercivilization.village.stats",
                 population, children, houses, beds, homeless, employed, guards, reputation));
         text.append("\n").append(Component.translatable("villagercivilization.village.stock_line", food, emeralds));
+        text.append("\n").append(Component.translatable("villagercivilization.village.label.known")).append(": ")
+                .append(known.isEmpty() ? Component.translatable("villagercivilization.village.knows_none") : Component.literal(String.join(", ", known)));
         return text;
     }
 
@@ -97,12 +101,23 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         buf.writeByte(reputation);
         buf.writeVarInt(food);
         buf.writeVarInt(emeralds);
+        buf.writeVarInt(known.size());
+        known.forEach(buf::writeUtf);
     }
 
     private static VillageSheetPayload read(RegistryFriendlyByteBuf buf) {
         return new VillageSheetPayload(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readByte(), buf.readVarInt(), buf.readVarInt());
+                buf.readByte(), buf.readVarInt(), buf.readVarInt(), readNames(buf));
+    }
+
+    private static List<String> readNames(RegistryFriendlyByteBuf buf) {
+        int size = Math.min(buf.readVarInt(), 32);
+        List<String> names = new java.util.ArrayList<>(size);
+        for (int n = 0; n < size; n++) {
+            names.add(buf.readUtf());
+        }
+        return List.copyOf(names);
     }
 
     @Override

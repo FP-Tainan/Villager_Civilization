@@ -18,6 +18,7 @@ import net.villagercivilization.economy.VillageStock;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.MemorySource;
+import net.villagercivilization.migration.Exploration;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationService;
@@ -85,7 +86,8 @@ public final class Requests {
      */
     private static final Map<String, List<Template>> TEMPLATES = Map.ofEntries(
             Map.entry("minecraft:librarian", List.of(Template.deliver("sugar_cane", 25, 8, 10), Template.deliver("paper", 16, 6, 10))),
-            Map.entry("minecraft:cartographer", List.of(Template.deliver("paper", 24, 8, 10), Template.deliver("compass", 1, 6, 10))),
+            Map.entry("minecraft:cartographer", List.of(Template.deliver("paper", 24, 8, 10), Template.deliver("compass", 1, 6, 10),
+                    new Template(RequestData.Kind.DISCOVER, "", 1, 20, 10))),
             Map.entry("minecraft:farmer", List.of(Template.deliver("bone_meal", 16, 5, 10), Template.deliver("wheat_seeds", 32, 4, 10))),
             Map.entry("minecraft:fisherman", List.of(Template.deliver("string", 12, 6, 10), Template.deliver("oak_boat", 1, 4, 10))),
             Map.entry("minecraft:butcher", List.of(Template.deliver("coal", 16, 6, 10), Template.deliver("porkchop", 12, 6, 10))),
@@ -142,7 +144,10 @@ public final class Requests {
             while (!options.isEmpty()) {
                 Template template = options.remove(random.nextInt(options.size()));
                 boolean plenty = template.kind() == RequestData.Kind.DELIVER && stock.amount(template.target()) >= template.amount() * 2;
-                if (!plenty && active.stream().noneMatch(request -> request.target().equals(template.target()))) {
+                // Só há o que descobrir se existe alguma vila que esta ainda não conhece.
+                boolean nothingNew = template.kind() == RequestData.Kind.DISCOVER && registry.villages().stream()
+                        .noneMatch(other -> other != village && !village.knows(other.id()));
+                if (!plenty && !nothingNew && active.stream().noneMatch(request -> request.target().equals(template.target()))) {
                     return Optional.of(create(registry, village, requester, template, reason(requester), now));
                 }
             }
@@ -239,6 +244,16 @@ public final class Requests {
             request.setProgress(request.amount());
             // O que foi entregue entra no estoque da vila.
             registry.findVillage(request.village()).ifPresent(village -> village.stock().add(request.target(), request.amount()));
+        } else if (request.kind() == RequestData.Kind.DISCOVER) {
+            // A descoberta: uma vila em que o jogador esteve e que esta ainda não conhecia.
+            VillageData village = registry.findVillage(request.village()).orElse(null);
+            VillageData found = village == null ? null : Exploration.visitedUnknown(registry, village, player).orElse(null);
+            if (found == null) {
+                return Result.MISSING;
+            }
+            Exploration.meet(registry, village, found);
+            request.setProgress(request.amount());
+            giveMap(level, player, found);
         } else if (!request.complete()) {
             return Result.MISSING;
         }
@@ -246,6 +261,19 @@ public final class Requests {
         reward(level, registry, player, request);
         registry.setDirty();
         return Result.OK;
+    }
+
+    /** O mapa da vila descoberta, que o cartógrafo dá junto com a recompensa (na mesma dimensão). */
+    private static void giveMap(ServerLevel level, ServerPlayer player, VillageData found) {
+        if (!found.dimension().equals(Housing.dimensionOf(level))) {
+            return;
+        }
+        ItemStack map = net.minecraft.world.item.MapItem.create(level, found.centerPos().getX(), found.centerPos().getZ(), (byte) 1, true, true);
+        map.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                Component.translatable("villagercivilization.request.map", found.name()));
+        if (!player.getInventory().add(map) && !map.isEmpty()) {
+            player.spawnAtLocation(level, map);
+        }
     }
 
     private static void reward(ServerLevel level, CitizenRegistry registry, ServerPlayer player, RequestData request) {
@@ -315,6 +343,16 @@ public final class Requests {
         return id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
     }
 
+    /** Quanto do pedido o jogador já tem: os itens na mochila, os abates contados, ou a vila visitada. */
+    public static int have(CitizenRegistry registry, ServerPlayer player, RequestData request) {
+        return switch (request.kind()) {
+            case DELIVER -> count(player, request);
+            case SLAY -> request.progress();
+            case DISCOVER -> registry.findVillage(request.village())
+                    .flatMap(village -> Exploration.visitedUnknown(registry, village, player)).isPresent() ? 1 : 0;
+        };
+    }
+
     /** Quantos itens do pedido o jogador tem na mochila. */
     public static int count(ServerPlayer player, RequestData request) {
         Item item = request.kind() == RequestData.Kind.DELIVER ? itemOf(request) : null;
@@ -382,7 +420,9 @@ public final class Requests {
                 continue;
             }
             CitizenProfile requester = registry.find(request.requester()).orElse(null);
-            if (requester == null || requester.state() != VitalState.ALIVE || registry.findVillage(request.village()).isEmpty()) {
+            // Morreu, a vila sumiu, ou ele se mudou para outra vila: o pedido não tem mais dono.
+            if (requester == null || requester.state() != VitalState.ALIVE || registry.findVillage(request.village()).isEmpty()
+                    || requester.home().village().filter(request.village()::equals).isEmpty()) {
                 request.setState(RequestData.State.CANCELLED);
                 refund(registry, request);
                 registry.setDirty();

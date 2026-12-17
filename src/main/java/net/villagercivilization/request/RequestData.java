@@ -11,6 +11,7 @@ import java.util.UUID;
 /**
  * Um pedido do quadro (seção 10): quem pede, o que quer, até quando e o que dá em troca.
  * O alvo é um id de registro: de item, para uma entrega; de tipo de entidade, para um abate.
+ * O pedido de descoberta não tem alvo: vale qualquer vila que a do pedido ainda não conheça.
  */
 public final class RequestData {
 
@@ -19,7 +20,9 @@ public final class RequestData {
         /** Entregar itens no quadro. */
         DELIVER,
         /** Abater criaturas perto da vila, depois de aceitar o pedido. */
-        SLAY;
+        SLAY,
+        /** Visitar uma vila que a do pedido não conhece e voltar para registrar. */
+        DISCOVER;
 
         public static final Codec<Kind> CODEC = Codec.STRING.xmap(Kind::byId, Kind::id);
 
@@ -28,7 +31,7 @@ public final class RequestData {
         }
 
         public static Kind byId(String id) {
-            return "slay".equals(id) ? SLAY : DELIVER;
+            return "slay".equals(id) ? SLAY : "discover".equals(id) ? DISCOVER : DELIVER;
         }
     }
 

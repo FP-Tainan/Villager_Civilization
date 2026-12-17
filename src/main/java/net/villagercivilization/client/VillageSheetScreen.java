@@ -55,6 +55,8 @@ public final class VillageSheetScreen extends SheetScreen {
         general.text(label("founder"), sheet.founder().isEmpty()
                 ? Component.translatable("villagercivilization.village.no_founder") : Component.literal(sheet.founder()));
         general.text(label("territory"), Component.translatable("villagercivilization.village.radius", sheet.radius()));
+        general.text(label("known"), sheet.known().isEmpty()
+                ? Component.translatable("villagercivilization.village.knows_none") : Component.literal(String.join(", ", sheet.known())));
         this.generalHeight = general.layout();
 
         this.structure = new SheetRows(this.font, column - 8, true, true);
@@ -72,8 +74,8 @@ public final class VillageSheetScreen extends SheetScreen {
 
         // A vista ocupa o que sobrar ao lado da outra coluna, e some se a tela for baixa demais.
         int fixed = SheetArt.PLATE + 6 + GAP + REPUTATION_HEIGHT;
-        this.sceneHeight = (column - 8) / 2;
-        if (fixed + generalHeight + 4 + sceneHeight > room) {
+        this.sceneHeight = Math.min((column - 8) / 2, room - fixed - generalHeight - 4);
+        if (sceneHeight < 48) {
             this.sceneHeight = 0;
         }
         this.upper = SheetArt.PLATE + 6 + Math.max(structureHeight, generalHeight + (sceneHeight > 0 ? 4 + sceneHeight : 0));
@@ -101,7 +103,8 @@ public final class VillageSheetScreen extends SheetScreen {
         SheetArt.plate(graphics, this.font, x, y, column, Component.translatable("villagercivilization.village.general"));
         general.draw(graphics, x + 4, y + SheetArt.PLATE + 2);
         if (sceneHeight > 0) {
-            SheetArt.scene(graphics, "village_scene", x + 4, y + upper - 4 - sceneHeight, column - 8, sceneHeight);
+            int sceneWidth = sceneHeight * 2;
+            SheetArt.scene(graphics, "village_scene", x + (column - sceneWidth) / 2, y + upper - 4 - sceneHeight, sceneWidth, sceneHeight);
         }
 
         SheetArt.box(graphics, right, y + SheetArt.PLATE - 2, column, upper - SheetArt.PLATE + 2);

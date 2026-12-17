@@ -5,6 +5,8 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.IdentityGenerator;
+import net.villagercivilization.citizen.HomeState;
+import net.villagercivilization.citizen.Travel;
 import net.villagercivilization.economy.VillageStock;
 import net.villagercivilization.request.RequestData;
 import net.villagercivilization.request.Requests;
@@ -93,6 +95,29 @@ class VillageModelTest {
         assertEquals(VillageStock.STARTING_BREAD, loaded.stock().amount("minecraft:bread"));
         assertEquals(VillageStock.STARTING_EMERALDS, loaded.stock().emeralds());
         assertEquals(0, loaded.lastDay());
+    }
+
+    /** O que a vila sabe das outras, e quem a visitou, é salvo com ela; ela não "conhece" a si mesma. */
+    @Test
+    void villageRemembersWhatItKnows() {
+        VillageData original = new VillageData(UUID.randomUUID(), "Vale Verde", OVERWORLD, 0L, 48, false, Optional.empty(), "", 0);
+        UUID other = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        assertTrue(original.learn(other));
+        assertFalse(original.learn(other));
+        assertFalse(original.learn(original.id()));
+        assertTrue(original.visit(player));
+        assertFalse(original.visit(player));
+        JsonElement json = VillageData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        VillageData loaded = VillageData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(List.of(other), loaded.known());
+        assertTrue(loaded.knows(other));
+        assertTrue(loaded.visitedBy(player));
+
+        HomeState home = new HomeState();
+        home.setTravel(Optional.of(new Travel(other, 4321)));
+        HomeState back = HomeState.CODEC.parse(JsonOps.INSTANCE, HomeState.CODEC.encodeStart(JsonOps.INSTANCE, home).getOrThrow()).getOrThrow();
+        assertEquals(Optional.of(new Travel(other, 4321)), back.travel());
     }
 
     /** O estoque tem limite, não fica negativo e serve primeiro a comida de que a pessoa gosta. */

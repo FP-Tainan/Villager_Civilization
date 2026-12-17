@@ -187,5 +187,9 @@
   "villagercivilization.village.label.treasury": "Treasury",
   "villagercivilization.village.food.one": "%s (%s day)",
   "villagercivilization.village.food.many": "%s (%s days)",
-  "villagercivilization.village.stock_line": "Food in stock: %s meals. Treasury: %s emeralds."
+  "villagercivilization.village.stock_line": "Food in stock: %s meals. Treasury: %s emeralds.",
+  "villagercivilization.village.label.known": "Knows",
+  "villagercivilization.village.knows_none": "no other village",
+  "villagercivilization.request.discover": "Discover a village we do not know",
+  "villagercivilization.request.map": "Map of %s"
 }
