@@ -208,5 +208,16 @@
   "villagercivilization.road.incomplete": "A estrada até %s ainda não chega lá. Ela para em %s, %s, %s.",
   "villagercivilization.road.no_start": "Não há estrada saindo de %s: ela precisa começar a até %s blocos do centro da vila.",
   "villagercivilization.village.link.road": "%s (estrada)",
-  "villagercivilization.village.link.sea": "%s (mar)"
+  "villagercivilization.village.link.sea": "%s (mar)",
+  "villagercivilization.village.label.kingdom": "Reino",
+  "villagercivilization.village.label.ruler": "Governante",
+  "villagercivilization.village.independent": "independente",
+  "villagercivilization.village.kingdom_capital": "%s (capital)",
+  "villagercivilization.village.kingdom_member": "%s",
+  "villagercivilization.relation.alliance": "Aliança",
+  "villagercivilization.relation.neutral": "Neutralidade",
+  "villagercivilization.relation.rivalry": "Rivalidade",
+  "villagercivilization.relation.hostility": "Hostilidade",
+  "villagercivilization.command.no_kingdom": "Não há reino aqui, ou não há reino com esse nome.",
+  "villagercivilization.command.has_kingdom": "Esta vila já é de um reino."
 }

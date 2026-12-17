@@ -8,6 +8,10 @@ import net.villagercivilization.citizen.IdentityGenerator;
 import net.villagercivilization.citizen.HomeState;
 import net.villagercivilization.citizen.Travel;
 import net.villagercivilization.economy.VillageStock;
+import net.villagercivilization.kingdom.KingdomData;
+import net.villagercivilization.kingdom.Relation;
+import net.villagercivilization.trade.Shipment;
+import net.villagercivilization.trade.Trade;
 import net.villagercivilization.road.VillageLinks;
 import net.villagercivilization.request.RequestData;
 import net.villagercivilization.request.Requests;
@@ -119,6 +123,47 @@ class VillageModelTest {
         home.setTravel(Optional.of(new Travel(other, 4321)));
         HomeState back = HomeState.CODEC.parse(JsonOps.INSTANCE, HomeState.CODEC.encodeStart(JsonOps.INSTANCE, home).getOrThrow()).getOrThrow();
         assertEquals(Optional.of(new Travel(other, 4321)), back.travel());
+    }
+
+    /** O reino, com as relações, e a carga em viagem são salvos; a vila lembra de que reino é. */
+    @Test
+    void kingdomsAndShipmentsAreSaved() {
+        UUID capital = UUID.randomUUID();
+        UUID rival = UUID.randomUUID();
+        KingdomData original = new KingdomData(UUID.randomUUID(), "Eldoria", capital, Optional.of(UUID.randomUUID()), 100, Map.of(), 3);
+        original.setScore(rival, -250);
+        JsonElement json = KingdomData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        KingdomData loaded = KingdomData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals("Eldoria", loaded.name());
+        assertEquals(capital, loaded.capital());
+        assertEquals(original.ruler(), loaded.ruler());
+        assertEquals(Relation.MIN, loaded.score(rival));
+        assertTrue(loaded.knows(rival));
+        assertEquals(3, loaded.lastDay());
+
+        assertEquals(Relation.ALLIANCE, Relation.of(50));
+        assertEquals(Relation.NEUTRAL, Relation.of(49));
+        assertEquals(Relation.NEUTRAL, Relation.of(-29));
+        assertEquals(Relation.RIVALRY, Relation.of(-30));
+        assertEquals(Relation.HOSTILITY, Relation.of(-70));
+        assertTrue(Relation.NEUTRAL.trades());
+        assertFalse(Relation.RIVALRY.trades());
+
+        Shipment shipment = new Shipment(UUID.randomUUID(), capital, rival, "minecraft:bread", 8, 2, 4000);
+        assertEquals(shipment, Shipment.CODEC.parse(JsonOps.INSTANCE, Shipment.CODEC.encodeStart(JsonOps.INSTANCE, shipment).getOrThrow()).getOrThrow());
+
+        VillageData village = new VillageData(capital, "Vale Verde", OVERWORLD, 0L, 48, false, Optional.empty(), "", 0);
+        assertTrue(village.kingdom().isEmpty());
+        village.setKingdom(Optional.of(original.id()));
+        VillageData back = VillageData.CODEC.parse(JsonOps.INSTANCE, VillageData.CODEC.encodeStart(JsonOps.INSTANCE, village).getOrThrow()).getOrThrow();
+        assertEquals(Optional.of(original.id()), back.kingdom());
+
+        // O preço: de tabela, mais caro na escassez, mais barato na fartura e entre aliados; nunca de graça.
+        assertEquals(16, Trade.price("minecraft:iron_ingot", 16, 16, 16, Relation.NEUTRAL));
+        assertEquals(24, Trade.price("minecraft:iron_ingot", 16, 16, 8, Relation.NEUTRAL));
+        assertEquals(12, Trade.price("minecraft:iron_ingot", 16, 16, 32, Relation.NEUTRAL));
+        assertEquals(13, Trade.price("minecraft:iron_ingot", 16, 16, 16, Relation.ALLIANCE));
+        assertEquals(1, Trade.price("minecraft:stick", 1, 1, 100, Relation.ALLIANCE));
     }
 
     /** As estradas, o porto e a situação das estradas são salvos com a vila. */

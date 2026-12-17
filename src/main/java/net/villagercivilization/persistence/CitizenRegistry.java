@@ -9,6 +9,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.kingdom.KingdomData;
+import net.villagercivilization.trade.Shipment;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.request.RequestData;
@@ -31,7 +33,7 @@ import java.util.UUID;
 public final class CitizenRegistry extends SavedData {
 
     /** Versão do formato salvo; sobe quando o formato muda e uma migração passa a ser necessária. */
-    public static final int SCHEMA = 5;
+    public static final int SCHEMA = 6;
 
     /** Quantos acontecimentos o mundo guarda; passando disso, o mais antigo some (e as memórias dele com ele). */
     public static final int MAX_EVENTS = 4096;
@@ -47,7 +49,11 @@ public final class CitizenRegistry extends SavedData {
             VillageData.CODEC.listOf().optionalFieldOf("villages", List.of())
                     .forGetter(registry -> List.copyOf(registry.villages.values())),
             RequestData.CODEC.listOf().optionalFieldOf("requests", List.of())
-                    .forGetter(registry -> List.copyOf(registry.requests.values()))
+                    .forGetter(registry -> List.copyOf(registry.requests.values())),
+            KingdomData.CODEC.listOf().optionalFieldOf("kingdoms", List.of())
+                    .forGetter(registry -> List.copyOf(registry.kingdoms.values())),
+            Shipment.CODEC.listOf().optionalFieldOf("shipments", List.of())
+                    .forGetter(registry -> List.copyOf(registry.shipments.values()))
     ).apply(i, CitizenRegistry::new));
 
     /** O tipo de correção não importa: os dados são deste mod; o 26.4 só não aceita nulo. */
@@ -60,12 +66,17 @@ public final class CitizenRegistry extends SavedData {
     private final Map<UUID, HouseData> houses = new LinkedHashMap<>();
     private final Map<UUID, VillageData> villages = new LinkedHashMap<>();
     private final Map<UUID, RequestData> requests = new LinkedHashMap<>();
+    private final Map<UUID, KingdomData> kingdoms = new LinkedHashMap<>();
+    private final Map<UUID, Shipment> shipments = new LinkedHashMap<>();
 
     public CitizenRegistry() {
     }
 
     private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events, List<HouseData> houses,
-                            List<VillageData> villages, List<RequestData> requests) {
+                            List<VillageData> villages, List<RequestData> requests, List<KingdomData> kingdoms,
+                            List<Shipment> shipments) {
+        kingdoms.forEach(kingdom -> this.kingdoms.put(kingdom.id(), kingdom));
+        shipments.forEach(shipment -> this.shipments.put(shipment.id(), shipment));
         if (schema > SCHEMA) {
             VillagerCivilization.LOGGER.warn("O registro de cidadãos foi salvo por uma versão mais nova (formato {}, este mod conhece até {}).", schema, SCHEMA);
         }
@@ -200,6 +211,42 @@ public final class CitizenRegistry extends SavedData {
 
     public void removeRequest(UUID id) {
         if (requests.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    public Optional<KingdomData> findKingdom(UUID id) {
+        return Optional.ofNullable(kingdoms.get(id));
+    }
+
+    /** Os reinos. Cópia: dá para tirar reinos enquanto se percorre. */
+    public List<KingdomData> kingdoms() {
+        return List.copyOf(kingdoms.values());
+    }
+
+    public void addKingdom(KingdomData kingdom) {
+        kingdoms.put(kingdom.id(), kingdom);
+        setDirty();
+    }
+
+    public void removeKingdom(UUID id) {
+        if (kingdoms.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    /** As cargas em viagem entre vilas. Cópia: dá para entregar cargas enquanto se percorre. */
+    public List<Shipment> shipments() {
+        return List.copyOf(shipments.values());
+    }
+
+    public void addShipment(Shipment shipment) {
+        shipments.put(shipment.id(), shipment);
+        setDirty();
+    }
+
+    public void removeShipment(UUID id) {
+        if (shipments.remove(id) != null) {
             setDirty();
         }
     }

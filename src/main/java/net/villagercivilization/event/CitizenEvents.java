@@ -57,6 +57,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_LEVEL_TICK.register(Requests::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.economy.Economy::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.migration.Migration::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.trade.Trade::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.road.Roads::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.road.Bandits::tick);
         ServerTickEvents.END_SERVER_TICK.register(Villages::tickPlayers);

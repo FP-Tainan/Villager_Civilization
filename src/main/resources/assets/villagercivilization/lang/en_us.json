@@ -208,5 +208,16 @@
   "villagercivilization.road.incomplete": "The road to %s does not get there yet. It stops at %s, %s, %s.",
   "villagercivilization.road.no_start": "No road leaves %s: it must start within %s blocks of the village center.",
   "villagercivilization.village.link.road": "%s (road)",
-  "villagercivilization.village.link.sea": "%s (sea)"
+  "villagercivilization.village.link.sea": "%s (sea)",
+  "villagercivilization.village.label.kingdom": "Kingdom",
+  "villagercivilization.village.label.ruler": "Ruler",
+  "villagercivilization.village.independent": "independent",
+  "villagercivilization.village.kingdom_capital": "%s (capital)",
+  "villagercivilization.village.kingdom_member": "%s",
+  "villagercivilization.relation.alliance": "Alliance",
+  "villagercivilization.relation.neutral": "Neutrality",
+  "villagercivilization.relation.rivalry": "Rivalry",
+  "villagercivilization.relation.hostility": "Hostility",
+  "villagercivilization.command.no_kingdom": "There is no kingdom here, or no kingdom with that name.",
+  "villagercivilization.command.has_kingdom": "This village already belongs to a kingdom."
 }

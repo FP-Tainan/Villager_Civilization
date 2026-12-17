@@ -70,6 +70,11 @@ public final class VillageSheetScreen extends SheetScreen {
         general.text(label("founder"), sheet.founder().isEmpty()
                 ? Component.translatable("villagercivilization.village.no_founder") : Component.literal(sheet.founder()));
         general.text(label("territory"), Component.translatable("villagercivilization.village.radius", sheet.radius()));
+        general.text(label("kingdom"), sheet.kingdom().isEmpty() ? Component.translatable("villagercivilization.village.independent")
+                : Component.translatable(sheet.capital() ? "villagercivilization.village.kingdom_capital" : "villagercivilization.village.kingdom_member", sheet.kingdom()));
+        if (!sheet.ruler().isEmpty()) {
+            general.text(label("ruler"), Component.literal(sheet.ruler()));
+        }
         general.text(label("known"), sheet.known().isEmpty()
                 ? Component.translatable("villagercivilization.village.knows_none") : knownNames());
         this.generalHeight = general.layout();

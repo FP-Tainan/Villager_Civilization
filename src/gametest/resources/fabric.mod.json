@@ -19,7 +19,8 @@
       "net.villagercivilization.test.RequestGameTest",
       "net.villagercivilization.test.EconomyGameTest",
       "net.villagercivilization.test.MigrationGameTest",
-      "net.villagercivilization.test.RoadGameTest"
+      "net.villagercivilization.test.RoadGameTest",
+      "net.villagercivilization.test.KingdomGameTest"
     ]
   }
 }

@@ -166,6 +166,7 @@ public final class Villages {
         }
         REPUTATIONS.remove(village.id());
         registry.removeVillage(village.id());
+        net.villagercivilization.kingdom.Kingdoms.prune(registry);
     }
 
     /**
@@ -359,8 +360,11 @@ public final class Villages {
      * hostil ou pior. Os guardas da vila o atacam enquanto ele estiver no território.
      */
     public static boolean isBanished(ServerLevel level, VillageData village, ServerPlayer player) {
-        int reputation = cachedReputation(CitizenRegistry.get(level.getServer()), village, player.getUUID(), level.getGameTime());
-        return ReputationLevel.of(reputation).refusesTrade();
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        int reputation = cachedReputation(registry, village, player.getUUID(), level.getGameTime());
+        // Também quer fora o jogador de um reino inimigo (seção 09: hostilidade).
+        return ReputationLevel.of(reputation).refusesTrade()
+                || net.villagercivilization.kingdom.Kingdoms.hostileTo(registry, village, player.getUUID());
     }
 
     /** Se este cidadão (um guarda) deve expulsar o jogador: os dois estão na vila dele, e a vila o quer fora. */

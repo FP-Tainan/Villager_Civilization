@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.kingdom.KingdomData;
+import net.villagercivilization.kingdom.Kingdoms;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.settlement.SettlementTier;
 import net.villagercivilization.settlement.VillageData;
@@ -27,11 +29,15 @@ import java.util.List;
  * @param reputation a reputação comunitária de quem está olhando
  * @param food       quantas refeições há no estoque
  * @param emeralds   o tesouro da vila
+ * @param kingdom    o nome do reino da vila; vazio para a independente
+ * @param capital    se a vila é a capital do reino
+ * @param ruler      o nome de quem governa o reino
  * @param known      os nomes das vilas de que esta sabe; com "=" na frente, há estrada até ela, e com "~", ligação por mar
  */
 public record VillageSheetPayload(String name, String tier, String founder, int radius, int population, int children,
                                   int houses, int beds, int homeless, int employed, int guards,
-                                  int reputation, int food, int emeralds, List<String> known) implements CustomPacketPayload {
+                                  int reputation, int food, int emeralds, String kingdom, boolean capital, String ruler,
+                                  List<String> known) implements CustomPacketPayload {
 
     public static final Type<VillageSheetPayload> TYPE = new Type<>(VillagerCivilization.id("village_sheet"));
 
@@ -62,11 +68,14 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
             }
         }
         List<HouseData> houses = Villages.houses(registry, village);
+        KingdomData kingdom = Kingdoms.kingdomOf(registry, village).orElse(null);
         int beds = houses.stream().filter(HouseData::valid).mapToInt(HouseData::capacity).sum();
         return new VillageSheetPayload(village.name(), SettlementTier.of(members.size()).id(), village.founderName(), village.radius(),
                 members.size(), children, houses.size(), beds, homeless, employed, guards,
                 Villages.communityReputation(registry, village, viewer.getUUID()),
                 village.stock().food(), village.stock().emeralds(),
+                kingdom == null ? "" : kingdom.name(), kingdom != null && kingdom.capital().equals(village.id()),
+                kingdom == null ? "" : kingdom.ruler().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),
                 village.known().stream().map(registry::findVillage).flatMap(java.util.Optional::stream)
                         .map(other -> village.links().to(other.id()).map(link -> link.sea() ? "~" : "=").orElse("") + other.name()).limit(16).toList());
     }
@@ -82,6 +91,10 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         text.append("\n").append(Component.translatable("villagercivilization.village.stats",
                 population, children, houses, beds, homeless, employed, guards, reputation));
         text.append("\n").append(Component.translatable("villagercivilization.village.stock_line", food, emeralds));
+        if (!kingdom.isEmpty()) {
+            text.append("\n").append(Component.translatable("villagercivilization.village.label.kingdom")).append(": ").append(kingdom)
+                    .append(ruler.isEmpty() ? "" : " (" + ruler + ")");
+        }
         text.append("\n").append(Component.translatable("villagercivilization.village.label.known")).append(": ")
                 .append(known.isEmpty() ? Component.translatable("villagercivilization.village.knows_none") : Component.literal(String.join(", ", known)));
         return text;
@@ -102,6 +115,9 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         buf.writeByte(reputation);
         buf.writeVarInt(food);
         buf.writeVarInt(emeralds);
+        buf.writeUtf(kingdom);
+        buf.writeBoolean(capital);
+        buf.writeUtf(ruler);
         buf.writeVarInt(known.size());
         known.forEach(buf::writeUtf);
     }
@@ -109,7 +125,7 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
     private static VillageSheetPayload read(RegistryFriendlyByteBuf buf) {
         return new VillageSheetPayload(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readByte(), buf.readVarInt(), buf.readVarInt(), readNames(buf));
+                buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), readNames(buf));
     }
 
     private static List<String> readNames(RegistryFriendlyByteBuf buf) {

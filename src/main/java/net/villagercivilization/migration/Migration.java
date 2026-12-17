@@ -16,6 +16,7 @@ import net.villagercivilization.housing.Beds;
 import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.housing.Invitations;
+import net.villagercivilization.kingdom.Kingdoms;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.road.Bandits;
 import net.villagercivilization.road.Roads;
@@ -95,6 +96,8 @@ public final class Migration {
         return from.known().stream()
                 .map(registry::findVillage).flatMap(Optional::stream)
                 .filter(other -> other.dimension().equals(from.dimension()))
+                // Ninguém se muda para um reino rival ou inimigo.
+                .filter(other -> Kingdoms.between(registry, from, other).trades())
                 .filter(other -> other.stock().food() >= Economy.reserve(Villages.members(registry, other).size() + people))
                 .filter(other -> houseFor(registry, other, people).isPresent())
                 .min(Comparator.comparingDouble(other -> from.distanceSqr(other.centerPos())));
@@ -115,6 +118,7 @@ public final class Migration {
         boolean ambushed = route == Roads.Route.ROAD && Bandits.ambushed(from, destination, now);
         if (ambushed) {
             Bandits.ambush(registry, family, from, destination);
+            Kingdoms.adjust(registry, from, destination, Kingdoms.RAID_PENALTY);
             time = Math.min(MAX_TRAVEL, time * 2);
         }
         long arrival = now + time;

@@ -4,10 +4,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Needs;
 import net.villagercivilization.housing.Housing;
+import net.villagercivilization.kingdom.Kingdoms;
 import net.villagercivilization.migration.Exploration;
 import net.villagercivilization.migration.Migration;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.trade.Trade;
 import net.villagercivilization.settlement.Villages;
 
 import java.util.LinkedHashMap;
@@ -191,6 +193,9 @@ public final class Economy {
             for (long n = 0; n < days; n++) {
                 day(registry, village, now);
                 Migration.consider(registry, village, now);
+                // Depois do dia da vila, a política e a compra do dia (0.8).
+                Kingdoms.daily(registry, village, now);
+                Trade.daily(registry, village, now);
             }
         }
     }

@@ -281,6 +281,8 @@ public class ScreenshotClientTest implements FabricClientGameTest {
                 Villages.assign(level, mob, false);
             }
         }
+        // A vila da cena é a capital de um reino, para o painel mostrar reino e governante.
+        net.villagercivilization.kingdom.Kingdoms.found(registry, village, "Eldoria", level.getGameTime());
         return new Sheets(CitizenSheetPayload.of(a, first.getId(), player.getUUID(), level.getGameTime(), registry),
                 HouseSheetPayload.of(house, registry),
                 VillageSheetPayload.of(village, registry, player, server));

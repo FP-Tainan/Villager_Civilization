@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 a 0.7)
+## O que já existe (0.1 a 0.8)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -99,6 +99,22 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   do tempo e com medo, e as duas vilas põem no quadro o pedido de **patrulha** (abater 4 saqueadores na
   estrada). Patrulhadas, as estradas da vila ficam seguras por três dias. `/vc roads` mostra as ligações
   e a situação das estradas da vila onde você está.
+- **Reinos.** A vila independente que chega a 8 habitantes funda um reino e vira a capital dele. A vila
+  independente menor que tem estrada ou porto até uma vila de um reino entra nele; as outras ficam em terras
+  livres. O governante é o adulto mais velho da capital (guardas não governam); se ele morre ou se muda,
+  outro assume. Sem a capital, a maior vila que restou assume; o reino sem vilas acaba. O painel da vila
+  mostra o reino e o governante.
+- **Diplomacia.** Dois reinos passam a ter relação quando uma vila de um sabe de uma vila do outro. A nota
+  vai de -100 a 100: aliança (50 ou mais), neutralidade, rivalidade (-30 ou menos) e hostilidade (-70 ou
+  menos). Cada carga de comércio entre eles soma 3; cada assalto na estrada entre eles tira 8; sem nada
+  acontecer, a nota volta um ponto por dia para o neutro. Rivais e inimigos não comerciam, e ninguém migra
+  de um para o outro. Num reino hostil, os guardas expulsam o jogador que fundou uma vila do reino inimigo.
+- **Comércio entre vilas.** Uma vez por dia, a vila a que falta comida (menos que a reserva) ou o que um
+  ofício dela gasta compra de uma vila ligada por estrada ou por mar que tenha aquilo sobrando. Os itens
+  saem de um estoque, viajam como carga pelo tempo do caminho e entram no outro; as esmeraldas mudam de
+  tesouro. O preço é de tabela, 50% mais caro se o vendedor tem pouco, 25% mais barato se tem muito, e com
+  20% de desconto entre aliados e dentro do mesmo reino. A carga que vai por estrada sem patrulha pode ser
+  roubada. `/vc trade` mostra o que a vila quer e as cargas em viagem; `/vc kingdom` mostra o reino.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
@@ -149,8 +165,8 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | **0.4** | Vilas, nomes, territórios e fundação (feito; mapa, limites desenhados no mundo e governo ficam para os reinos) |
 | **0.5** | Quadro de pedidos (feito) |
 | **0.6** | Economia, necessidades e profissões reais (feito; a produção é uma conta, sem trabalho físico no mundo) |
-| **0.7** | Simulação virtual, migração e exploração (em andamento; estradas, portos e patrulhas entraram; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
-| 0.8 | Reinos, diplomacia e comércio avançado |
+| **0.7** | Simulação virtual, migração e exploração (feito, com estradas, portos e patrulhas; o conhecimento é da vila, não de cada cidadão, e ainda não há mapa territorial) |
+| **0.8** | Reinos, diplomacia e comércio avançado (em andamento; não há mercador andando no mundo nem tela de diplomacia, e o jogador ainda não governa nem negocia entre reinos) |
 | 1.0 | Polimento, compatibilidade e testes |
 
 ## Créditos
