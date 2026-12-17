@@ -42,8 +42,9 @@ public final class Families {
         return false;
     }
 
+    /** Casam-se um homem e uma mulher, adultos, solteiros e que não sejam parentes. */
     public static boolean canMarry(CitizenProfile a, CitizenProfile b, long now) {
-        return a != b && a.isAdult(now) && b.isAdult(now)
+        return a != b && a.gender() != b.gender() && a.isAdult(now) && b.isAdult(now)
                 && a.home().partner().isEmpty() && b.home().partner().isEmpty() && !areKin(a, b);
     }
 

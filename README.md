@@ -33,12 +33,12 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   dela e depois entregue a um cidadão. Ele aceita se é amigável com você (+25), se a casa fica a até 128
   blocos, se cabe a família toda (cônjuge e filhos crianças) e se a casa nova não é pior que a atual.
   Aceito, a família inteira se muda de uma vez.
-- **Famílias.** Dois adultos solteiros que ficam amigos (amizade 15) se casam, passam a ter o mesmo
+- **Famílias.** Um homem e uma mulher, adultos e solteiros, que ficam amigos (amizade 15) se casam, passam a ter o mesmo
   sobrenome e a morar juntos. Um filho só nasce de um casal e só se a casa tem cama sobrando; a criança
   já nasce com sobrenome, pais anotados e casa. Quando o jogo a faz crescer, ela vira adulta no registro.
 - **Vilas.** Cada comunidade é uma vila com nome, centro e território (um círculo de 48 a 128 blocos, que
   cresce com as casas dos moradores). As vilas que o jogo gerou são reconhecidas sozinhas, a partir de quem
-  mora nelas, e ganham um nome sorteado ("Vale Verde", "Pedra Alta", "Vila do Lago"). Ao entrar numa vila o
+  mora nelas, já vêm com o Marco da Vila ao lado do sino e ganham um nome sorteado ("Vale Verde", "Pedra Alta", "Vila do Lago"). Ao entrar numa vila o
   nome dela aparece na tela. A categoria acompanha a população: assentamento, povoado (4), vila (10), cidade (25).
 - **Fundação.** O bloco **Marco da Vila** (esmeralda, sino e tijolos de pedra), posto num lugar livre, funda
   uma vila com centro nele; renomeado na bigorna, dá o nome a ela. Não se funda vila encostada no território
@@ -51,6 +51,13 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
 - **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `village` (a vila onde você está; `village list`, `village name <nome>` para o fundador), `census` e `reputation <valor>` (operador).
+
+## Telas
+
+| | |
+|---|---|
+| ![Vila](docs/prints/1_mundo.png) | ![Ficha do cidadão](docs/prints/2_ficha_do_cidadao.png) |
+| ![Painel da vila](docs/prints/3_painel_da_vila.png) | ![Registro de casa](docs/prints/5_registro_de_casa.png) |
 
 ## Compatibilidade
 
@@ -69,6 +76,7 @@ Precisa do Java 25.
 | `./gradlew test` | testes de unidade dos modelos |
 | `./gradlew runGameTest` | testes dentro de um servidor de verdade |
 | `./gradlew runClient` | abre o jogo com o mod |
+| `./gradlew runClientGameTest` | abre o jogo, monta uma cena e tira os prints das telas (`build/run/clientGameTest/screenshots`) |
 
 Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 `node tools/aldeia/{torre,forte,muralha}.js`, e as texturas dos blocos e itens por `node tools/texturas/<nome>.js`.

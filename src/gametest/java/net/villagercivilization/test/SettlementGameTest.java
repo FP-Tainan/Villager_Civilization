@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
@@ -22,6 +23,7 @@ import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.settlement.SettlementTier;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
+import net.villagercivilization.village.VillageContent;
 
 /**
  * Vilas, nomes, territórios e fundação (0.4). Cada cenário faz tudo num tick só e desfaz a vila
@@ -145,6 +147,45 @@ public class SettlementGameTest {
                 Villages.refresh(registry, village);
                 helper.assertTrue(registry.findVillage(village.id()).isEmpty(), "vazia, some");
             } finally {
+                registry.findVillage(village.id()).ifPresent(left -> Villages.dissolve(registry, left));
+                villager.discard();
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A vila gerada pelo jogo (a que tem sino) já vem com o Marco da Vila, ao lado do sino, uma vez só. */
+    @GameTest(maxTicks = 60)
+    public void generatedVillageGetsItsMarker(GameTestHelper helper) {
+        HousingGameTest.buildHouse(helper, 2);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(10, () -> {
+            CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+            BlockPos bed = helper.absolutePos(new BlockPos(2, 1, 1));
+            // O sino só existe durante este instante, para não virar o centro da vila de outro cenário.
+            BlockPos bell = helper.absolutePos(new BlockPos(4, 1, 4));
+            level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+            Villager villager = villager(helper, 5.5, 5.5);
+            helper.assertTrue(level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(bed), bed, 1).isPresent(),
+                    "a cama deveria estar livre");
+            villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed));
+            Housing.settle(level, villager);
+
+            VillageData village = Villages.assign(level, villager, true).orElse(null);
+            helper.assertTrue(village != null, "a vila é reconhecida");
+            try {
+                BlockPos marker = village.centerPos();
+                helper.assertTrue(village.marked() && village.founder().isEmpty(), "veio com marco, e sem dono");
+                helper.assertTrue(level.getBlockState(marker).is(VillageContent.VILLAGE_MARKER), "o marco está no centro");
+                helper.assertTrue(marker.closerThan(bell, 6) && !marker.equals(bell), "ao lado do sino");
+                helper.assertTrue(level.getBlockState(bell).is(Blocks.BELL), "o sino continua lá");
+
+                // Quem quebra o marco não ganha outro.
+                level.setBlockAndUpdate(marker, Blocks.AIR.defaultBlockState());
+                helper.assertTrue(!village.marked() && registry.findVillage(village.id()).isPresent(), "sem marco, a vila continua");
+                helper.assertTrue(!Villages.offerMarker(level, village), "o marco só vem uma vez");
+            } finally {
+                level.setBlockAndUpdate(bell, Blocks.AIR.defaultBlockState());
                 registry.findVillage(village.id()).ifPresent(left -> Villages.dissolve(registry, left));
                 villager.discard();
             }

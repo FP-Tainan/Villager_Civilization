@@ -14,7 +14,8 @@ import java.util.UUID;
  * <p>Há dois jeitos de uma vila existir. A <b>reconhecida</b> é uma comunidade que já estava no
  * mundo (uma vila gerada pelo jogo) e foi notada pelos cidadãos que vivem nela. A <b>fundada</b>
  * nasce de um Marco da Vila posto por um jogador; o centro dela é o marco. Um marco posto dentro
- * de uma vila reconhecida vira o marco dela, sem torná-la de ninguém.
+ * de uma vila reconhecida vira o marco dela, sem torná-la de ninguém. A vila gerada pelo jogo
+ * ganha o marco sozinha, ao lado do sino, quando é reconhecida.
  *
  * <p>O território é um círculo no plano (a altura não conta). População, casas e reputação não
  * ficam guardadas aqui: são contadas do registro de cidadãos, que é a fonte de verdade.
@@ -30,7 +31,8 @@ public final class VillageData {
             Codec.BOOL.optionalFieldOf("marked", false).forGetter(VillageData::marked),
             CitizenProfile.UUID_CODEC.optionalFieldOf("founder").forGetter(VillageData::founder),
             Codec.STRING.optionalFieldOf("founder_name", "").forGetter(VillageData::founderName),
-            Codec.LONG.optionalFieldOf("founded_at", 0L).forGetter(VillageData::foundedAt)
+            Codec.LONG.optionalFieldOf("founded_at", 0L).forGetter(VillageData::foundedAt),
+            Codec.BOOL.optionalFieldOf("marker_offered", false).forGetter(VillageData::markerOffered)
     ).apply(i, VillageData::new));
 
     private final UUID id;
@@ -42,9 +44,16 @@ public final class VillageData {
     private final Optional<UUID> founder;
     private final String founderName;
     private final long foundedAt;
+    private boolean markerOffered;
 
     public VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
                        Optional<UUID> founder, String founderName, long foundedAt) {
+        this(id, name, dimension, center, radius, marked, founder, founderName, foundedAt, false);
+    }
+
+    private VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
+                        Optional<UUID> founder, String founderName, long foundedAt, boolean markerOffered) {
+        this.markerOffered = markerOffered;
         this.id = id;
         this.name = name;
         this.dimension = dimension;
@@ -109,6 +118,15 @@ public final class VillageData {
     /** O nome do fundador no dia da fundação, para o painel não depender de ele estar no servidor. */
     public String founderName() {
         return founderName;
+    }
+
+    /** Se a vila reconhecida já ganhou o marco dela. Só ganha uma vez: quem o quebra fica sem. */
+    public boolean markerOffered() {
+        return markerOffered;
+    }
+
+    public void setMarkerOffered(boolean markerOffered) {
+        this.markerOffered = markerOffered;
     }
 
     public long foundedAt() {

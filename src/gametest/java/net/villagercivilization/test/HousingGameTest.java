@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.citizen.Gender;
+import net.villagercivilization.citizen.IdentityGenerator;
 import net.villagercivilization.family.Families;
 import net.villagercivilization.housing.Beds;
 import net.villagercivilization.housing.HouseData;
@@ -31,7 +33,10 @@ import net.villagercivilization.housing.Invitations;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.village.VillageContent;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
+import java.util.UUID;
 
 /** Residências, famílias e crescimento (0.3), numa casa de verdade montada bloco a bloco. */
 public class HousingGameTest {
@@ -66,8 +71,16 @@ public class HousingGameTest {
     }
 
     private static Villager villager(GameTestHelper helper, double x, double z) {
+        return villager(helper, x, z, null);
+    }
+
+    /** Um aldeão do gênero pedido. O gênero sai do UUID da entidade, então troca-se o UUID até servir. */
+    static Villager villager(GameTestHelper helper, double x, double z, @Nullable Gender gender) {
         Villager villager = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
         helper.assertTrue(villager != null, "deveria criar o aldeão");
+        while (gender != null && IdentityGenerator.generate(villager.getUUID(), false, "", 0).gender() != gender) {
+            villager.setUUID(UUID.randomUUID());
+        }
         villager.setPos(helper.absoluteVec(new Vec3(x, 1, z)));
         villager.setNoAi(true);
         helper.getLevel().addFreshEntity(villager);
@@ -129,11 +142,20 @@ public class HousingGameTest {
             HouseData house = Housing.register(level, helper.absolutePos(REGISTER), null);
             helper.assertTrue(house.valid(), "a casa deveria valer");
 
-            Villager first = villager(helper, 4.5, 3.5);
-            Villager second = villager(helper, 4.5, 5.5);
+            Villager first = villager(helper, 4.5, 3.5, Gender.MALE);
+            Villager second = villager(helper, 4.5, 5.5, Gender.FEMALE);
             CitizenProfile a = Citizens.resolve(level, first);
             CitizenProfile b = Citizens.resolve(level, second);
             helper.assertTrue(Housing.settle(level, first), "o primeiro acha casa");
+
+            // Dois homens não se casam, por mais amigos que sejam.
+            Villager other = villager(helper, 5.5, 4.5, Gender.MALE);
+            CitizenProfile c = Citizens.resolve(level, other);
+            a.social().addRelation(c.id(), Families.MARRIAGE_RELATION);
+            c.social().addRelation(a.id(), Families.MARRIAGE_RELATION);
+            helper.assertTrue(!Families.tryMarry(level, a, c), "só se casam homem e mulher");
+            helper.assertTrue(first.getBreedOffspring(level, other) == null, "e sem casal não há filho");
+            other.discard();
 
             // Ainda não são amigos o bastante.
             helper.assertTrue(!Families.tryMarry(level, a, b), "sem amizade não há casamento");
@@ -241,8 +263,8 @@ public class HousingGameTest {
             helper.assertValueEqual(Invitations.invite(level, player, single, house.id()), Invitations.Answer.ALREADY_HOME, "já mora lá");
 
             // Um casal: sobra uma cama só, então ninguém se muda.
-            Villager husband = villager(helper, 3.5, 5.5);
-            Villager wife = villager(helper, 5.5, 3.5);
+            Villager husband = villager(helper, 3.5, 5.5, Gender.MALE);
+            Villager wife = villager(helper, 5.5, 3.5, Gender.FEMALE);
             CitizenProfile a = Citizens.resolve(level, husband);
             CitizenProfile b = Citizens.resolve(level, wife);
             Families.marry(level, a, b);

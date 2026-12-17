@@ -1,6 +1,7 @@
 package net.villagercivilization.settlement;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +17,7 @@ import net.villagercivilization.housing.Housing;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationLevel;
 import net.villagercivilization.social.Conversations;
+import net.villagercivilization.village.VillageContent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -42,6 +44,8 @@ public final class Villages {
     public static final int MARGIN = 24;
     /** Até onde se procura o sino para servir de centro a uma vila reconhecida. */
     public static final int BELL_RANGE = 48;
+    /** Até onde, a partir do centro, se procura o sino para pôr o marco ao lado. */
+    public static final int MARKER_BELL_RANGE = 8;
 
     /** De quanto em quanto tempo há uma rodada de vilas, por dimensão: 5 segundos. */
     public static final int INTERVAL = 100;
@@ -195,7 +199,50 @@ public final class Villages {
                 VillageNames.generate(center.asLong() ^ level.getSeed(), names(registry)),
                 dimension, center.asLong(), INITIAL_RADIUS, false, Optional.empty(), "", level.getGameTime());
         registry.addVillage(village);
+        offerMarker(level, village);
         return Optional.of(village);
+    }
+
+    /**
+     * Põe o Marco da Vila no centro de uma vila reconhecida que tem sino: é assim que toda vila
+     * gerada pelo jogo já vem com o marco dela. O marco vai para o chão livre mais próximo do sino
+     * e passa a ser o centro. Acontece uma vez só por vila; quem quebra o marco não ganha outro.
+     */
+    public static boolean offerMarker(ServerLevel level, VillageData village) {
+        if (village.marked() || village.markerOffered() || !village.dimension().equals(Housing.dimensionOf(level))) {
+            return false;
+        }
+        BlockPos bell = level.getPoiManager()
+                .findClosest(type -> type.is(PoiTypes.MEETING), village.centerPos(), MARKER_BELL_RANGE, PoiManager.Occupancy.ANY)
+                .orElse(null);
+        BlockPos spot = bell == null ? null : markerSpot(level, bell);
+        if (spot == null) {
+            return false;
+        }
+        level.setBlockAndUpdate(spot, VillageContent.VILLAGE_MARKER.defaultBlockState());
+        village.setMarker(Optional.of(spot));
+        village.setMarkerOffered(true);
+        CitizenRegistry.get(level.getServer()).setDirty();
+        return true;
+    }
+
+    /** O chão livre mais próximo do sino: nada no lugar nem em cima, e um bloco firme embaixo. */
+    private static @Nullable BlockPos markerSpot(ServerLevel level, BlockPos bell) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(bell.offset(-4, -4, -4), bell.offset(4, 1, 4))) {
+            int reach = Math.max(Math.abs(pos.getX() - bell.getX()), Math.abs(pos.getZ() - bell.getZ()));
+            double distance = pos.distSqr(bell);
+            if (reach < 2 || distance >= bestDistance || !level.isLoaded(pos)) {
+                continue;
+            }
+            if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()
+                    && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+                best = pos.immutable();
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     // ------------------------------------------------------------------ nomes
@@ -335,6 +382,7 @@ public final class Villages {
         String dimension = Housing.dimensionOf(level);
         for (VillageData village : List.copyOf(registry.villages())) {
             if (village.dimension().equals(dimension) && level.isLoaded(village.centerPos())) {
+                offerMarker(level, village);
                 refresh(registry, village);
             }
         }

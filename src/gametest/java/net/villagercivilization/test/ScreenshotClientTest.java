@@ -1,0 +1,219 @@
+package net.villagercivilization.test;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.citizen.Gender;
+import net.villagercivilization.citizen.IdentityGenerator;
+import net.villagercivilization.client.CitizenSheetScreen;
+import net.villagercivilization.client.HouseSheetScreen;
+import net.villagercivilization.client.VillageSheetScreen;
+import net.villagercivilization.family.Families;
+import net.villagercivilization.housing.Beds;
+import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.housing.Housing;
+import net.villagercivilization.network.CitizenSheetPayload;
+import net.villagercivilization.network.HouseSheetPayload;
+import net.villagercivilization.network.VillageSheetPayload;
+import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.reputation.ReputationAction;
+import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.settlement.Villages;
+import net.villagercivilization.village.VillageContent;
+
+import org.jspecify.annotations.Nullable;
+
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Tira os prints das telas do mod ({@code ./gradlew runClientGameTest}). Abre o jogo de verdade,
+ * monta uma cena pequena (uma casa registrada, um casal, um guarda e uma vila fundada) e
+ * fotografa o mundo e as três telas. Os dados das telas saem do registro de verdade; só o
+ * envio pela rede é pulado. As imagens ficam em {@code build/run/clientGameTest/screenshots}.
+ */
+public class ScreenshotClientTest implements FabricClientGameTest {
+
+    private record Scene(BlockPos origin, BlockPos register, BlockPos marker, int first, int second) {
+    }
+
+    private record Sheets(CitizenSheetPayload citizen, HouseSheetPayload house, VillageSheetPayload village) {
+    }
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        // O jogo em português, que é a língua em que o mod foi escrito.
+        CompletableFuture<Void> reload = context.computeOnClient(client -> {
+            client.options.languageCode = "pt_br";
+            client.getLanguageManager().setSelected("pt_br");
+            return client.reloadResourcePacks();
+        });
+        context.waitFor(client -> reload.isDone(), 2400);
+
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            TestServerContext server = world.getServer();
+            server.runCommand("time set noon");
+            server.runCommand("weather clear");
+            server.runCommand("gamerule spawn_mobs false");
+            Scene scene = server.computeOnServer(ScreenshotClientTest::build);
+            BlockPos o = scene.origin();
+            server.runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 0 5", o.getX(), o.getY(), o.getZ()));
+            // A luz da tocha precisa de alguns ticks para a casa ser medida como iluminada.
+            context.waitTicks(40);
+            Sheets sheets = server.computeOnServer(minecraft -> populate(minecraft, scene));
+            context.waitTicks(20);
+            world.getConnection().waitForChunksRender();
+            context.takeScreenshot("1_mundo");
+
+            context.setScreen(() -> new CitizenSheetScreen(sheets.citizen()));
+            context.waitTicks(5);
+            context.takeScreenshot("2_ficha_do_cidadao");
+
+            context.setScreen(() -> new VillageSheetScreen(sheets.village()));
+            context.waitTicks(5);
+            context.takeScreenshot("3_painel_da_vila");
+
+            // Dentro da casa, olhando para o Registro de Residência.
+            context.runOnClient(client -> client.setScreenAndShow(null));
+            BlockPos r = scene.register();
+            server.runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 -45 25", r.getX() - 3, r.getY(), r.getZ() - 3));
+            context.waitTicks(20);
+            world.getConnection().waitForChunksRender();
+            context.takeScreenshot("4_casa_por_dentro");
+
+            context.setScreen(() -> new HouseSheetScreen(sheets.house()));
+            context.waitTicks(5);
+            context.takeScreenshot("5_registro_de_casa");
+            context.runOnClient(client -> client.setScreenAndShow(null));
+        }
+    }
+
+    /** Monta o chão, a casa, o marco e os moradores em volta do jogador. */
+    private static Scene build(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        BlockPos o = player.blockPosition().above(2);
+
+        for (int x = -14; x <= 14; x++) {
+            for (int z = -4; z <= 24; z++) {
+                level.setBlockAndUpdate(o.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState());
+                level.setBlockAndUpdate(o.offset(x, -2, z), Blocks.DIRT.defaultBlockState());
+                for (int y = 0; y <= 8; y++) {
+                    level.setBlockAndUpdate(o.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+
+        // A casa: 8x4x8 de tábuas, a porta virada para o jogador.
+        BlockPos h = o.offset(-4, -1, 10);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 4; y++) {
+                for (int z = 0; z < 8; z++) {
+                    boolean shell = x == 0 || x == 7 || y == 0 || y == 3 || z == 0 || z == 7;
+                    level.setBlockAndUpdate(h.offset(x, y, z), (shell ? Blocks.OAK_PLANKS : Blocks.AIR).defaultBlockState());
+                }
+            }
+        }
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+        level.setBlockAndUpdate(h.offset(3, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        level.setBlockAndUpdate(h.offset(3, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        level.setBlockAndUpdate(h.offset(1, 1, 6), Blocks.TORCH.defaultBlockState());
+        level.setBlockAndUpdate(h.offset(6, 1, 1), Blocks.TORCH.defaultBlockState());
+        level.setBlockAndUpdate(h.offset(6, 1, 3), Blocks.CHEST.defaultBlockState());
+        BlockState bed = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("red_bed")).defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+        for (int n = 0; n < 3; n++) {
+            level.setBlockAndUpdate(h.offset(1, 1, 1 + n), bed.setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
+            level.setBlockAndUpdate(h.offset(2, 1, 1 + n), bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD));
+        }
+        BlockPos register = h.offset(6, 1, 6);
+        level.setBlockAndUpdate(register, VillageContent.HOUSE_REGISTER.defaultBlockState());
+
+        BlockPos marker = o.offset(4, 0, 6);
+        level.setBlockAndUpdate(marker, VillageContent.VILLAGE_MARKER.defaultBlockState());
+
+        int first = spawn(level, EntityTypes.VILLAGER, o.offset(-1, 0, 5), Gender.MALE);
+        int second = spawn(level, EntityTypes.VILLAGER, o.offset(1, 0, 5), Gender.FEMALE);
+        spawn(level, VillageContent.VILLAGE_GUARD, o.offset(-4, 0, 6), null);
+        return new Scene(o, register, marker, first, second);
+    }
+
+    /** Põe o morador parado, de frente para o jogador. */
+    private static int spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos pos, @Nullable Gender gender) {
+        Mob mob = type.create(level, EntitySpawnReason.MOB_SUMMONED);
+        // O gênero sai do UUID da entidade: troca-se o UUID até sair o pedido.
+        while (gender != null && IdentityGenerator.generate(mob.getUUID(), false, "", 0).gender() != gender) {
+            mob.setUUID(UUID.randomUUID());
+        }
+        mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180.0f, 0.0f);
+        mob.setYHeadRot(180.0f);
+        mob.setYBodyRot(180.0f);
+        mob.setNoAi(true);
+        mob.setPersistenceRequired();
+        level.addFreshEntity(mob);
+        return mob.getId();
+    }
+
+    /** Registra a casa, funda a vila, casa os dois aldeões e junta o que as telas mostram. */
+    private static Sheets populate(MinecraftServer server, Scene scene) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        CitizenRegistry registry = CitizenRegistry.get(server);
+
+        HouseData house = Housing.register(level, scene.register(), player);
+        VillageData village = Villages.found(level, scene.marker(), player, "Vale Verde").village();
+
+        Villager first = (Villager) level.getEntity(scene.first());
+        Villager second = (Villager) level.getEntity(scene.second());
+        CitizenProfile a = Citizens.resolve(level, first);
+        CitizenProfile b = Citizens.resolve(level, second);
+        Housing.moveIn(registry, a, house);
+        a.social().addRelation(b.id(), Families.MARRIAGE_RELATION);
+        b.social().addRelation(a.id(), Families.MARRIAGE_RELATION);
+        Families.tryMarry(level, a, b);
+        Beds.assign(level, first, house);
+        Beds.assign(level, second, house);
+        // O casal tem um filho, e o jogador dá um empurrão num deles na frente do outro.
+        Villager child = first.getBreedOffspring(level, second);
+        if (child != null) {
+            child.setAge(-24000);
+            child.snapTo(first.getX() + 1.0, first.getY(), first.getZ() + 1.0, 180.0f, 0.0f);
+            child.setNoAi(true);
+            child.setPersistenceRequired();
+            level.addFreshEntity(child);
+        }
+        ReputationService.apply(player, ReputationAction.ATTACK_VILLAGER, second, second);
+
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof Mob mob && Citizens.isCitizen(mob)) {
+                Villages.assign(level, mob, false);
+            }
+        }
+        return new Sheets(CitizenSheetPayload.of(a, player.getUUID(), level.getGameTime(), registry),
+                HouseSheetPayload.of(house, registry),
+                VillageSheetPayload.of(village, registry, player, server));
+    }
+}

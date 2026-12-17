@@ -8,6 +8,9 @@
     "main": [
       "net.villagercivilization.test.TestSetup"
     ],
+    "fabric-client-gametest": [
+      "net.villagercivilization.test.ScreenshotClientTest"
+    ],
     "fabric-gametest": [
       "net.villagercivilization.test.CitizenGameTest",
       "net.villagercivilization.test.VillageGameTest",
