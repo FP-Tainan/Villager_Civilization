@@ -182,5 +182,10 @@
   "villagercivilization.house.structure": "Estrutura da residência",
   "villagercivilization.house.ribbon.valid": "Residência válida",
   "villagercivilization.house.ribbon.invalid": "Ainda não é residência",
-  "villagercivilization.request.board": "Quadro de Pedidos"
+  "villagercivilization.request.board": "Quadro de Pedidos",
+  "villagercivilization.village.label.food": "Comida",
+  "villagercivilization.village.label.treasury": "Tesouro",
+  "villagercivilization.village.food.one": "%s (%s dia)",
+  "villagercivilization.village.food.many": "%s (%s dias)",
+  "villagercivilization.village.stock_line": "Comida no estoque: %s refeições. Tesouro: %s esmeraldas."
 }

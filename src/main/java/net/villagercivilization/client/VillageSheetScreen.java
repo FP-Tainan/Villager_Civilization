@@ -11,7 +11,7 @@ import net.villagercivilization.village.VillageContent;
 
 /**
  * O painel da vila (seção 13): de um lado, o que ela é, com uma vista; do outro, população,
- * moradia, empregos e guardas; embaixo, a reputação comunitária de quem olha.
+ * moradia, empregos, guardas, comida e tesouro; embaixo, a reputação comunitária de quem olha.
  */
 public final class VillageSheetScreen extends SheetScreen {
 
@@ -57,13 +57,17 @@ public final class VillageSheetScreen extends SheetScreen {
         general.text(label("territory"), Component.translatable("villagercivilization.village.radius", sheet.radius()));
         this.generalHeight = general.layout();
 
-        this.structure = new SheetRows(this.font, column - 8, true, false);
+        this.structure = new SheetRows(this.font, column - 8, true, true);
         structure.text(SheetRows.Icon.HEAD, label("population"), population());
         structure.text(SheetRows.Icon.of(Items.OAK_DOOR), label("housing"), Component.empty()
                 .append(counted("houses", sheet.houses())).append(", ").append(counted("beds", sheet.beds())));
         structure.text(SheetRows.Icon.HEAD_CROSSED, label("homeless"), Component.literal(String.valueOf(sheet.homeless())));
         structure.text(SheetRows.Icon.of(Items.IRON_PICKAXE), label("employed"), Component.literal(String.valueOf(sheet.employed())));
         structure.text(SheetRows.Icon.of(Items.IRON_SWORD), label("guards"), Component.literal(String.valueOf(sheet.guards())));
+        int days = sheet.food() / Math.max(1, sheet.population());
+        structure.text(SheetRows.Icon.of(Items.BREAD), label("food"), Component.translatable(
+                "villagercivilization.village.food" + (days == 1 ? ".one" : ".many"), sheet.food(), days));
+        structure.text(SheetRows.Icon.of(Items.EMERALD), label("treasury"), Component.literal(String.valueOf(sheet.emeralds())));
         this.structureHeight = structure.layout();
 
         // A vista ocupa o que sobrar ao lado da outra coluna, e some se a tela for baixa demais.

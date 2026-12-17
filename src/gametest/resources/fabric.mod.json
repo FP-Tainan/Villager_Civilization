@@ -16,7 +16,8 @@
       "net.villagercivilization.test.VillageGameTest",
       "net.villagercivilization.test.HousingGameTest",
       "net.villagercivilization.test.SettlementGameTest",
-      "net.villagercivilization.test.RequestGameTest"
+      "net.villagercivilization.test.RequestGameTest",
+      "net.villagercivilization.test.EconomyGameTest"
     ]
   }
 }

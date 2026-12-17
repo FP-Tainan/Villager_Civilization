@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.IdentityGenerator;
+import net.villagercivilization.economy.VillageStock;
 import net.villagercivilization.request.RequestData;
 import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.SettlementTier;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -87,6 +89,41 @@ class VillageModelTest {
         assertEquals(Optional.of(founder), loaded.founder());
         assertEquals("Tainan", loaded.founderName());
         assertEquals(1234, loaded.foundedAt());
+        // O estoque e o dia da economia vão junto.
+        assertEquals(VillageStock.STARTING_BREAD, loaded.stock().amount("minecraft:bread"));
+        assertEquals(VillageStock.STARTING_EMERALDS, loaded.stock().emeralds());
+        assertEquals(0, loaded.lastDay());
+    }
+
+    /** O estoque tem limite, não fica negativo e serve primeiro a comida de que a pessoa gosta. */
+    @Test
+    void stockIsLimitedAndFeedsFavoritesFirst() {
+        VillageStock stock = new VillageStock(Map.of(), 5);
+        assertEquals(10, stock.add("minecraft:bread", 10));
+        assertEquals(3, stock.add("minecraft:cake", 3));
+        assertEquals(4, stock.add("minecraft:paper", 4));
+        assertEquals(13, stock.food());
+        assertEquals(VillageStock.LIMIT - 10, stock.add("minecraft:bread", 5000));
+        assertEquals(4, stock.take("minecraft:paper", 9));
+        assertFalse(stock.items().containsKey("minecraft:paper"));
+
+        assertEquals("minecraft:cake", stock.eat(List.of("minecraft:apple", "minecraft:cake")));
+        assertEquals("minecraft:bread", stock.eat(List.of("minecraft:apple")));
+        assertEquals(2, stock.amount("minecraft:cake"));
+
+        assertFalse(stock.takeAll(Map.of("minecraft:cake", 2, "minecraft:coal", 1)));
+        assertEquals(2, stock.amount("minecraft:cake"));
+        assertTrue(stock.takeAll(Map.of("minecraft:cake", 2)));
+        assertEquals(3, stock.takeEmeralds(3));
+        assertEquals(2, stock.takeEmeralds(10));
+        assertEquals(0, stock.emeralds());
+
+        VillageStock empty = new VillageStock(Map.of(), 0);
+        assertEquals(null, empty.eat(List.of("minecraft:bread")));
+
+        JsonElement json = VillageStock.CODEC.encodeStart(JsonOps.INSTANCE, stock).getOrThrow();
+        VillageStock loaded = VillageStock.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(stock.items(), loaded.items());
     }
 
     @Test

@@ -42,6 +42,7 @@ import java.util.Comparator;
  *   <li>{@code /vc home}: a casa e a família do cidadão mais próximo;</li>
  *   <li>{@code /vc village}: a vila onde você está; {@code list} mostra todas, {@code name <nome>} dá o nome;</li>
  *   <li>{@code /vc requests}: o quadro de pedidos da vila onde você está; {@code new} gera um pedido (operador);</li>
+ *   <li>{@code /vc stock}: o estoque e o tesouro da vila onde você está; {@code day} roda um dia da economia (operador);</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
  * </ul>
@@ -77,6 +78,9 @@ public final class CivilizationCommand {
                         .then(Commands.literal("requests").executes(CivilizationCommand::requests)
                                 .then(Commands.literal("new").requires(Commands.hasPermission(GAMEMASTER))
                                         .executes(CivilizationCommand::newRequest)))
+                        .then(Commands.literal("stock").executes(CivilizationCommand::stock)
+                                .then(Commands.literal("day").requires(Commands.hasPermission(GAMEMASTER))
+                                        .executes(CivilizationCommand::economyDay)))
                         .then(Commands.literal("village").executes(CivilizationCommand::village)
                                 .then(Commands.literal("list").executes(CivilizationCommand::villages))
                                 .then(Commands.literal("name")
@@ -185,6 +189,26 @@ public final class CivilizationCommand {
         RequestBoardPayload board = RequestBoardPayload.of(villageHere(ctx), registry, player, ctx.getSource().getLevel().getGameTime());
         ctx.getSource().sendSuccess(board::asText, false);
         return board.entries().size();
+    }
+
+    private static int stock(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        VillageData village = villageHere(ctx);
+        net.villagercivilization.economy.VillageStock stock = village.stock();
+        StringBuilder text = new StringBuilder(village.name()).append(": emeralds ").append(stock.emeralds())
+                .append(", food ").append(stock.food());
+        stock.items().forEach((item, amount) -> text.append("\n- ").append(amount).append("x ").append(item));
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return stock.items().size();
+    }
+
+    /** Roda um dia da economia da vila agora, sem esperar o dia virar. */
+    private static int economyDay(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        VillageData village = villageHere(ctx);
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        net.villagercivilization.economy.Economy.DayReport report =
+                net.villagercivilization.economy.Economy.day(registry, village, ctx.getSource().getLevel().getGameTime());
+        ctx.getSource().sendSuccess(() -> Component.literal("day: " + report), true);
+        return report.fed();
     }
 
     /** Põe um pedido novo no quadro da vila agora, sem esperar a rodada. */

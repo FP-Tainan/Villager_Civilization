@@ -13,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.economy.Economy;
+import net.villagercivilization.economy.VillageStock;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.MemorySource;
@@ -33,8 +35,9 @@ import java.util.UUID;
  * aceita, cumpre e entrega, e tudo é conferido no servidor.
  *
  * <p>O ciclo é o do documento: pedido gerado, aceito por um jogador (e só dele enquanto estiver
- * aceito), cumprido, validado e pago. O que ainda não existe é o lastro: as esmeraldas da
- * recompensa não saem de um cofre da vila, porque a economia só chega na 0.6.
+ * aceito), cumprido, validado e pago. A recompensa tem lastro: sai do tesouro da vila quando o
+ * pedido é gerado ("reserva de recompensa") e volta para lá se ele vence. O que o jogador entrega
+ * entra no estoque da vila, e a vila com pouca comida guardada pede comida antes de tudo.
  */
 public final class Requests {
 
@@ -52,6 +55,9 @@ public final class Requests {
     public static final int SLAY_MARGIN = 32;
     /** O que o solicitante perde de confiança em quem aceitou e deixou vencer. */
     public static final int BROKEN_PROMISE = -5;
+    /** O motivo do pedido de comida da vila, quando a reserva está baixa. */
+    public static final String RESERVE = "reserve";
+    private static final String BREAD = "minecraft:bread";
 
     /** O resultado de uma ação no quadro; o id é o sufixo de {@code villagercivilization.request.result.<id>}. */
     public enum Result {
@@ -113,29 +119,46 @@ public final class Requests {
     /**
      * Gera um pedido novo para a vila: sorteia um morador adulto e pede algo que a profissão dele
      * gasta. Quem não tem profissão pede a comida de que mais gosta. Cada morador tem um pedido
-     * de cada vez, e a vila não repete o que já está no quadro (seção 10: "evitar missões duplicadas para a mesma demanda").
+     * de cada vez, e a vila não repete o que já está no quadro (seção 10: "evitar missões duplicadas para a mesma demanda"),
+     * nem pede o que já tem de sobra no estoque. Antes de tudo isso, a vila com menos comida que a
+     * reserva pede pão. A recompensa é o que o tesouro puder pagar, até o valor de tabela.
      */
     public static Optional<RequestData> generate(CitizenRegistry registry, VillageData village, RandomSource random, long now) {
-        List<CitizenProfile> adults = new ArrayList<>(Villages.members(registry, village).stream()
-                .filter(member -> member.isAdult(now)).toList());
+        List<CitizenProfile> members = Villages.members(registry, village);
+        List<CitizenProfile> adults = new ArrayList<>(members.stream().filter(member -> member.isAdult(now)).toList());
+        VillageStock stock = village.stock();
         List<RequestData> active = active(registry, village);
         // Cada morador tem um pedido de cada vez no quadro.
         adults.removeIf(adult -> active.stream().anyMatch(request -> request.requester().equals(adult.id())));
+        if (!adults.isEmpty() && stock.food() < Economy.reserve(members.size())
+                && active.stream().noneMatch(request -> request.reason().equals(RESERVE))) {
+            int amount = Math.clamp(members.size() * 4, 16, 64);
+            return Optional.of(create(registry, village, adults.get(random.nextInt(adults.size())),
+                    new Template(RequestData.Kind.DELIVER, BREAD, amount, Math.max(6, amount * 24 / 64), 15), RESERVE, now));
+        }
         while (!adults.isEmpty()) {
             CitizenProfile requester = adults.remove(random.nextInt(adults.size()));
             List<Template> options = new ArrayList<>(templates(requester));
             while (!options.isEmpty()) {
                 Template template = options.remove(random.nextInt(options.size()));
-                if (active.stream().noneMatch(request -> request.target().equals(template.target()))) {
-                    RequestData request = new RequestData(UUID.randomUUID(), village.id(), requester.id(), template.kind(),
-                            template.target(), template.amount(), 0, template.emeralds(), template.friendship(),
-                            reason(requester), RequestData.State.OPEN, Optional.empty(), now, now + OPEN_LIFETIME);
-                    registry.addRequest(request);
-                    return Optional.of(request);
+                boolean plenty = template.kind() == RequestData.Kind.DELIVER && stock.amount(template.target()) >= template.amount() * 2;
+                if (!plenty && active.stream().noneMatch(request -> request.target().equals(template.target()))) {
+                    return Optional.of(create(registry, village, requester, template, reason(requester), now));
                 }
             }
         }
         return Optional.empty();
+    }
+
+    /** Põe o pedido no quadro, já com a recompensa separada do tesouro da vila. */
+    private static RequestData create(CitizenRegistry registry, VillageData village, CitizenProfile requester,
+                                      Template template, String reason, long now) {
+        int reserved = village.stock().takeEmeralds(template.emeralds());
+        RequestData request = new RequestData(UUID.randomUUID(), village.id(), requester.id(), template.kind(),
+                template.target(), template.amount(), 0, reserved, template.friendship(),
+                reason, RequestData.State.OPEN, Optional.empty(), now, now + OPEN_LIFETIME);
+        registry.addRequest(request);
+        return request;
     }
 
     private static List<Template> templates(CitizenProfile requester) {
@@ -214,6 +237,8 @@ public final class Requests {
             }
             take(player, item, request.amount());
             request.setProgress(request.amount());
+            // O que foi entregue entra no estoque da vila.
+            registry.findVillage(request.village()).ifPresent(village -> village.stock().add(request.target(), request.amount()));
         } else if (!request.complete()) {
             return Result.MISSING;
         }
@@ -348,7 +373,8 @@ public final class Requests {
     /**
      * Encerra o que não vale mais: o pedido cujo solicitante morreu ou cuja vila sumiu é
      * cancelado; o aberto que passou do prazo vence; o aceito que passou do prazo vence e custa
-     * um pouco da confiança do solicitante. Os encerrados mais antigos são esquecidos.
+     * um pouco da confiança do solicitante. A recompensa separada volta ao tesouro da vila. Os
+     * encerrados mais antigos são esquecidos.
      */
     public static void expire(CitizenRegistry registry, long now) {
         for (RequestData request : registry.requests()) {
@@ -358,12 +384,14 @@ public final class Requests {
             CitizenProfile requester = registry.find(request.requester()).orElse(null);
             if (requester == null || requester.state() != VitalState.ALIVE || registry.findVillage(request.village()).isEmpty()) {
                 request.setState(RequestData.State.CANCELLED);
+                refund(registry, request);
                 registry.setDirty();
             } else if (now >= request.deadline()) {
                 if (request.state() == RequestData.State.ACCEPTED) {
                     request.acceptedBy().ifPresent(player -> requester.addReputation(player, BROKEN_PROMISE));
                 }
                 request.setState(RequestData.State.EXPIRED);
+                refund(registry, request);
                 registry.setDirty();
             }
         }
@@ -371,5 +399,9 @@ public final class Requests {
         for (int n = 0; n < finished.size() - KEEP_FINISHED; n++) {
             registry.removeRequest(finished.get(n).id());
         }
+    }
+
+    private static void refund(CitizenRegistry registry, RequestData request) {
+        registry.findVillage(request.village()).ifPresent(village -> village.stock().addEmeralds(request.emeralds()));
     }
 }

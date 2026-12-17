@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.economy.Economy;
+import net.villagercivilization.economy.VillageStock;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -18,7 +20,8 @@ import java.util.UUID;
  * ganha o marco sozinha, ao lado do sino, quando é reconhecida.
  *
  * <p>O território é um círculo no plano (a altura não conta). População, casas e reputação não
- * ficam guardadas aqui: são contadas do registro de cidadãos, que é a fonte de verdade.
+ * ficam guardadas aqui: são contadas do registro de cidadãos, que é a fonte de verdade. O que
+ * fica aqui é o estoque comunitário, com o tesouro, e o último dia que a economia da vila rodou.
  */
 public final class VillageData {
 
@@ -32,7 +35,9 @@ public final class VillageData {
             CitizenProfile.UUID_CODEC.optionalFieldOf("founder").forGetter(VillageData::founder),
             Codec.STRING.optionalFieldOf("founder_name", "").forGetter(VillageData::founderName),
             Codec.LONG.optionalFieldOf("founded_at", 0L).forGetter(VillageData::foundedAt),
-            Codec.BOOL.optionalFieldOf("marker_offered", false).forGetter(VillageData::markerOffered)
+            Codec.BOOL.optionalFieldOf("marker_offered", false).forGetter(VillageData::markerOffered),
+            VillageStock.CODEC.optionalFieldOf("stock").forGetter(village -> Optional.of(village.stock())),
+            Codec.LONG.optionalFieldOf("last_day", -1L).forGetter(VillageData::lastDay)
     ).apply(i, VillageData::new));
 
     private final UUID id;
@@ -45,15 +50,22 @@ public final class VillageData {
     private final String founderName;
     private final long foundedAt;
     private boolean markerOffered;
+    private final VillageStock stock;
+    private long lastDay;
 
     public VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
                        Optional<UUID> founder, String founderName, long foundedAt) {
-        this(id, name, dimension, center, radius, marked, founder, founderName, foundedAt, false);
+        // A vila nova começa com um pouco de comida e de esmeraldas, e o primeiro dia dela é o seguinte.
+        this(id, name, dimension, center, radius, marked, founder, founderName, foundedAt, false,
+                Optional.empty(), foundedAt / Economy.DAY);
     }
 
     private VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
-                        Optional<UUID> founder, String founderName, long foundedAt, boolean markerOffered) {
+                        Optional<UUID> founder, String founderName, long foundedAt, boolean markerOffered,
+                        Optional<VillageStock> stock, long lastDay) {
         this.markerOffered = markerOffered;
+        this.stock = stock.orElseGet(VillageStock::starting);
+        this.lastDay = lastDay;
         this.id = id;
         this.name = name;
         this.dimension = dimension;
@@ -131,6 +143,20 @@ public final class VillageData {
 
     public long foundedAt() {
         return foundedAt;
+    }
+
+    /** O inventário comunitário e o tesouro. */
+    public VillageStock stock() {
+        return stock;
+    }
+
+    /** O último dia de jogo em que a economia desta vila rodou. */
+    public long lastDay() {
+        return lastDay;
+    }
+
+    public void setLastDay(long lastDay) {
+        this.lastDay = lastDay;
     }
 
     /** Distância no plano, ao quadrado, do centro até {@code pos}. */

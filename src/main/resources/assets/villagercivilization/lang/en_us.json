@@ -182,5 +182,10 @@
   "villagercivilization.house.structure": "Residence structure",
   "villagercivilization.house.ribbon.valid": "Valid residence",
   "villagercivilization.house.ribbon.invalid": "Not a residence yet",
-  "villagercivilization.request.board": "Request Board"
+  "villagercivilization.request.board": "Request Board",
+  "villagercivilization.village.label.food": "Food",
+  "villagercivilization.village.label.treasury": "Treasury",
+  "villagercivilization.village.food.one": "%s (%s day)",
+  "villagercivilization.village.food.many": "%s (%s days)",
+  "villagercivilization.village.stock_line": "Food in stock: %s meals. Treasury: %s emeralds."
 }

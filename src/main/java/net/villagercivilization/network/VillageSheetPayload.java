@@ -19,16 +19,18 @@ import java.util.List;
 
 /**
  * O painel de uma vila (seção 13), do servidor para quem clicou no Marco da Vila: população,
- * moradia, empregos, segurança e o que a vila pensa de quem está olhando. Estoques e pedidos
- * entram quando existirem (0.5 e 0.6).
+ * moradia, empregos, segurança, a comida e o tesouro do estoque, e o que a vila pensa de quem
+ * está olhando.
  *
  * @param tier       id da {@link SettlementTier}
  * @param founder    nome do jogador fundador; vazio para a vila reconhecida
  * @param reputation a reputação comunitária de quem está olhando
+ * @param food       quantas refeições há no estoque
+ * @param emeralds   o tesouro da vila
  */
 public record VillageSheetPayload(String name, String tier, String founder, int radius, int population, int children,
                                   int houses, int beds, int homeless, int employed, int guards,
-                                  int reputation) implements CustomPacketPayload {
+                                  int reputation, int food, int emeralds) implements CustomPacketPayload {
 
     public static final Type<VillageSheetPayload> TYPE = new Type<>(VillagerCivilization.id("village_sheet"));
 
@@ -62,7 +64,8 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         int beds = houses.stream().filter(HouseData::valid).mapToInt(HouseData::capacity).sum();
         return new VillageSheetPayload(village.name(), SettlementTier.of(members.size()).id(), village.founderName(), village.radius(),
                 members.size(), children, houses.size(), beds, homeless, employed, guards,
-                Villages.communityReputation(registry, village, viewer.getUUID()));
+                Villages.communityReputation(registry, village, viewer.getUUID()),
+                village.stock().food(), village.stock().emeralds());
     }
 
     private static boolean hasJob(String profession) {
@@ -75,6 +78,7 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
                 .append(Component.translatable("villagercivilization.tier." + tier)).append(")");
         text.append("\n").append(Component.translatable("villagercivilization.village.stats",
                 population, children, houses, beds, homeless, employed, guards, reputation));
+        text.append("\n").append(Component.translatable("villagercivilization.village.stock_line", food, emeralds));
         return text;
     }
 
@@ -91,12 +95,14 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         buf.writeVarInt(employed);
         buf.writeVarInt(guards);
         buf.writeByte(reputation);
+        buf.writeVarInt(food);
+        buf.writeVarInt(emeralds);
     }
 
     private static VillageSheetPayload read(RegistryFriendlyByteBuf buf) {
         return new VillageSheetPayload(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readByte());
+                buf.readByte(), buf.readVarInt(), buf.readVarInt());
     }
 
     @Override
