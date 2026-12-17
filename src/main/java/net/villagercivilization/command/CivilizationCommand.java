@@ -23,9 +23,12 @@ import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
+import net.villagercivilization.network.RequestBoardPayload;
 import net.villagercivilization.network.VillageSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationLevel;
+import net.villagercivilization.request.RequestData;
+import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
 
@@ -38,6 +41,7 @@ import java.util.Comparator;
  *   <li>{@code /vc memories}: o que o cidadão mais próximo lembra, e as amizades dele;</li>
  *   <li>{@code /vc home}: a casa e a família do cidadão mais próximo;</li>
  *   <li>{@code /vc village}: a vila onde você está; {@code list} mostra todas, {@code name <nome>} dá o nome;</li>
+ *   <li>{@code /vc requests}: o quadro de pedidos da vila onde você está; {@code new} gera um pedido (operador);</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
  * </ul>
@@ -54,6 +58,8 @@ public final class CivilizationCommand {
 
     private static final SimpleCommandExceptionType NO_VILLAGE =
             new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.no_village"));
+    private static final SimpleCommandExceptionType NO_REQUEST =
+            new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.no_request"));
     private static final SimpleCommandExceptionType NOT_FOUNDER =
             new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.not_founder"));
     private static final SimpleCommandExceptionType NAME_TAKEN =
@@ -68,6 +74,9 @@ public final class CivilizationCommand {
                         .then(Commands.literal("info").executes(CivilizationCommand::info))
                         .then(Commands.literal("census").executes(CivilizationCommand::census))
                         .then(Commands.literal("home").executes(CivilizationCommand::home))
+                        .then(Commands.literal("requests").executes(CivilizationCommand::requests)
+                                .then(Commands.literal("new").requires(Commands.hasPermission(GAMEMASTER))
+                                        .executes(CivilizationCommand::newRequest)))
                         .then(Commands.literal("village").executes(CivilizationCommand::village)
                                 .then(Commands.literal("list").executes(CivilizationCommand::villages))
                                 .then(Commands.literal("name")
@@ -168,6 +177,24 @@ public final class CivilizationCommand {
                 + " at " + center.getX() + " " + center.getY() + " " + center.getZ() + ", radius " + village.radius()
                 + (village.founderName().isEmpty() ? "" : ", founder " + village.founderName())), false);
         return sheet.population();
+    }
+
+    private static int requests(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        RequestBoardPayload board = RequestBoardPayload.of(villageHere(ctx), registry, player, ctx.getSource().getLevel().getGameTime());
+        ctx.getSource().sendSuccess(board::asText, false);
+        return board.entries().size();
+    }
+
+    /** Põe um pedido novo no quadro da vila agora, sem esperar a rodada. */
+    private static int newRequest(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerLevel level = ctx.getSource().getLevel();
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        RequestData request = Requests.generate(registry, villageHere(ctx), level.getRandom(), level.getGameTime())
+                .orElseThrow(NO_REQUEST::create);
+        ctx.getSource().sendSuccess(() -> Component.literal("request: " + request.kind().id() + " " + request.amount() + "x " + request.target()), true);
+        return 1;
     }
 
     private static int villages(CommandContext<CommandSourceStack> ctx) {

@@ -5,6 +5,8 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.IdentityGenerator;
+import net.villagercivilization.request.RequestData;
+import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.SettlementTier;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.VillageNames;
@@ -85,6 +87,34 @@ class VillageModelTest {
         assertEquals(Optional.of(founder), loaded.founder());
         assertEquals("Tainan", loaded.founderName());
         assertEquals(1234, loaded.foundedAt());
+    }
+
+    @Test
+    void requestSavedFormatRoundTrips() {
+        UUID player = UUID.randomUUID();
+        RequestData original = new RequestData(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), RequestData.Kind.SLAY,
+                "minecraft:zombie", 10, 4, 16, 20, "village_guard", RequestData.State.ACCEPTED, Optional.of(player), 100, 48100);
+        JsonElement json = RequestData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        RequestData loaded = RequestData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(original.id(), loaded.id());
+        assertEquals(RequestData.Kind.SLAY, loaded.kind());
+        assertEquals(RequestData.State.ACCEPTED, loaded.state());
+        assertEquals(4, loaded.progress());
+        assertEquals(Optional.of(player), loaded.acceptedBy());
+        assertEquals(48100, loaded.deadline());
+        assertFalse(loaded.complete());
+        loaded.setProgress(99);
+        assertEquals(10, loaded.progress());
+        assertTrue(loaded.complete());
+    }
+
+    @Test
+    void boardGrowsWithTheVillage() {
+        assertEquals(1, Requests.capacity(0));
+        assertEquals(1, Requests.capacity(3));
+        assertEquals(2, Requests.capacity(4));
+        assertEquals(5, Requests.capacity(16));
+        assertEquals(5, Requests.capacity(200));
     }
 
     /** A vila do cidadão vai junto no registro dele, e um registro da 0.3 (sem vila) continua abrindo. */

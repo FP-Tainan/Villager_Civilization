@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "villagercivilization:house_register"
+    "villagercivilization:house_register",
+    "villagercivilization:request_board"
   ]
 }

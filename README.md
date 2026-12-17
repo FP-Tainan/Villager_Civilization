@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 a 0.4)
+## O que já existe (0.1 a 0.5)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -47,10 +47,19 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   marco dissolve a vila fundada.
 - **Reputação comunitária e expulsão.** A vila pensa de você a média do que os moradores pensam. Se a média
   é hostil (-25 ou menos), você é avisado ao entrar e os guardas da vila o atacam enquanto estiver no território.
+- **Quadro de Pedidos.** O bloco **Quadro de Pedidos** (tábuas, papel e graveto), dentro de uma vila, mostra
+  o que os moradores dela estão pedindo; as vilas geradas já vêm com um, ao lado do marco. Cada morador pede o
+  que o ofício dele gasta (o bibliotecário, papel e cana; o ferreiro, ferro e carvão; o guarda, abates de
+  zumbis e esqueletos perto da vila), e quem não tem ofício pede a comida de que gosta. A vila mantém de um a
+  cinco pedidos, um por morador, sem repetir a mesma demanda.
+- **Ciclo do pedido.** Você aceita (até três ao mesmo tempo; aceito, o pedido é só seu), cumpre e entrega no
+  quadro. A entrega de itens é tudo ou nada; os abates só contam depois de aceitar e perto da vila. A
+  recompensa são esmeraldas e a amizade do solicitante, que passa a lembrar do favor. Pedido aberto vence em
+  três dias; aceito, em dois, e deixar vencer custa um pouco da confiança de quem pediu.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
-- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `village` (a vila onde você está; `village list`, `village name <nome>` para o fundador), `census` e `reputation <valor>` (operador).
+- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `village` (a vila onde você está; `village list`, `village name <nome>` para o fundador), `requests` (o quadro da vila; `requests new` gera um pedido, operador), `census` e `reputation <valor>` (operador).
 
 ## Telas
 
@@ -58,6 +67,7 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 |---|---|
 | ![Vila](docs/prints/1_mundo.png) | ![Ficha do cidadão](docs/prints/2_ficha_do_cidadao.png) |
 | ![Painel da vila](docs/prints/3_painel_da_vila.png) | ![Registro de casa](docs/prints/5_registro_de_casa.png) |
+| ![Quadro de pedidos](docs/prints/6_quadro_de_pedidos.png) | ![Pedido aceito](docs/prints/7_pedido_aceito.png) |
 
 ## Compatibilidade
 
@@ -88,8 +98,8 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | **0.1** | Identidade, ficha, persistência e reputação básica (feito) |
 | **0.2** | Memórias, crimes, testemunhas e relações (feito; a expulsão veio na 0.4, os mensageiros dependem da simulação virtual) |
 | **0.3** | Residências, famílias e crescimento (feito; a viagem longa do convite vem com a simulação virtual) |
-| **0.4** | Vilas, nomes, territórios e fundação (em andamento; faltam mapa, limites desenhados no mundo e governo) |
-| 0.5 | Quadro de pedidos |
+| **0.4** | Vilas, nomes, territórios e fundação (feito; mapa, limites desenhados no mundo e governo ficam para os reinos) |
+| **0.5** | Quadro de pedidos (em andamento; a recompensa ainda não sai de um estoque da vila) |
 | 0.6 | Economia, necessidades e profissões reais |
 | 0.7 | Simulação virtual, migração e exploração |
 | 0.8 | Reinos, diplomacia e comércio avançado |

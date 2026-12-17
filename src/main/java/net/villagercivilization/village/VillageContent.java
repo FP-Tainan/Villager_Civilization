@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.housing.HouseRegisterBlock;
+import net.villagercivilization.request.RequestBoardBlock;
 import net.villagercivilization.settlement.VillageMarkerBlock;
 
 import java.util.Set;
@@ -54,6 +55,14 @@ public final class VillageContent {
             new BlockItem(VILLAGE_MARKER, new Item.Properties()
                     .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("village_marker"))).useBlockDescriptionPrefix()));
 
+    /** O Quadro de Pedidos: dentro de uma vila, mostra o que os moradores dela estão pedindo. */
+    public static final Block REQUEST_BOARD = block("request_board",
+            new RequestBoardBlock(properties("request_board").strength(2.0f).sound(BlockSoundSets.WOOD).ignitedByLava()));
+
+    public static final Item REQUEST_BOARD_ITEM = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("request_board"),
+            new BlockItem(REQUEST_BOARD, new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("request_board"))).useBlockDescriptionPrefix()));
+
     /** O Convite de Residência: ligado a uma casa registrada, convida um cidadão a morar nela. */
     public static final Item HOUSE_INVITATION = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("house_invitation"),
             new Item(new Item.Properties().stacksTo(16)
@@ -73,6 +82,7 @@ public final class VillageContent {
             output.accept(HOUSE_REGISTER_ITEM);
             output.accept(HOUSE_INVITATION);
             output.accept(VILLAGE_MARKER_ITEM);
+            output.accept(REQUEST_BOARD_ITEM);
         });
     }
 

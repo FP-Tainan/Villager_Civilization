@@ -27,6 +27,7 @@ import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.Villages;
 import net.villagercivilization.social.Conversations;
 import net.villagercivilization.social.Gifts;
@@ -53,6 +54,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_LEVEL_TICK.register(Conversations::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Housing::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Villages::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(Requests::tick);
         ServerTickEvents.END_SERVER_TICK.register(Villages::tickPlayers);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Conversations.clear();
@@ -75,6 +77,9 @@ public final class CitizenEvents {
             return;
         }
         ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
+        if (killer != null) {
+            Requests.onKill(killer, entity);
+        }
 
         if (Citizens.isCitizen(entity)) {
             CitizenProfile profile = Citizens.resolve(level, entity);

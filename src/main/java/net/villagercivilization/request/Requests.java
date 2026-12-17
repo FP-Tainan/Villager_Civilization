@@ -1,0 +1,375 @@
+package net.villagercivilization.request;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.housing.Housing;
+import net.villagercivilization.memory.EventRecord;
+import net.villagercivilization.memory.MemorySource;
+import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.reputation.ReputationAction;
+import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.settlement.Villages;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * O quadro de pedidos (seção 10): os moradores pedem o que a profissão deles gasta, o jogador
+ * aceita, cumpre e entrega, e tudo é conferido no servidor.
+ *
+ * <p>O ciclo é o do documento: pedido gerado, aceito por um jogador (e só dele enquanto estiver
+ * aceito), cumprido, validado e pago. O que ainda não existe é o lastro: as esmeraldas da
+ * recompensa não saem de um cofre da vila, porque a economia só chega na 0.6.
+ */
+public final class Requests {
+
+    /** Um pedido aberto fica no quadro por três dias de jogo. */
+    public static final long OPEN_LIFETIME = 72000;
+    /** Depois de aceito, o jogador tem dois dias de jogo para cumprir. */
+    public static final long ACCEPTED_LIFETIME = 48000;
+    /** De quanto em quanto tempo o quadro de cada vila é revisto: um minuto. */
+    public static final int INTERVAL = 1200;
+    /** Quantos pedidos um jogador pode ter aceitos ao mesmo tempo. */
+    public static final int MAX_PER_PLAYER = 3;
+    /** Quantos pedidos encerrados o mundo guarda; os mais antigos somem. */
+    public static final int KEEP_FINISHED = 64;
+    /** Um abate conta até esta distância além da borda do território. */
+    public static final int SLAY_MARGIN = 32;
+    /** O que o solicitante perde de confiança em quem aceitou e deixou vencer. */
+    public static final int BROKEN_PROMISE = -5;
+
+    /** O resultado de uma ação no quadro; o id é o sufixo de {@code villagercivilization.request.result.<id>}. */
+    public enum Result {
+        OK, NOT_OPEN, TOO_MANY, NOT_YOURS, MISSING, NOT_HERE;
+
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** Um pedido possível de uma profissão. */
+    private record Template(RequestData.Kind kind, String target, int amount, int emeralds, int friendship) {
+        static Template deliver(String item, int amount, int emeralds, int friendship) {
+            return new Template(RequestData.Kind.DELIVER, "minecraft:" + item, amount, emeralds, friendship);
+        }
+
+        static Template slay(String entity, int amount, int emeralds, int friendship) {
+            return new Template(RequestData.Kind.SLAY, "minecraft:" + entity, amount, emeralds, friendship);
+        }
+    }
+
+    /**
+     * O que cada profissão pede: o que ela gasta para trabalhar. A chave é o id da profissão, e o
+     * caminho dele é também o motivo do pedido. Fica aqui na 0.5; a seção 12 prevê datapacks.
+     */
+    private static final Map<String, List<Template>> TEMPLATES = Map.ofEntries(
+            Map.entry("minecraft:librarian", List.of(Template.deliver("sugar_cane", 25, 8, 10), Template.deliver("paper", 16, 6, 10))),
+            Map.entry("minecraft:cartographer", List.of(Template.deliver("paper", 24, 8, 10), Template.deliver("compass", 1, 6, 10))),
+            Map.entry("minecraft:farmer", List.of(Template.deliver("bone_meal", 16, 5, 10), Template.deliver("wheat_seeds", 32, 4, 10))),
+            Map.entry("minecraft:fisherman", List.of(Template.deliver("string", 12, 6, 10), Template.deliver("oak_boat", 1, 4, 10))),
+            Map.entry("minecraft:butcher", List.of(Template.deliver("coal", 16, 6, 10), Template.deliver("porkchop", 12, 6, 10))),
+            Map.entry("minecraft:shepherd", List.of(Template.deliver("white_wool", 16, 6, 10), Template.deliver("shears", 1, 4, 10))),
+            Map.entry("minecraft:toolsmith", List.of(Template.deliver("iron_ingot", 12, 10, 12), Template.deliver("coal", 24, 8, 10))),
+            Map.entry("minecraft:weaponsmith", List.of(Template.deliver("iron_ingot", 12, 10, 12), Template.deliver("flint", 16, 6, 10))),
+            Map.entry("minecraft:armorer", List.of(Template.deliver("iron_ingot", 16, 12, 12), Template.deliver("coal", 24, 8, 10))),
+            Map.entry("minecraft:cleric", List.of(Template.deliver("redstone", 16, 8, 10), Template.deliver("glass_bottle", 8, 5, 10))),
+            Map.entry("minecraft:fletcher", List.of(Template.deliver("stick", 32, 4, 10), Template.deliver("feather", 16, 6, 10))),
+            Map.entry("minecraft:leatherworker", List.of(Template.deliver("leather", 10, 8, 10), Template.deliver("rabbit_hide", 8, 6, 10))),
+            Map.entry("minecraft:mason", List.of(Template.deliver("clay_ball", 20, 6, 10), Template.deliver("stone", 32, 6, 10))),
+            Map.entry("villagercivilization:village_guard", List.of(Template.slay("zombie", 10, 16, 20), Template.slay("skeleton", 8, 16, 20))));
+
+    private Requests() {
+    }
+
+    // ------------------------------------------------------------------ o quadro
+
+    /** Os pedidos abertos ou aceitos de uma vila, do mais antigo para o mais novo. */
+    public static List<RequestData> active(CitizenRegistry registry, VillageData village) {
+        return registry.requests().stream()
+                .filter(request -> request.state().active() && request.village().equals(village.id()))
+                .toList();
+    }
+
+    /** Quantos pedidos a vila mantém no quadro: um, mais um a cada quatro habitantes, até cinco. */
+    public static int capacity(int population) {
+        return Math.clamp(1 + population / 4, 1, 5);
+    }
+
+    /**
+     * Gera um pedido novo para a vila: sorteia um morador adulto e pede algo que a profissão dele
+     * gasta. Quem não tem profissão pede a comida de que mais gosta. Cada morador tem um pedido
+     * de cada vez, e a vila não repete o que já está no quadro (seção 10: "evitar missões duplicadas para a mesma demanda").
+     */
+    public static Optional<RequestData> generate(CitizenRegistry registry, VillageData village, RandomSource random, long now) {
+        List<CitizenProfile> adults = new ArrayList<>(Villages.members(registry, village).stream()
+                .filter(member -> member.isAdult(now)).toList());
+        List<RequestData> active = active(registry, village);
+        // Cada morador tem um pedido de cada vez no quadro.
+        adults.removeIf(adult -> active.stream().anyMatch(request -> request.requester().equals(adult.id())));
+        while (!adults.isEmpty()) {
+            CitizenProfile requester = adults.remove(random.nextInt(adults.size()));
+            List<Template> options = new ArrayList<>(templates(requester));
+            while (!options.isEmpty()) {
+                Template template = options.remove(random.nextInt(options.size()));
+                if (active.stream().noneMatch(request -> request.target().equals(template.target()))) {
+                    RequestData request = new RequestData(UUID.randomUUID(), village.id(), requester.id(), template.kind(),
+                            template.target(), template.amount(), 0, template.emeralds(), template.friendship(),
+                            reason(requester), RequestData.State.OPEN, Optional.empty(), now, now + OPEN_LIFETIME);
+                    registry.addRequest(request);
+                    return Optional.of(request);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static List<Template> templates(CitizenProfile requester) {
+        List<Template> byProfession = TEMPLATES.get(requester.profession());
+        if (byProfession != null) {
+            return byProfession;
+        }
+        // Sem ofício que gaste alguma coisa: pede a comida preferida.
+        return requester.favoriteFoods().stream()
+                .map(food -> new Template(RequestData.Kind.DELIVER, food, 8, 4, 15)).toList();
+    }
+
+    private static String reason(CitizenProfile requester) {
+        if (!TEMPLATES.containsKey(requester.profession())) {
+            return "hungry";
+        }
+        Identifier profession = Identifier.tryParse(requester.profession());
+        return profession == null ? "hungry" : profession.getPath();
+    }
+
+    // ------------------------------------------------------------------ aceitar, desistir, entregar
+
+    /** O jogador aceita um pedido aberto. Passa a ser só dele, com prazo novo. */
+    public static Result accept(ServerLevel level, ServerPlayer player, RequestData request) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        if (!atVillage(level, registry, player, request)) {
+            return Result.NOT_HERE;
+        }
+        if (request.state() != RequestData.State.OPEN) {
+            return Result.NOT_OPEN;
+        }
+        long mine = registry.requests().stream()
+                .filter(other -> other.state() == RequestData.State.ACCEPTED && other.acceptedBy().filter(player.getUUID()::equals).isPresent())
+                .count();
+        if (mine >= MAX_PER_PLAYER) {
+            return Result.TOO_MANY;
+        }
+        request.setState(RequestData.State.ACCEPTED);
+        request.setAcceptedBy(Optional.of(player.getUUID()));
+        request.setProgress(0);
+        request.setDeadline(level.getGameTime() + ACCEPTED_LIFETIME);
+        registry.setDirty();
+        return Result.OK;
+    }
+
+    /** O jogador desiste: o pedido volta ao quadro, aberto, e o progresso se perde. */
+    public static Result abandon(ServerLevel level, ServerPlayer player, RequestData request) {
+        if (!isMine(player, request)) {
+            return Result.NOT_YOURS;
+        }
+        request.setState(RequestData.State.OPEN);
+        request.setAcceptedBy(Optional.empty());
+        request.setProgress(0);
+        request.setDeadline(level.getGameTime() + OPEN_LIFETIME);
+        CitizenRegistry.get(level.getServer()).setDirty();
+        return Result.OK;
+    }
+
+    /**
+     * A entrega (seção 10: "validar entregas atomicamente"). Para um pedido de itens, o jogador
+     * precisa ter tudo na mochila: ou sai tudo de uma vez, ou não sai nada. Para um pedido de
+     * abates, os abates já foram contados um a um. Cumprido, o jogador recebe a recompensa.
+     */
+    public static Result deliver(ServerLevel level, ServerPlayer player, RequestData request) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        if (!isMine(player, request)) {
+            return Result.NOT_YOURS;
+        }
+        if (!atVillage(level, registry, player, request)) {
+            return Result.NOT_HERE;
+        }
+        if (request.kind() == RequestData.Kind.DELIVER) {
+            Item item = itemOf(request);
+            if (item == null || count(player, item) < request.amount()) {
+                return Result.MISSING;
+            }
+            take(player, item, request.amount());
+            request.setProgress(request.amount());
+        } else if (!request.complete()) {
+            return Result.MISSING;
+        }
+        request.setState(RequestData.State.DONE);
+        reward(level, registry, player, request);
+        registry.setDirty();
+        return Result.OK;
+    }
+
+    private static void reward(ServerLevel level, CitizenRegistry registry, ServerPlayer player, RequestData request) {
+        int left = request.emeralds();
+        while (left > 0) {
+            ItemStack stack = new ItemStack(Items.EMERALD, Math.min(left, 64));
+            left -= stack.getCount();
+            if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+                player.spawnAtLocation(level, stack);
+            }
+        }
+        CitizenProfile requester = registry.find(request.requester()).orElse(null);
+        if (requester == null || requester.state() != VitalState.ALIVE) {
+            return;
+        }
+        // O solicitante passa a lembrar do favor; a lembrança vale o que a tabela diz, e o resto é do pedido.
+        long now = level.getGameTime();
+        EventRecord event = new EventRecord(UUID.randomUUID(), ReputationAction.COMPLETE_QUEST, player.getUUID(),
+                Optional.of(requester.id()), Housing.dimensionOf(level), player.blockPosition().asLong(), now, List.of());
+        registry.addEvent(event);
+        ReputationService.learn(requester, event, MemorySource.INVOLVED, null, now);
+        requester.addReputation(player.getUUID(), request.friendship() - ReputationAction.COMPLETE_QUEST.delta());
+    }
+
+    /**
+     * Um abate do jogador (seção 10: "abates registrados por jogador, localização e período"):
+     * só conta para um pedido que ele já aceitou, do tipo certo, e perto da vila que pediu.
+     */
+    public static void onKill(ServerPlayer player, LivingEntity victim) {
+        ServerLevel level = player.level();
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        for (RequestData request : registry.requests()) {
+            if (request.kind() != RequestData.Kind.SLAY || request.complete() || !isMine(player, request) || !request.target().equals(type)) {
+                continue;
+            }
+            VillageData village = registry.findVillage(request.village()).orElse(null);
+            if (village == null || !village.dimension().equals(Housing.dimensionOf(level))) {
+                continue;
+            }
+            double reach = village.radius() + SLAY_MARGIN;
+            if (village.distanceSqr(victim.blockPosition()) > reach * reach) {
+                continue;
+            }
+            request.setProgress(request.progress() + 1);
+            registry.setDirty();
+            player.sendOverlayMessage(Component.translatable(
+                    request.complete() ? "villagercivilization.request.slay_ready" : "villagercivilization.request.slay_progress",
+                    request.progress(), request.amount()));
+        }
+    }
+
+    private static boolean isMine(ServerPlayer player, RequestData request) {
+        return request.state() == RequestData.State.ACCEPTED && request.acceptedBy().filter(player.getUUID()::equals).isPresent();
+    }
+
+    /** O quadro só atende quem está na vila do pedido. */
+    private static boolean atVillage(ServerLevel level, CitizenRegistry registry, ServerPlayer player, RequestData request) {
+        return registry.findVillage(request.village())
+                .filter(village -> village.contains(Housing.dimensionOf(level), player.blockPosition())).isPresent();
+    }
+
+    // ------------------------------------------------------------------ itens
+
+    private static Item itemOf(RequestData request) {
+        Identifier id = Identifier.tryParse(request.target());
+        return id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+    }
+
+    /** Quantos itens do pedido o jogador tem na mochila. */
+    public static int count(ServerPlayer player, RequestData request) {
+        Item item = request.kind() == RequestData.Kind.DELIVER ? itemOf(request) : null;
+        return item == null ? 0 : count(player, item);
+    }
+
+    private static int count(ServerPlayer player, Item item) {
+        Inventory inventory = player.getInventory();
+        int count = 0;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(item)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private static void take(ServerPlayer player, Item item, int amount) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize() && amount > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(item)) {
+                int taken = Math.min(amount, stack.getCount());
+                stack.shrink(taken);
+                amount -= taken;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ a rodada
+
+    /** Uma rodada por dimensão: vence e cancela o que passou, e renova o quadro das vilas carregadas. */
+    public static void tick(ServerLevel level) {
+        if ((level.getGameTime() + 600) % INTERVAL != 0) {
+            return;
+        }
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        long now = level.getGameTime();
+        // Os pedidos valem para o mundo todo; uma dimensão só cuida deles, para não contar duas vezes.
+        if (level == level.getServer().overworld()) {
+            expire(registry, now);
+        }
+        if (!Villages.automatic) {
+            return;
+        }
+        String dimension = Housing.dimensionOf(level);
+        for (VillageData village : List.copyOf(registry.villages())) {
+            if (village.dimension().equals(dimension) && level.isLoaded(village.centerPos())
+                    && active(registry, village).size() < capacity(Villages.members(registry, village).size())) {
+                generate(registry, village, level.getRandom(), now);
+            }
+        }
+    }
+
+    /**
+     * Encerra o que não vale mais: o pedido cujo solicitante morreu ou cuja vila sumiu é
+     * cancelado; o aberto que passou do prazo vence; o aceito que passou do prazo vence e custa
+     * um pouco da confiança do solicitante. Os encerrados mais antigos são esquecidos.
+     */
+    public static void expire(CitizenRegistry registry, long now) {
+        for (RequestData request : registry.requests()) {
+            if (!request.state().active()) {
+                continue;
+            }
+            CitizenProfile requester = registry.find(request.requester()).orElse(null);
+            if (requester == null || requester.state() != VitalState.ALIVE || registry.findVillage(request.village()).isEmpty()) {
+                request.setState(RequestData.State.CANCELLED);
+                registry.setDirty();
+            } else if (now >= request.deadline()) {
+                if (request.state() == RequestData.State.ACCEPTED) {
+                    request.acceptedBy().ifPresent(player -> requester.addReputation(player, BROKEN_PROMISE));
+                }
+                request.setState(RequestData.State.EXPIRED);
+                registry.setDirty();
+            }
+        }
+        List<RequestData> finished = registry.requests().stream().filter(request -> !request.state().active()).toList();
+        for (int n = 0; n < finished.size() - KEEP_FINISHED; n++) {
+            registry.removeRequest(finished.get(n).id());
+        }
+    }
+}

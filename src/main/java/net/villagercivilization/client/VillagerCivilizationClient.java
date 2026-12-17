@@ -11,6 +11,7 @@ import net.villagercivilization.village.VillageContent;
 import net.villagercivilization.village.VillageGuardEntity;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.network.HouseSheetPayload;
+import net.villagercivilization.network.RequestBoardPayload;
 import net.villagercivilization.network.VillageSheetPayload;
 
 public final class VillagerCivilizationClient implements ClientModInitializer {
@@ -27,5 +28,14 @@ public final class VillagerCivilizationClient implements ClientModInitializer {
                 Minecraft.getInstance().setScreenAndShow(new HouseSheetScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(VillageSheetPayload.TYPE, (payload, context) ->
                 Minecraft.getInstance().setScreenAndShow(new VillageSheetScreen(payload)));
+        // O quadro chega de novo depois de cada ação: se já está aberto, só troca o conteúdo.
+        ClientPlayNetworking.registerGlobalReceiver(RequestBoardPayload.TYPE, (payload, context) -> {
+            Minecraft client = Minecraft.getInstance();
+            if (client.gui.screen() instanceof RequestBoardScreen open) {
+                open.update(payload);
+            } else {
+                client.setScreenAndShow(new RequestBoardScreen(payload));
+            }
+        });
     }
 }

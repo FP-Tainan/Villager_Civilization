@@ -205,7 +205,7 @@ public final class Villages {
 
     /**
      * Põe o Marco da Vila no centro de uma vila reconhecida que tem sino: é assim que toda vila
-     * gerada pelo jogo já vem com o marco dela. O marco vai para o chão livre mais próximo do sino
+     * gerada pelo jogo já vem com o marco dela, e com um Quadro de Pedidos ao lado. O marco vai para o chão livre mais próximo do sino
      * e passa a ser o centro. Acontece uma vez só por vila; quem quebra o marco não ganha outro.
      */
     public static boolean offerMarker(ServerLevel level, VillageData village) {
@@ -222,6 +222,11 @@ public final class Villages {
         level.setBlockAndUpdate(spot, VillageContent.VILLAGE_MARKER.defaultBlockState());
         village.setMarker(Optional.of(spot));
         village.setMarkerOffered(true);
+        // E, ao lado, o Quadro de Pedidos da vila.
+        BlockPos board = markerSpot(level, bell);
+        if (board != null) {
+            level.setBlockAndUpdate(board, VillageContent.REQUEST_BOARD.defaultBlockState());
+        }
         CitizenRegistry.get(level.getServer()).setDirty();
         return true;
     }

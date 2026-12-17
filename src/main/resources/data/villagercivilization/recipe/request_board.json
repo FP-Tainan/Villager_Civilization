@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "PPP",
+    " S "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "A": "minecraft:paper",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "count": 1,
+    "id": "villagercivilization:request_board"
+  }
+}

@@ -87,7 +87,7 @@ public final class CitizenSheetScreen extends SheetScreen {
     }
 
     /** As profissões seguem a chave vanilla {@code entity.<mod>.villager.<profissão>}; as de outros mods também. */
-    private static Component professionName(String id) {
+    static Component professionName(String id) {
         Identifier identifier = Identifier.tryParse(id);
         if (identifier == null) {
             return Component.literal(id);

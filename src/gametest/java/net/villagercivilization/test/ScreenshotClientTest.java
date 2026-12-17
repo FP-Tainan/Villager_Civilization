@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +17,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,6 +31,7 @@ import net.villagercivilization.citizen.Gender;
 import net.villagercivilization.citizen.IdentityGenerator;
 import net.villagercivilization.client.CitizenSheetScreen;
 import net.villagercivilization.client.HouseSheetScreen;
+import net.villagercivilization.client.RequestBoardScreen;
 import net.villagercivilization.client.VillageSheetScreen;
 import net.villagercivilization.family.Families;
 import net.villagercivilization.housing.Beds;
@@ -35,10 +39,13 @@ import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.network.HouseSheetPayload;
+import net.villagercivilization.network.RequestBoardPayload;
 import net.villagercivilization.network.VillageSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.request.RequestData;
+import net.villagercivilization.request.Requests;
 import net.villagercivilization.settlement.VillageData;
 import net.villagercivilization.settlement.Villages;
 import net.villagercivilization.village.VillageContent;
@@ -108,6 +115,20 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("5_registro_de_casa");
             context.runOnClient(client -> client.setScreenAndShow(null));
+
+            // O quadro de pedidos chega pela rede, como no jogo, e o botão é clicado de verdade.
+            server.runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 0 5", o.getX(), o.getY(), o.getZ()));
+            server.runOnServer(ScreenshotClientTest::openBoard);
+            context.waitForScreen(RequestBoardScreen.class);
+            context.waitTicks(5);
+            context.takeScreenshot("6_quadro_de_pedidos");
+            context.clickScreenButton("villagercivilization.request.button.accept");
+            context.waitTicks(20);
+            context.takeScreenshot("7_pedido_aceito");
+            context.clickScreenButton("villagercivilization.request.button.deliver");
+            context.waitTicks(20);
+            context.takeScreenshot("8_pedido_entregue");
+            context.runOnClient(client -> client.setScreenAndShow(null));
         }
     }
 
@@ -152,6 +173,7 @@ public class ScreenshotClientTest implements FabricClientGameTest {
         BlockPos register = h.offset(6, 1, 6);
         level.setBlockAndUpdate(register, VillageContent.HOUSE_REGISTER.defaultBlockState());
 
+        level.setBlockAndUpdate(o.offset(2, 0, 7), VillageContent.REQUEST_BOARD.defaultBlockState());
         BlockPos marker = o.offset(4, 0, 6);
         level.setBlockAndUpdate(marker, VillageContent.VILLAGE_MARKER.defaultBlockState());
 
@@ -159,6 +181,30 @@ public class ScreenshotClientTest implements FabricClientGameTest {
         int second = spawn(level, EntityTypes.VILLAGER, o.offset(1, 0, 5), Gender.FEMALE);
         spawn(level, VillageContent.VILLAGE_GUARD, o.offset(-4, 0, 6), null);
         return new Scene(o, register, marker, first, second);
+    }
+
+    /** Gera os pedidos da vila, dá ao jogador o que um deles pede e manda o quadro a ele pela rede. */
+    private static void openBoard(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        CitizenRegistry registry = CitizenRegistry.get(server);
+        VillageData village = Villages.villageAt(level, player.blockPosition()).orElseThrow();
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof Mob mob && Citizens.isCitizen(mob)) {
+                Citizens.resolve(level, mob);
+            }
+        }
+        // O primeiro pedido do quadro é de itens, e o jogador já os tem: dá para aceitar e entregar.
+        RequestData first = Requests.generate(registry, village, level.getRandom(), level.getGameTime()).orElseThrow();
+        for (int tries = 0; tries < 30 && first.kind() != RequestData.Kind.DELIVER; tries++) {
+            first.setState(RequestData.State.CANCELLED);
+            first = Requests.generate(registry, village, level.getRandom(), level.getGameTime()).orElseThrow();
+        }
+        player.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(first.target())), first.amount()));
+        for (int n = 0; n < 5; n++) {
+            Requests.generate(registry, village, level.getRandom(), level.getGameTime());
+        }
+        ServerPlayNetworking.send(player, RequestBoardPayload.of(village, registry, player, level.getGameTime()));
     }
 
     /** Põe o morador parado, de frente para o jogador. */
@@ -206,6 +252,8 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             level.addFreshEntity(child);
         }
         ReputationService.apply(player, ReputationAction.ATTACK_VILLAGER, second, second);
+        // Um ofício para o marido, para o quadro ter o que pedir.
+        first.setVillagerData(first.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.LIBRARIAN));
 
         for (var entity : level.getAllEntities()) {
             if (entity instanceof Mob mob && Citizens.isCitizen(mob)) {
