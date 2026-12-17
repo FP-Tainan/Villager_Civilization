@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "net.villagercivilization.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "StructureTemplatePoolAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

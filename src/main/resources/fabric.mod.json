@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "villagercivilization",
+  "version": "${version}",
+  "name": "Villager Civilization",
+  "description": "Um mundo que vive sem depender do jogador: aldeões com identidade, memória e opinião própria, e vilas que funcionam como sociedades.",
+  "authors": [
+    "Tainan Fermino Peres"
+  ],
+  "contact": {
+    "homepage": "https://github.com/FP-Tainan/Villager_Civilization",
+    "sources": "https://github.com/FP-Tainan/Villager_Civilization",
+    "issues": "https://github.com/FP-Tainan/Villager_Civilization/issues"
+  },
+  "license": "All rights reserved",
+  "icon": "assets/villagercivilization/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.villagercivilization.VillagerCivilization"
+    ],
+    "client": [
+      "net.villagercivilization.client.VillagerCivilizationClient"
+    ]
+  },
+  "mixins": [
+    "villagercivilization.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

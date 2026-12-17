@@ -1,0 +1,102 @@
+package net.villagercivilization.command;
+
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.LivingEntity;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.citizen.Personality;
+import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.reputation.ReputationLevel;
+
+import java.util.Comparator;
+
+/**
+ * {@code /vc}: o comando de diagnóstico pedido na "próxima ação" do documento de projeto.
+ * <ul>
+ *   <li>{@code /vc info}: o registro completo do cidadão mais próximo (até 8 blocos);</li>
+ *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
+ *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
+ * </ul>
+ */
+public final class CivilizationCommand {
+
+    private static final double REACH = 8.0;
+
+    /** O 26.4 só aceita o verificador da Mojang em {@code requires}; uma lambda derruba o carregamento dos comandos. */
+    private static final PermissionCheck GAMEMASTER = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
+
+    private static final SimpleCommandExceptionType NO_CITIZEN =
+            new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.no_citizen"));
+
+    private CivilizationCommand() {
+    }
+
+    public static void register() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
+                Commands.literal("vc")
+                        .then(Commands.literal("info").executes(CivilizationCommand::info))
+                        .then(Commands.literal("census").executes(CivilizationCommand::census))
+                        .then(Commands.literal("reputation").requires(Commands.hasPermission(GAMEMASTER))
+                                .then(Commands.argument("value", IntegerArgument.integer(ReputationLevel.MIN, ReputationLevel.MAX))
+                                        .executes(CivilizationCommand::setReputation)))));
+    }
+
+    private static int info(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
+        CitizenProfile profile = Citizens.resolve(level, nearest(player, level));
+        Personality p = profile.personality();
+        int reputation = profile.reputationOf(player.getUUID());
+
+        StringBuilder text = new StringBuilder();
+        text.append(profile.fullName()).append(" (").append(profile.gender().id()).append(", ")
+                .append(profile.ageYears(level.getGameTime())).append(")\n");
+        text.append("id: ").append(profile.id()).append('\n');
+        text.append("entity: ").append(profile.entityId().map(Object::toString).orElse("-")).append('\n');
+        text.append("profession: ").append(profile.profession()).append(" | state: ").append(profile.state().id()).append('\n');
+        text.append("personality: courage ").append(p.courage()).append(", sociability ").append(p.sociability())
+                .append(", curiosity ").append(p.curiosity()).append(", diligence ").append(p.diligence())
+                .append(", ambition ").append(p.ambition()).append(", temperament ").append(p.temperament()).append('\n');
+        text.append("likes: ").append(String.join(", ", profile.favoriteFoods())).append("; ").append(profile.favoriteActivity()).append('\n');
+        text.append("reputation: ").append(reputation).append(" (").append(ReputationLevel.of(reputation).id()).append(')');
+
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return 1;
+    }
+
+    private static int census(CommandContext<CommandSourceStack> ctx) {
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        int dead = (int) registry.all().stream().filter(profile -> profile.state() == VitalState.DEAD).count();
+        int alive = registry.size() - dead;
+        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.census", alive, dead), false);
+        return alive;
+    }
+
+    private static int setReputation(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
+        CitizenProfile profile = Citizens.resolve(level, nearest(player, level));
+        int value = profile.setReputation(player.getUUID(), IntegerArgument.getInteger(ctx, "value"));
+        CitizenRegistry.get(level.getServer()).setDirty();
+        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.reputation_set", profile.fullName(), value), true);
+        return 1;
+    }
+
+    private static LivingEntity nearest(ServerPlayer player, ServerLevel level) throws CommandSyntaxException {
+        return level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REACH), Citizens::isCitizen).stream()
+                .min(Comparator.comparingDouble(player::distanceToSqr))
+                .orElseThrow(NO_CITIZEN::create);
+    }
+}

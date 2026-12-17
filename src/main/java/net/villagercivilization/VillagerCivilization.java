@@ -1,0 +1,35 @@
+package net.villagercivilization;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.resources.Identifier;
+import net.villagercivilization.citizen.Citizens;
+import net.villagercivilization.command.CivilizationCommand;
+import net.villagercivilization.event.CitizenEvents;
+import net.villagercivilization.network.CitizenSheetPayload;
+import net.villagercivilization.village.VillageContent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Villager Civilization: aldeões como cidadãos persistentes e vilas como sociedades.
+ * Versão 0.1 do roadmap: identidade, ficha, persistência e reputação básica.
+ */
+public final class VillagerCivilization implements ModInitializer {
+
+    public static final String MODID = "villagercivilization";
+    public static final Logger LOGGER = LoggerFactory.getLogger("Villager Civilization");
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        Citizens.init();
+        VillageContent.init();
+        PayloadTypeRegistry.clientboundPlay().register(CitizenSheetPayload.TYPE, CitizenSheetPayload.CODEC);
+        CitizenEvents.register();
+        CivilizationCommand.register();
+    }
+}
