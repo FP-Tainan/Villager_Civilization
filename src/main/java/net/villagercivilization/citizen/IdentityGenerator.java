@@ -69,7 +69,7 @@ public final class IdentityGenerator {
 
         return new CitizenProfile(id, Optional.of(entityId), firstName, surname, gender, birthTime, "",
                 VitalState.ALIVE, profession, Personality.random(random), favorites, pick(random, ACTIVITIES),
-                Needs.FULL, Map.of());
+                Needs.FULL, Map.of(), Optional.empty());
     }
 
     private static String pick(Random random, List<String> list) {

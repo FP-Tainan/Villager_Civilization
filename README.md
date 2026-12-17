@@ -5,29 +5,34 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1)
+## O que já existe (0.1 e 0.2)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
 - **Persistência.** O cidadão mora num registro do mundo (`data/villagercivilization/citizens`), separado
   da entidade: a entidade só guarda o UUID lógico.
 - **Ficha.** Agachado e de mão vazia, clique com o botão direito num aldeão.
-- **Reputação por jogador**, de -100 a +100. Agredir um aldeão custa -25 com a vítima e -13 com quem viu;
-  matar um aldeão ou um golem pesa em quem presenciou. Sem testemunha, ninguém fica sabendo.
-  Um cidadão hostil (até -25) se recusa a negociar.
+- **Reputação por jogador**, de -100 a +100. Um cidadão hostil (até -25) se recusa a negociar.
+- **Crimes e testemunhas.** Agredir um aldeão custa -25 com a vítima e -13 com quem viu; matar um aldeão
+  ou um golem pesa em quem presenciou. Golpes seguidos na mesma vítima são uma agressão só. Sem
+  testemunha, ninguém fica sabendo.
+- **Memórias.** Cada acontecimento fica registrado (quem, a quem, onde, quando, quem viu) e cada cidadão
+  lembra do que viveu, viu ou ouviu. A ficha mostra o que ele lembra de você.
+- **Boatos e amizades.** Cidadãos próximos conversam: ficam mais amigos e um conta ao outro os crimes
+  que conhece. Quem só ouviu falar sente um quarto (-7 por uma agressão), e a notícia chega com atraso.
+- **Presentes.** Agachado, com comida na mão, clique num cidadão: a comida preferida dele vale +5,
+  outra comida vale +2. Um presente por dia de jogo para cada cidadão.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
-- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `census` e `reputation <valor>` (operador).
+- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `census` e `reputation <valor>` (operador).
 
 ## Compatibilidade
 
 - **Profissões de outros mods** (como as do Industrial Nexus) funcionam sem nada a fazer: são aldeões
   vanilla com outra profissão, e a ficha usa a chave de tradução `entity.<mod>.villager.<profissão>`.
 - **Outros tipos de entidade** viram cidadãos pela tag `villagercivilization:citizens` (tipo de entidade).
-  O guarda do Codex Arcanum (`thaumcraft:village_guard`) já está nela.
-- **Com o Codex Arcanum instalado**, este mod não acrescenta a torre, o forte e a muralha dele próprio,
-  para a vila não receber tudo em dobro.
+- **Codex Arcanum:** o guarda, a torre, o forte e a muralha saíram de lá e agora só existem aqui.
 
 ## Desenvolvimento
 
@@ -48,7 +53,7 @@ Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
 | Versão | Entrega |
 |---|---|
 | **0.1** | Identidade, ficha, persistência e reputação básica (feito) |
-| 0.2 | Memórias, crimes, testemunhas e relações |
+| **0.2** | Memórias, crimes, testemunhas e relações (em andamento) |
 | 0.3 | Residências, famílias e crescimento |
 | 0.4 | Vilas, nomes, territórios e fundação |
 | 0.5 | Quadro de pedidos |

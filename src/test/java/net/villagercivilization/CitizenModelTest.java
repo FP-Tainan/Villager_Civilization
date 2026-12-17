@@ -5,10 +5,14 @@ import com.mojang.serialization.JsonOps;
 import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.IdentityGenerator;
 import net.villagercivilization.citizen.Personality;
+import net.villagercivilization.citizen.SocialState;
+import net.villagercivilization.memory.Memory;
+import net.villagercivilization.memory.MemorySource;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationLevel;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -68,12 +72,18 @@ class CitizenModelTest {
         assertEquals(-100, profile.reputationOf(PLAYER));
         assertEquals(-13, ReputationAction.ATTACK_VILLAGER.witnessDelta());
         assertEquals(3, ReputationAction.DELIVER_FOOD.witnessDelta());
+        assertEquals(-7, ReputationAction.ATTACK_VILLAGER.hearsayDelta());
     }
 
     @Test
     void savedFormatRoundTrips() {
         CitizenProfile original = IdentityGenerator.generate(ENTITY, false, "minecraft:librarian", 5000);
         original.addReputation(PLAYER, 65);
+        UUID event = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        original.social().remember(new Memory(event, MemorySource.HEARSAY, Optional.of(friend), 1234));
+        original.social().addRelation(friend, 12);
+        original.social().setLastGift(PLAYER, 777);
 
         JsonElement json = CitizenProfile.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
         CitizenProfile loaded = CitizenProfile.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
@@ -88,11 +98,39 @@ class CitizenModelTest {
         assertEquals(original.favoriteFoods(), loaded.favoriteFoods());
         assertEquals(original.favoriteActivity(), loaded.favoriteActivity());
         assertEquals(65, loaded.reputationOf(PLAYER));
+        assertEquals(original.social().memories(), loaded.social().memories());
+        assertTrue(loaded.social().knows(event));
+        assertEquals(12, loaded.social().relationOf(friend));
+        assertEquals(777, loaded.social().lastGiftFrom(PLAYER));
     }
 
     @Test
     void onlyMarkedTraitsAreDominant() {
         assertTrue(new Personality(50, 50, 50, 50, 50, 50).dominantTraits(3).isEmpty());
         assertEquals(java.util.List.of("brave", "lazy"), new Personality(95, 50, 50, 20, 50, 50).dominantTraits(3));
+    }
+
+    @Test
+    void oldestMemoriesAreForgotten() {
+        CitizenProfile profile = IdentityGenerator.generate(ENTITY, false, "minecraft:farmer", 0);
+        UUID first = UUID.randomUUID();
+        assertTrue(profile.social().remember(new Memory(first, MemorySource.WITNESS, Optional.empty(), 0)));
+        assertFalse(profile.social().remember(new Memory(first, MemorySource.HEARSAY, Optional.empty(), 1)));
+        for (int n = 0; n < SocialState.MAX_MEMORIES; n++) {
+            profile.social().remember(new Memory(UUID.randomUUID(), MemorySource.WITNESS, Optional.empty(), n));
+        }
+        assertEquals(SocialState.MAX_MEMORIES, profile.social().memories().size());
+        assertFalse(profile.social().knows(first));
+    }
+
+    /** Um registro salvo pela 0.1 não tem vida social; ele tem de abrir assim mesmo. */
+    @Test
+    void savesFromBeforeSocialLifeStillLoad() {
+        CitizenProfile original = IdentityGenerator.generate(ENTITY, false, "minecraft:farmer", 0);
+        JsonElement json = CitizenProfile.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        json.getAsJsonObject().remove("social");
+        CitizenProfile loaded = CitizenProfile.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(original.fullName(), loaded.fullName());
+        assertTrue(loaded.social().memories().isEmpty());
     }
 }

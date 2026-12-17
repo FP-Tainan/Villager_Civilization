@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:villager",
-    "villagercivilization:village_guard",
-    { "id": "thaumcraft:village_guard", "required": false }
+    "villagercivilization:village_guard"
   ]
 }

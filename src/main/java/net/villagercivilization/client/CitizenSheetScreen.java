@@ -16,7 +16,7 @@ import java.util.List;
 /** A ficha do aldeão (seção 13): identidade, profissão, gostos, necessidades e amizade. */
 public final class CitizenSheetScreen extends Screen {
 
-    private static final int WIDTH = 236;
+    private static final int WIDTH = 310;
     private static final int LINE = 11;
     private static final int PADDING = 10;
     private static final int BAR_WIDTH = 100;
@@ -55,6 +55,9 @@ public final class CitizenSheetScreen extends Screen {
                 : join(sheet.traits().stream().map(trait -> (Component) Component.translatable("villagercivilization.trait." + trait)).toList())));
         rows.add(Row.text("likes", join(sheet.favoriteFoods().stream().map(CitizenSheetScreen::itemName).toList())));
         rows.add(Row.text("activity", Component.translatable("villagercivilization.activity." + sheet.favoriteActivity())));
+        if (!sheet.friends().isEmpty()) {
+            rows.add(Row.text("friends", join(sheet.friends().stream().map(name -> (Component) Component.literal(name)).toList())));
+        }
         rows.add(Row.GAP);
         rows.add(Row.bar("hunger", sheet.needs().hunger(), 0xFFD09040));
         rows.add(Row.bar("energy", sheet.needs().energy(), 0xFFE0D050));
@@ -65,6 +68,14 @@ public final class CitizenSheetScreen extends Screen {
         ReputationLevel level = ReputationLevel.of(sheet.reputation());
         rows.add(Row.text("reputation", Component.translatable("villagercivilization.reputation." + level.id())
                 .append(" (" + (sheet.reputation() > 0 ? "+" : "") + sheet.reputation() + ")")));
+
+        if (!sheet.memories().isEmpty()) {
+            rows.add(Row.GAP);
+            rows.add(Row.text("memories", Component.empty()));
+            for (CitizenSheetPayload.MemoryLine line : sheet.memories()) {
+                rows.add(Row.wide(memoryText(line)));
+            }
+        }
 
         this.panelHeight = PADDING * 2 + LINE + 6 + rows.size() * LINE;
         this.left = (this.width - WIDTH) / 2;
@@ -87,7 +98,9 @@ public final class CitizenSheetScreen extends Screen {
 
         int valueX = x + 78;
         for (Row row : rows) {
-            if (row != Row.GAP) {
+            if (row.label == null) {
+                graphics.text(this.font, row.value, x + 6, y, VALUE);
+            } else if (row != Row.GAP) {
                 graphics.text(this.font, Component.translatable("villagercivilization.sheet." + row.label), x, y, LABEL);
                 if (row.value != null) {
                     graphics.text(this.font, row.value, valueX, y, VALUE);
@@ -131,6 +144,15 @@ public final class CitizenSheetScreen extends Screen {
         return BuiltInRegistries.ITEM.getOptional(identifier).map(item -> item.getDefaultInstance().getHoverName()).orElseGet(() -> Component.literal(id));
     }
 
+    /** "Viu: você agrediu Helena Pinheiro", montado das chaves de fonte e de acontecimento. */
+    private static Component memoryText(CitizenSheetPayload.MemoryLine line) {
+        Component victim = CitizenSheetPayload.MemoryLine.SELF.equals(line.victim())
+                ? Component.translatable("villagercivilization.memory.self")
+                : line.victim().isEmpty() ? Component.translatable("villagercivilization.memory.someone") : Component.literal(line.victim());
+        Component event = Component.translatable("villagercivilization.event." + line.action(), victim);
+        return Component.translatable("villagercivilization.memory." + line.source(), event, line.teller());
+    }
+
     private static Component join(List<Component> parts) {
         MutableComponent out = Component.empty();
         for (int n = 0; n < parts.size(); n++) {
@@ -144,6 +166,11 @@ public final class CitizenSheetScreen extends Screen {
 
     private record Row(String label, Component value, int level, int color) {
         static final Row GAP = new Row("", null, 0, 0);
+
+        /** Uma linha inteira de texto, sem rótulo. */
+        static Row wide(Component value) {
+            return new Row(null, value, 0, 0);
+        }
 
         static Row text(String label, Component value) {
             return new Row(label, value, 0, 0);

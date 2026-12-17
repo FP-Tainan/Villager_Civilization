@@ -2,6 +2,8 @@ package net.villagercivilization.event;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
@@ -23,6 +25,8 @@ import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.social.Conversations;
+import net.villagercivilization.social.Gifts;
 import org.jspecify.annotations.Nullable;
 
 /** Liga o mundo físico ao registro: quem aparece ganha identidade, e o que o jogador faz tem consequência. */
@@ -35,8 +39,16 @@ public final class CitizenEvents {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof LivingEntity living && Citizens.isCitizen(living)) {
                 Citizens.resolve(level, living);
+                Conversations.track(level, living);
             }
         });
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (entity instanceof LivingEntity living) {
+                Conversations.untrack(level, living);
+            }
+        });
+        ServerTickEvents.END_LEVEL_TICK.register(Conversations::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Conversations.clear());
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (damageTaken > 0 && entity.isAlive() && Citizens.isCitizen(entity) && source.getEntity() instanceof ServerPlayer player) {
@@ -61,7 +73,7 @@ public final class CitizenEvents {
             CitizenRegistry.get(level.getServer()).setDirty();
             if (killer != null) {
                 // O morto não guarda rancor; quem viu, guarda.
-                ReputationService.apply(killer, ReputationAction.KILL_VILLAGER, null, entity);
+                ReputationService.apply(killer, ReputationAction.KILL_VILLAGER, entity, entity);
             }
         } else if (killer != null && entity.getType() == EntityTypes.IRON_GOLEM) {
             ReputationService.apply(killer, ReputationAction.KILL_GOLEM, null, entity);
@@ -69,7 +81,7 @@ public final class CitizenEvents {
     }
 
     /**
-     * Agachado e de mão vazia: abre a ficha do cidadão. De outro jeito, o clique segue para o
+     * Agachado e de mão vazia: abre a ficha do cidadão. Agachado com comida: dá um presente. De outro jeito, o clique segue para o
      * comércio vanilla, a não ser que o cidadão seja hostil ao jogador: aí ele se recusa.
      */
     private static InteractionResult interact(Player user, Level world, InteractionHand hand, Entity target, @Nullable EntityHitResult hit) {
@@ -81,9 +93,16 @@ public final class CitizenEvents {
 
         if (player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()) {
             if (ServerPlayNetworking.canSend(player, CitizenSheetPayload.TYPE)) {
-                ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, player.getUUID(), level.getGameTime()));
+                ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, player.getUUID(), level.getGameTime(),
+                        CitizenRegistry.get(level.getServer())));
             }
             return InteractionResult.SUCCESS;
+        }
+
+        // Agachado com comida na mão: um presente. Aceito ou não, o clique não abre o comércio.
+        if (player.isShiftKeyDown() && Gifts.isGift(player.getItemInHand(hand))) {
+            return Gifts.give(player, level, (LivingEntity) target, profile, player.getItemInHand(hand))
+                    ? InteractionResult.SUCCESS : InteractionResult.FAIL;
         }
 
         if (profile.levelOf(player.getUUID()).refusesTrade()) {

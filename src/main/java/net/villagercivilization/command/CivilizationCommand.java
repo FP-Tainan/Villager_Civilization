@@ -17,6 +17,8 @@ import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.citizen.Personality;
 import net.villagercivilization.citizen.VitalState;
+import net.villagercivilization.memory.EventRecord;
+import net.villagercivilization.memory.Memory;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationLevel;
 
@@ -26,6 +28,7 @@ import java.util.Comparator;
  * {@code /vc}: o comando de diagnóstico pedido na "próxima ação" do documento de projeto.
  * <ul>
  *   <li>{@code /vc info}: o registro completo do cidadão mais próximo (até 8 blocos);</li>
+ *   <li>{@code /vc memories}: o que o cidadão mais próximo lembra, e as amizades dele;</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
  * </ul>
@@ -48,6 +51,7 @@ public final class CivilizationCommand {
                 Commands.literal("vc")
                         .then(Commands.literal("info").executes(CivilizationCommand::info))
                         .then(Commands.literal("census").executes(CivilizationCommand::census))
+                        .then(Commands.literal("memories").executes(CivilizationCommand::memories))
                         .then(Commands.literal("reputation").requires(Commands.hasPermission(GAMEMASTER))
                                 .then(Commands.argument("value", IntegerArgument.integer(ReputationLevel.MIN, ReputationLevel.MAX))
                                         .executes(CivilizationCommand::setReputation)))));
@@ -74,6 +78,32 @@ public final class CivilizationCommand {
 
         ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
         return 1;
+    }
+
+    private static int memories(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        CitizenProfile profile = Citizens.resolve(level, nearest(player, level));
+
+        StringBuilder text = new StringBuilder(profile.fullName()).append(": ")
+                .append(profile.social().memories().size()).append(" memories");
+        for (Memory memory : profile.social().memories()) {
+            EventRecord event = registry.findEvent(memory.event()).orElse(null);
+            if (event == null) {
+                continue;
+            }
+            text.append("\n- ").append(memory.source().id()).append(": ").append(event.action().id())
+                    .append(" by ").append(event.author())
+                    .append(event.victim().flatMap(registry::find).map(victim -> " on " + victim.fullName()).orElse(""))
+                    .append(memory.toldBy().flatMap(registry::find).map(teller -> " (told by " + teller.fullName() + ")").orElse(""))
+                    .append(" @ ").append(event.time());
+        }
+        profile.social().relations().forEach((id, value) -> registry.find(id).ifPresent(other ->
+                text.append("\n").append(value > 0 ? "+" : "").append(value).append(' ').append(other.fullName())));
+
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return profile.social().memories().size();
     }
 
     private static int census(CommandContext<CommandSourceStack> ctx) {

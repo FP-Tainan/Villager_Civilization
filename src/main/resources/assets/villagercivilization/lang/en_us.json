@@ -1,9 +1,7 @@
 {
   "entity.villagercivilization.village_guard": "Village Guard",
   "entity.villagercivilization.villager.village_guard": "Guard",
-  "entity.thaumcraft.villager.village_guard": "Guard",
   "block.villagercivilization.village_wall_gen": "Wall Marker",
-
   "villagercivilization.sheet.gender": "Gender",
   "villagercivilization.sheet.age": "Age",
   "villagercivilization.sheet.years": "%s years",
@@ -18,10 +16,8 @@
   "villagercivilization.sheet.social": "Company",
   "villagercivilization.sheet.satisfaction": "Satisfaction",
   "villagercivilization.sheet.reputation": "Opinion of you",
-
   "villagercivilization.gender.male": "Male",
   "villagercivilization.gender.female": "Female",
-
   "villagercivilization.trait.balanced": "Balanced",
   "villagercivilization.trait.brave": "brave",
   "villagercivilization.trait.cowardly": "cowardly",
@@ -35,7 +31,6 @@
   "villagercivilization.trait.humble": "humble",
   "villagercivilization.trait.calm": "calm",
   "villagercivilization.trait.short_tempered": "short-tempered",
-
   "villagercivilization.activity.gardening": "Gardening",
   "villagercivilization.activity.fishing": "Fishing",
   "villagercivilization.activity.reading": "Reading",
@@ -46,17 +41,33 @@
   "villagercivilization.activity.woodworking": "Woodworking",
   "villagercivilization.activity.music": "Music",
   "villagercivilization.activity.animals": "Looking after animals",
-
   "villagercivilization.reputation.enemy": "Enemy",
   "villagercivilization.reputation.hostile": "Hostile",
   "villagercivilization.reputation.neutral": "Neutral",
   "villagercivilization.reputation.friendly": "Friendly",
   "villagercivilization.reputation.friend": "Friend",
   "villagercivilization.reputation.close_friend": "Close friend",
-
   "villagercivilization.message.refuses_trade": "%s refuses to trade with you.",
-
   "villagercivilization.command.no_citizen": "No citizen within 8 blocks of you.",
   "villagercivilization.command.census": "Registered citizens: %s alive, %s dead.",
-  "villagercivilization.command.reputation_set": "%s's opinion of you is now %s."
+  "villagercivilization.command.reputation_set": "%s's opinion of you is now %s.",
+  "villagercivilization.sheet.friends": "Friends",
+  "villagercivilization.sheet.memories": "Remembers of you",
+  "villagercivilization.memory.self": "this citizen",
+  "villagercivilization.memory.someone": "someone",
+  "villagercivilization.memory.involved": "Lived it: you %s",
+  "villagercivilization.memory.witness": "Saw it: you %s",
+  "villagercivilization.memory.hearsay": "Heard from %2$s: you %1$s",
+  "villagercivilization.event.deliver_food": "gave %s their favorite food",
+  "villagercivilization.event.give_food": "gave food to %s",
+  "villagercivilization.event.complete_quest": "fulfilled a request from %s",
+  "villagercivilization.event.defend_village": "defended the village",
+  "villagercivilization.event.steal_crop": "stole crops",
+  "villagercivilization.event.attack_villager": "attacked %s",
+  "villagercivilization.event.kill_golem": "killed an iron golem",
+  "villagercivilization.event.kidnap_villager": "kidnapped %s",
+  "villagercivilization.event.kill_villager": "killed %s",
+  "villagercivilization.message.gift_too_soon": "%s has already had a gift from you today.",
+  "villagercivilization.message.gift_accepted": "%s thanks you for the gift.",
+  "villagercivilization.message.gift_favorite": "%s loved the gift!"
 }

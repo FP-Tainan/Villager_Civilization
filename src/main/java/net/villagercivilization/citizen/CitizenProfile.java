@@ -36,7 +36,8 @@ public final class CitizenProfile {
             Codec.STRING.listOf().optionalFieldOf("favorite_foods", List.of()).forGetter(CitizenProfile::favoriteFoods),
             Codec.STRING.optionalFieldOf("favorite_activity", "").forGetter(CitizenProfile::favoriteActivity),
             Needs.CODEC.optionalFieldOf("needs", Needs.FULL).forGetter(CitizenProfile::needs),
-            Codec.unboundedMap(UUID_CODEC, Codec.INT).optionalFieldOf("reputation", Map.of()).forGetter(CitizenProfile::reputation)
+            Codec.unboundedMap(UUID_CODEC, Codec.INT).optionalFieldOf("reputation", Map.of()).forGetter(CitizenProfile::reputation),
+            SocialState.CODEC.optionalFieldOf("social").forGetter(profile -> Optional.of(profile.social))
     ).apply(i, CitizenProfile::new));
 
     private final UUID id;
@@ -53,11 +54,12 @@ public final class CitizenProfile {
     private final String favoriteActivity;
     private Needs needs;
     private final Map<UUID, Integer> reputation;
+    private final SocialState social;
 
     public CitizenProfile(UUID id, Optional<UUID> entityId, String firstName, String surname, Gender gender,
                           long birthTime, String origin, VitalState state, String profession,
                           Personality personality, List<String> favoriteFoods, String favoriteActivity,
-                          Needs needs, Map<UUID, Integer> reputation) {
+                          Needs needs, Map<UUID, Integer> reputation, Optional<SocialState> social) {
         this.id = id;
         this.entityId = entityId;
         this.firstName = firstName;
@@ -72,6 +74,7 @@ public final class CitizenProfile {
         this.favoriteActivity = favoriteActivity;
         this.needs = needs;
         this.reputation = new HashMap<>(reputation);
+        this.social = social.orElseGet(SocialState::new);
     }
 
     public UUID id() {
@@ -163,6 +166,11 @@ public final class CitizenProfile {
 
     public void setNeeds(Needs needs) {
         this.needs = needs;
+    }
+
+    /** Memórias, amizades com outros cidadãos e presentes recebidos. */
+    public SocialState social() {
+        return social;
     }
 
     /** Opinião por UUID de jogador. Cópia só de leitura; mude com {@link #addReputation}. */

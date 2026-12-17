@@ -2,7 +2,6 @@ package net.villagercivilization.village;
 
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -82,10 +81,6 @@ public final class VillagePieces {
     }
 
     private static void junta(MinecraftServer servidor) {
-        // Com o Codex Arcanum instalado, a torre, o forte e a muralha dele já entram na aldeia:
-        // pôr os nossos também dobraria os pesos e levantaria duas muralhas.
-        if (FabricLoader.getInstance().isModLoaded("thaumcraft")) return;
-
         var registros = servidor.registryAccess();
         var piscinas = registros.lookupOrThrow(Registries.TEMPLATE_POOL);
         Holder<StructureProcessorList> semRetoque =

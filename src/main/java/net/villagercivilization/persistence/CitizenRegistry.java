@@ -8,6 +8,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.memory.EventRecord;
+import net.villagercivilization.reputation.ReputationAction;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -15,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.UUID;
 
 /**
@@ -25,12 +28,17 @@ import java.util.UUID;
 public final class CitizenRegistry extends SavedData {
 
     /** Versão do formato salvo; sobe quando o formato muda e uma migração passa a ser necessária. */
-    public static final int SCHEMA = 1;
+    public static final int SCHEMA = 2;
+
+    /** Quantos acontecimentos o mundo guarda; passando disso, o mais antigo some (e as memórias dele com ele). */
+    public static final int MAX_EVENTS = 4096;
 
     public static final Codec<CitizenRegistry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("schema", SCHEMA).forGetter(registry -> SCHEMA),
             CitizenProfile.CODEC.listOf().optionalFieldOf("citizens", List.of())
-                    .forGetter(registry -> List.copyOf(registry.citizens.values()))
+                    .forGetter(registry -> List.copyOf(registry.citizens.values())),
+            EventRecord.CODEC.listOf().optionalFieldOf("events", List.of())
+                    .forGetter(registry -> List.copyOf(registry.events.values()))
     ).apply(i, CitizenRegistry::new));
 
     /** O tipo de correção não importa: os dados são deste mod; o 26.4 só não aceita nulo. */
@@ -38,16 +46,20 @@ public final class CitizenRegistry extends SavedData {
             VillagerCivilization.id("citizens"), CitizenRegistry::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
 
     private final Map<UUID, CitizenProfile> citizens = new LinkedHashMap<>();
+    private final SequencedMap<UUID, EventRecord> events = new LinkedHashMap<>();
 
     public CitizenRegistry() {
     }
 
-    private CitizenRegistry(int schema, List<CitizenProfile> profiles) {
+    private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events) {
         if (schema > SCHEMA) {
             VillagerCivilization.LOGGER.warn("O registro de cidadãos foi salvo por uma versão mais nova (formato {}, este mod conhece até {}).", schema, SCHEMA);
         }
         for (CitizenProfile profile : profiles) {
             this.citizens.put(profile.id(), profile);
+        }
+        for (EventRecord event : events) {
+            this.events.put(event.id(), event);
         }
     }
 
@@ -75,5 +87,39 @@ public final class CitizenRegistry extends SavedData {
 
     public int size() {
         return citizens.size();
+    }
+
+    public Optional<EventRecord> findEvent(UUID id) {
+        return Optional.ofNullable(events.get(id));
+    }
+
+    /** Do mais antigo para o mais novo. */
+    public Collection<EventRecord> events() {
+        return Collections.unmodifiableCollection(events.values());
+    }
+
+    public void addEvent(EventRecord event) {
+        events.put(event.id(), event);
+        while (events.size() > MAX_EVENTS) {
+            events.pollFirstEntry();
+        }
+        setDirty();
+    }
+
+    /**
+     * O mesmo jogador, a mesma ação e a mesma vítima desde {@code since}: é a mesma briga, não outro crime.
+     * Só olha os acontecimentos mais recentes, que é onde uma briga em curso está.
+     */
+    public Optional<EventRecord> findOngoing(ReputationAction action, UUID author, Optional<UUID> victim, long since) {
+        int looked = 0;
+        for (EventRecord event : events.reversed().values()) {
+            if (event.time() < since || ++looked > 64) {
+                break;
+            }
+            if (event.action() == action && event.author().equals(author) && event.victim().equals(victim)) {
+                return Optional.of(event);
+            }
+        }
+        return Optional.empty();
     }
 }
