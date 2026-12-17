@@ -1,0 +1,106 @@
+package net.villagercivilization.network;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.villagercivilization.VillagerCivilization;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.housing.HouseData;
+import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.settlement.SettlementTier;
+import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.settlement.Villages;
+
+import java.util.List;
+
+/**
+ * O painel de uma vila (seção 13), do servidor para quem clicou no Marco da Vila: população,
+ * moradia, empregos, segurança e o que a vila pensa de quem está olhando. Estoques e pedidos
+ * entram quando existirem (0.5 e 0.6).
+ *
+ * @param tier       id da {@link SettlementTier}
+ * @param founder    nome do jogador fundador; vazio para a vila reconhecida
+ * @param reputation a reputação comunitária de quem está olhando
+ */
+public record VillageSheetPayload(String name, String tier, String founder, int radius, int population, int children,
+                                  int houses, int beds, int homeless, int employed, int guards,
+                                  int reputation) implements CustomPacketPayload {
+
+    public static final Type<VillageSheetPayload> TYPE = new Type<>(VillagerCivilization.id("village_sheet"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, VillageSheetPayload> CODEC =
+            StreamCodec.ofMember(VillageSheetPayload::write, VillageSheetPayload::read);
+
+    private static final String GUARD = "villagercivilization:village_guard";
+
+    public static VillageSheetPayload of(VillageData village, CitizenRegistry registry, ServerPlayer viewer, MinecraftServer server) {
+        List<CitizenProfile> members = Villages.members(registry, village);
+        long now = server.overworld().getGameTime();
+        int children = 0;
+        int homeless = 0;
+        int employed = 0;
+        int guards = 0;
+        for (CitizenProfile member : members) {
+            boolean adult = member.isAdult(now);
+            if (!adult) {
+                children++;
+            }
+            if (member.home().house().isEmpty()) {
+                homeless++;
+            }
+            if (member.profession().equals(GUARD)) {
+                guards++;
+            } else if (adult && hasJob(member.profession())) {
+                employed++;
+            }
+        }
+        List<HouseData> houses = Villages.houses(registry, village);
+        int beds = houses.stream().filter(HouseData::valid).mapToInt(HouseData::capacity).sum();
+        return new VillageSheetPayload(village.name(), SettlementTier.of(members.size()).id(), village.founderName(), village.radius(),
+                members.size(), children, houses.size(), beds, homeless, employed, guards,
+                Villages.communityReputation(registry, village, viewer.getUUID()));
+    }
+
+    private static boolean hasJob(String profession) {
+        return !profession.isEmpty() && !profession.equals("minecraft:none") && !profession.equals("minecraft:nitwit");
+    }
+
+    /** O mesmo painel em texto, para quem não tem o mod no cliente. */
+    public Component asText() {
+        MutableComponent text = Component.literal(name).append(" (")
+                .append(Component.translatable("villagercivilization.tier." + tier)).append(")");
+        text.append("\n").append(Component.translatable("villagercivilization.village.stats",
+                population, children, houses, beds, homeless, employed, guards, reputation));
+        return text;
+    }
+
+    private void write(RegistryFriendlyByteBuf buf) {
+        buf.writeUtf(name);
+        buf.writeUtf(tier);
+        buf.writeUtf(founder);
+        buf.writeVarInt(radius);
+        buf.writeVarInt(population);
+        buf.writeVarInt(children);
+        buf.writeVarInt(houses);
+        buf.writeVarInt(beds);
+        buf.writeVarInt(homeless);
+        buf.writeVarInt(employed);
+        buf.writeVarInt(guards);
+        buf.writeByte(reputation);
+    }
+
+    private static VillageSheetPayload read(RegistryFriendlyByteBuf buf) {
+        return new VillageSheetPayload(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
+                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                buf.readByte());
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

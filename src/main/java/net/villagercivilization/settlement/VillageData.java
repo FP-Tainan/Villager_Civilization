@@ -1,0 +1,129 @@
+package net.villagercivilization.settlement;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.villagercivilization.citizen.CitizenProfile;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Uma vila (seção 08): identidade, centro e território próprios.
+ *
+ * <p>Há dois jeitos de uma vila existir. A <b>reconhecida</b> é uma comunidade que já estava no
+ * mundo (uma vila gerada pelo jogo) e foi notada pelos cidadãos que vivem nela. A <b>fundada</b>
+ * nasce de um Marco da Vila posto por um jogador; o centro dela é o marco. Um marco posto dentro
+ * de uma vila reconhecida vira o marco dela, sem torná-la de ninguém.
+ *
+ * <p>O território é um círculo no plano (a altura não conta). População, casas e reputação não
+ * ficam guardadas aqui: são contadas do registro de cidadãos, que é a fonte de verdade.
+ */
+public final class VillageData {
+
+    public static final Codec<VillageData> CODEC = RecordCodecBuilder.create(i -> i.group(
+            CitizenProfile.UUID_CODEC.fieldOf("id").forGetter(VillageData::id),
+            Codec.STRING.fieldOf("name").forGetter(VillageData::name),
+            Codec.STRING.fieldOf("dimension").forGetter(VillageData::dimension),
+            Codec.LONG.fieldOf("center").forGetter(VillageData::center),
+            Codec.INT.fieldOf("radius").forGetter(VillageData::radius),
+            Codec.BOOL.optionalFieldOf("marked", false).forGetter(VillageData::marked),
+            CitizenProfile.UUID_CODEC.optionalFieldOf("founder").forGetter(VillageData::founder),
+            Codec.STRING.optionalFieldOf("founder_name", "").forGetter(VillageData::founderName),
+            Codec.LONG.optionalFieldOf("founded_at", 0L).forGetter(VillageData::foundedAt)
+    ).apply(i, VillageData::new));
+
+    private final UUID id;
+    private String name;
+    private final String dimension;
+    private long center;
+    private int radius;
+    private boolean marked;
+    private final Optional<UUID> founder;
+    private final String founderName;
+    private final long foundedAt;
+
+    public VillageData(UUID id, String name, String dimension, long center, int radius, boolean marked,
+                       Optional<UUID> founder, String founderName, long foundedAt) {
+        this.id = id;
+        this.name = name;
+        this.dimension = dimension;
+        this.center = center;
+        this.radius = radius;
+        this.marked = marked;
+        this.founder = founder;
+        this.founderName = founderName;
+        this.foundedAt = foundedAt;
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String dimension() {
+        return dimension;
+    }
+
+    /** Posição empacotada ({@code BlockPos.asLong}) do centro: o marco, o sino ou o lugar onde a vila foi notada. */
+    public long center() {
+        return center;
+    }
+
+    public BlockPos centerPos() {
+        return BlockPos.of(center);
+    }
+
+    /** Raio do território, em blocos, a partir do centro. */
+    public int radius() {
+        return radius;
+    }
+
+    public void setRadius(int radius) {
+        this.radius = radius;
+    }
+
+    /** Se a vila tem um Marco da Vila no centro. */
+    public boolean marked() {
+        return marked;
+    }
+
+    /** Põe ou tira o marco. Com o marco, o centro passa a ser ele. */
+    public void setMarker(Optional<BlockPos> marker) {
+        this.marked = marker.isPresent();
+        marker.ifPresent(pos -> this.center = pos.asLong());
+    }
+
+    /** O jogador que fundou a vila; vazio para a vila reconhecida. */
+    public Optional<UUID> founder() {
+        return founder;
+    }
+
+    /** O nome do fundador no dia da fundação, para o painel não depender de ele estar no servidor. */
+    public String founderName() {
+        return founderName;
+    }
+
+    public long foundedAt() {
+        return foundedAt;
+    }
+
+    /** Distância no plano, ao quadrado, do centro até {@code pos}. */
+    public double distanceSqr(BlockPos pos) {
+        BlockPos c = centerPos();
+        double dx = pos.getX() - c.getX();
+        double dz = pos.getZ() - c.getZ();
+        return dx * dx + dz * dz;
+    }
+
+    public boolean contains(String dimension, BlockPos pos) {
+        return this.dimension.equals(dimension) && distanceSqr(pos) <= (double) radius * radius;
+    }
+}

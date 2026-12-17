@@ -81,7 +81,7 @@ public final class IdentityGenerator {
         return new CitizenProfile(base.id(), base.entityId(), base.firstName(), surname, base.gender(), gameTime, base.origin(),
                 VitalState.ALIVE, base.profession(), base.personality(), base.favoriteFoods(), base.favoriteActivity(),
                 Needs.FULL, Map.of(), Optional.empty(),
-                Optional.of(new HomeState(Optional.empty(), Optional.empty(), parents, List.of())));
+                Optional.of(new HomeState(Optional.empty(), Optional.empty(), parents, List.of(), Optional.empty())));
     }
 
     private static String pick(Random random, List<String> list) {

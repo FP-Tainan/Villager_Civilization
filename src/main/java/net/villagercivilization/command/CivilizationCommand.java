@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +23,11 @@ import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.housing.Housing;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
+import net.villagercivilization.network.VillageSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationLevel;
+import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.settlement.Villages;
 
 import java.util.Comparator;
 
@@ -33,6 +37,7 @@ import java.util.Comparator;
  *   <li>{@code /vc info}: o registro completo do cidadão mais próximo (até 8 blocos);</li>
  *   <li>{@code /vc memories}: o que o cidadão mais próximo lembra, e as amizades dele;</li>
  *   <li>{@code /vc home}: a casa e a família do cidadão mais próximo;</li>
+ *   <li>{@code /vc village}: a vila onde você está; {@code list} mostra todas, {@code name <nome>} dá o nome;</li>
  *   <li>{@code /vc census}: quantos cidadãos o mundo tem, vivos e mortos;</li>
  *   <li>{@code /vc reputation <valor>}: define a opinião do cidadão mais próximo sobre você (operador).</li>
  * </ul>
@@ -47,6 +52,13 @@ public final class CivilizationCommand {
     private static final SimpleCommandExceptionType NO_CITIZEN =
             new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.no_citizen"));
 
+    private static final SimpleCommandExceptionType NO_VILLAGE =
+            new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.no_village"));
+    private static final SimpleCommandExceptionType NOT_FOUNDER =
+            new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.not_founder"));
+    private static final SimpleCommandExceptionType NAME_TAKEN =
+            new SimpleCommandExceptionType(Component.translatable("villagercivilization.command.name_taken"));
+
     private CivilizationCommand() {
     }
 
@@ -56,6 +68,11 @@ public final class CivilizationCommand {
                         .then(Commands.literal("info").executes(CivilizationCommand::info))
                         .then(Commands.literal("census").executes(CivilizationCommand::census))
                         .then(Commands.literal("home").executes(CivilizationCommand::home))
+                        .then(Commands.literal("village").executes(CivilizationCommand::village)
+                                .then(Commands.literal("list").executes(CivilizationCommand::villages))
+                                .then(Commands.literal("name")
+                                        .then(Commands.argument("name", StringArgument.greedyString())
+                                                .executes(CivilizationCommand::nameVillage))))
                         .then(Commands.literal("memories").executes(CivilizationCommand::memories))
                         .then(Commands.literal("reputation").requires(Commands.hasPermission(GAMEMASTER))
                                 .then(Commands.argument("value", IntegerArgument.integer(ReputationLevel.MIN, ReputationLevel.MAX))
@@ -136,6 +153,53 @@ public final class CivilizationCommand {
         return 1;
     }
 
+    private static VillageData villageHere(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        return Villages.villageAt(ctx.getSource().getLevel(), player.blockPosition()).orElseThrow(NO_VILLAGE::create);
+    }
+
+    private static int village(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        VillageData village = villageHere(ctx);
+        VillageSheetPayload sheet = VillageSheetPayload.of(village, registry, player, ctx.getSource().getServer());
+        BlockPos center = village.centerPos();
+        ctx.getSource().sendSuccess(() -> Component.empty().append(sheet.asText()).append("\n" + (village.marked() ? "marker" : "center")
+                + " at " + center.getX() + " " + center.getY() + " " + center.getZ() + ", radius " + village.radius()
+                + (village.founderName().isEmpty() ? "" : ", founder " + village.founderName())), false);
+        return sheet.population();
+    }
+
+    private static int villages(CommandContext<CommandSourceStack> ctx) {
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        StringBuilder text = new StringBuilder("villages: ").append(registry.villages().size());
+        for (VillageData village : registry.villages()) {
+            BlockPos center = village.centerPos();
+            text.append("\n- ").append(village.name()).append(" @ ").append(center.getX()).append(' ').append(center.getZ())
+                    .append(" (").append(village.dimension()).append("), radius ").append(village.radius())
+                    .append(", population ").append(Villages.members(registry, village).size());
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return registry.villages().size();
+    }
+
+    /** O fundador dá o nome à vila dele; um operador, a qualquer vila. */
+    private static int nameVillage(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
+        VillageData village = villageHere(ctx);
+        boolean founder = village.founder().filter(player.getUUID()::equals).isPresent();
+        if (!founder && !Commands.hasPermission(GAMEMASTER).test(ctx.getSource())) {
+            throw NOT_FOUNDER.create();
+        }
+        String old = village.name();
+        if (!Villages.rename(registry, village, StringArgument.getString(ctx, "name"))) {
+            throw NAME_TAKEN.create();
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.village_renamed", old, village.name()), true);
+        return 1;
+    }
+
     private static String names(CitizenRegistry registry, java.util.List<java.util.UUID> citizens) {
         String names = citizens.stream().map(id -> registry.find(id).map(CitizenProfile::fullName).orElse("?"))
                 .collect(java.util.stream.Collectors.joining(", "));
@@ -146,7 +210,8 @@ public final class CivilizationCommand {
         CitizenRegistry registry = CitizenRegistry.get(ctx.getSource().getServer());
         int dead = (int) registry.all().stream().filter(profile -> profile.state() == VitalState.DEAD).count();
         int alive = registry.size() - dead;
-        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.census", alive, dead, registry.houses().size()), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("villagercivilization.command.census", alive, dead, registry.houses().size(),
+                registry.villages().size()), false);
         return alive;
     }
 

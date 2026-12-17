@@ -3,11 +3,13 @@ package net.villagercivilization.village;
 import net.minecraft.core.BlockPos;
 import net.villagercivilization.citizen.Citizens;
 import net.villagercivilization.reputation.ReputationLevel;
+import net.villagercivilization.settlement.Villages;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -181,6 +183,7 @@ public class VillageGuardEntity extends PathfinderMob implements RangedAttackMob
      *
      * <p><b>Acréscimo do Villager Civilization:</b> o jogador que o guarda tem por <b>inimigo</b> (opinião até
      * -75 na ficha dele) também é alvo. É a "reação de guardas" da seção 04 do documento de projeto.
+     * E também o <b>expulso</b>: quem tem reputação comunitária hostil na vila do guarda e está dentro dela.
      */
     private boolean ehAlvo(LivingEntity quem) {
         if (quem instanceof Enemy) return true;
@@ -188,8 +191,12 @@ public class VillageGuardEntity extends PathfinderMob implements RangedAttackMob
             LivingEntity vítima = gente.getLastHurtMob();
             if (vítima instanceof Villager || vítima instanceof VillageGuardEntity) return true;
             // e o inimigo declarado: a opinião do próprio guarda sobre o jogador, no registro de cidadãos
-            return this.level() instanceof ServerLevel level && Citizens.find(level, this)
-                    .map(cidadão -> cidadão.levelOf(gente.getUUID()) == ReputationLevel.ENEMY).orElse(false);
+            if (!(this.level() instanceof ServerLevel level)) return false;
+            if (Citizens.find(level, this).map(cidadão -> cidadão.levelOf(gente.getUUID()) == ReputationLevel.ENEMY).orElse(false)) {
+                return true;
+            }
+            // e o expulso: quem a vila do guarda, em média, tem por hostil, enquanto estiver no território dela
+            return gente instanceof ServerPlayer jogador && Villages.shouldExpel(level, this, jogador);
         }
         return false;
     }

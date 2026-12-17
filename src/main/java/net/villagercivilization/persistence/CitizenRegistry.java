@@ -11,6 +11,7 @@ import net.villagercivilization.citizen.CitizenProfile;
 import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.reputation.ReputationAction;
+import net.villagercivilization.settlement.VillageData;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -29,7 +30,7 @@ import java.util.UUID;
 public final class CitizenRegistry extends SavedData {
 
     /** Versão do formato salvo; sobe quando o formato muda e uma migração passa a ser necessária. */
-    public static final int SCHEMA = 3;
+    public static final int SCHEMA = 4;
 
     /** Quantos acontecimentos o mundo guarda; passando disso, o mais antigo some (e as memórias dele com ele). */
     public static final int MAX_EVENTS = 4096;
@@ -41,7 +42,9 @@ public final class CitizenRegistry extends SavedData {
             EventRecord.CODEC.listOf().optionalFieldOf("events", List.of())
                     .forGetter(registry -> List.copyOf(registry.events.values())),
             HouseData.CODEC.listOf().optionalFieldOf("houses", List.of())
-                    .forGetter(registry -> List.copyOf(registry.houses.values()))
+                    .forGetter(registry -> List.copyOf(registry.houses.values())),
+            VillageData.CODEC.listOf().optionalFieldOf("villages", List.of())
+                    .forGetter(registry -> List.copyOf(registry.villages.values()))
     ).apply(i, CitizenRegistry::new));
 
     /** O tipo de correção não importa: os dados são deste mod; o 26.4 só não aceita nulo. */
@@ -52,11 +55,13 @@ public final class CitizenRegistry extends SavedData {
     private final SequencedMap<UUID, EventRecord> events = new LinkedHashMap<>();
 
     private final Map<UUID, HouseData> houses = new LinkedHashMap<>();
+    private final Map<UUID, VillageData> villages = new LinkedHashMap<>();
 
     public CitizenRegistry() {
     }
 
-    private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events, List<HouseData> houses) {
+    private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events, List<HouseData> houses,
+                            List<VillageData> villages) {
         if (schema > SCHEMA) {
             VillagerCivilization.LOGGER.warn("O registro de cidadãos foi salvo por uma versão mais nova (formato {}, este mod conhece até {}).", schema, SCHEMA);
         }
@@ -68,6 +73,9 @@ public final class CitizenRegistry extends SavedData {
         }
         for (HouseData house : houses) {
             this.houses.put(house.id(), house);
+        }
+        for (VillageData village : villages) {
+            this.villages.put(village.id(), village);
         }
     }
 
@@ -146,6 +154,25 @@ public final class CitizenRegistry extends SavedData {
 
     public void removeHouse(UUID id) {
         if (houses.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    public Optional<VillageData> findVillage(UUID id) {
+        return Optional.ofNullable(villages.get(id));
+    }
+
+    public Collection<VillageData> villages() {
+        return Collections.unmodifiableCollection(villages.values());
+    }
+
+    public void addVillage(VillageData village) {
+        villages.put(village.id(), village);
+        setDirty();
+    }
+
+    public void removeVillage(UUID id) {
+        if (villages.remove(id) != null) {
             setDirty();
         }
     }

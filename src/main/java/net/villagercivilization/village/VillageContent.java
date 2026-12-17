@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.villagercivilization.VillagerCivilization;
 import net.villagercivilization.housing.HouseRegisterBlock;
+import net.villagercivilization.settlement.VillageMarkerBlock;
 
 import java.util.Set;
 
@@ -45,6 +46,14 @@ public final class VillageContent {
             new BlockItem(HOUSE_REGISTER, new Item.Properties()
                     .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("house_register"))).useBlockDescriptionPrefix()));
 
+    /** O Marco da Vila: posto num lugar livre, funda uma vila com centro nele. */
+    public static final Block VILLAGE_MARKER = block("village_marker",
+            new VillageMarkerBlock(properties("village_marker").strength(3.0f, 6.0f).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops()));
+
+    public static final Item VILLAGE_MARKER_ITEM = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("village_marker"),
+            new BlockItem(VILLAGE_MARKER, new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, VillagerCivilization.id("village_marker"))).useBlockDescriptionPrefix()));
+
     /** O Convite de Residência: ligado a uma casa registrada, convida um cidadão a morar nela. */
     public static final Item HOUSE_INVITATION = Registry.register(BuiltInRegistries.ITEM, VillagerCivilization.id("house_invitation"),
             new Item(new Item.Properties().stacksTo(16)
@@ -63,6 +72,7 @@ public final class VillageContent {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
             output.accept(HOUSE_REGISTER_ITEM);
             output.accept(HOUSE_INVITATION);
+            output.accept(VILLAGE_MARKER_ITEM);
         });
     }
 

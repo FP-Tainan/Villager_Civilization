@@ -43,7 +43,7 @@ public class HousingGameTest {
      * Uma casa de tábuas de 8x4x8, com 6x6 de chão por dentro: uma porta, uma tocha, um baú e
      * {@code beds} camas (até 3). O Registro de Residência é posto, mas a casa ainda não é registrada.
      */
-    private static void buildHouse(GameTestHelper helper, int beds) {
+    static void buildHouse(GameTestHelper helper, int beds) {
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 4; y++) {
                 for (int z = 0; z < 8; z++) {

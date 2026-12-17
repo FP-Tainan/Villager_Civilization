@@ -27,6 +27,7 @@ import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.persistence.CitizenRegistry;
 import net.villagercivilization.reputation.ReputationAction;
 import net.villagercivilization.reputation.ReputationService;
+import net.villagercivilization.settlement.Villages;
 import net.villagercivilization.social.Conversations;
 import net.villagercivilization.social.Gifts;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +52,12 @@ public final class CitizenEvents {
         });
         ServerTickEvents.END_LEVEL_TICK.register(Conversations::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Housing::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Conversations.clear());
+        ServerTickEvents.END_LEVEL_TICK.register(Villages::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Villages::tickPlayers);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            Conversations.clear();
+            Villages.clear();
+        });
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (damageTaken > 0 && entity.isAlive() && Citizens.isCitizen(entity) && source.getEntity() instanceof ServerPlayer player) {

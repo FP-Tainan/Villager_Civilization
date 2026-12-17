@@ -11,6 +11,7 @@ import net.villagercivilization.village.VillageContent;
 import net.villagercivilization.village.VillageGuardEntity;
 import net.villagercivilization.network.CitizenSheetPayload;
 import net.villagercivilization.network.HouseSheetPayload;
+import net.villagercivilization.network.VillageSheetPayload;
 
 public final class VillagerCivilizationClient implements ClientModInitializer {
 
@@ -24,5 +25,7 @@ public final class VillagerCivilizationClient implements ClientModInitializer {
                 Minecraft.getInstance().setScreenAndShow(new CitizenSheetScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(HouseSheetPayload.TYPE, (payload, context) ->
                 Minecraft.getInstance().setScreenAndShow(new HouseSheetScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(VillageSheetPayload.TYPE, (payload, context) ->
+                Minecraft.getInstance().setScreenAndShow(new VillageSheetScreen(payload)));
     }
 }

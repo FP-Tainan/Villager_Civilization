@@ -5,7 +5,7 @@
 Mod de Fabric para o Minecraft Java 26.4 que transforma aldeões em cidadãos persistentes e vilas em
 sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villager_Civilization_Projeto.pdf).
 
-## O que já existe (0.1 a 0.3)
+## O que já existe (0.1 a 0.4)
 
 - **Identidade.** Todo aldeão que aparece no mundo vira um cidadão com nome, sobrenome, gênero, idade,
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
@@ -36,10 +36,21 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 - **Famílias.** Dois adultos solteiros que ficam amigos (amizade 15) se casam, passam a ter o mesmo
   sobrenome e a morar juntos. Um filho só nasce de um casal e só se a casa tem cama sobrando; a criança
   já nasce com sobrenome, pais anotados e casa. Quando o jogo a faz crescer, ela vira adulta no registro.
+- **Vilas.** Cada comunidade é uma vila com nome, centro e território (um círculo de 48 a 128 blocos, que
+  cresce com as casas dos moradores). As vilas que o jogo gerou são reconhecidas sozinhas, a partir de quem
+  mora nelas, e ganham um nome sorteado ("Vale Verde", "Pedra Alta", "Vila do Lago"). Ao entrar numa vila o
+  nome dela aparece na tela. A categoria acompanha a população: assentamento, povoado (4), vila (10), cidade (25).
+- **Fundação.** O bloco **Marco da Vila** (esmeralda, sino e tijolos de pedra), posto num lugar livre, funda
+  uma vila com centro nele; renomeado na bigorna, dá o nome a ela. Não se funda vila encostada no território
+  de outra. Posto dentro de uma vila que já existia, vira o marco dela, sem torná-la de ninguém. Clique no
+  marco para abrir o painel da vila: população, moradia, empregados, guardas e a sua reputação. Quebrar o
+  marco dissolve a vila fundada.
+- **Reputação comunitária e expulsão.** A vila pensa de você a média do que os moradores pensam. Se a média
+  é hostil (-25 ou menos), você é avisado ao entrar e os guardas da vila o atacam enquanto estiver no território.
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
-- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `census` e `reputation <valor>` (operador).
+- **Comando `/vc`**: `info` (registro do cidadão mais próximo), `memories`, `home`, `village` (a vila onde você está; `village list`, `village name <nome>` para o fundador), `census` e `reputation <valor>` (operador).
 
 ## Compatibilidade
 
@@ -60,17 +71,16 @@ Precisa do Java 25.
 | `./gradlew runClient` | abre o jogo com o mod |
 
 Os moldes `.nbt` da torre, do forte e do marcador da muralha são gerados por
-`node tools/aldeia/{torre,forte,muralha}.js`, e as texturas do Registro e do Convite de Residência por
-`node tools/texturas/house_register.js` e `house_invitation.js`.
+`node tools/aldeia/{torre,forte,muralha}.js`, e as texturas dos blocos e itens por `node tools/texturas/<nome>.js`.
 
 ## Roadmap
 
 | Versão | Entrega |
 |---|---|
 | **0.1** | Identidade, ficha, persistência e reputação básica (feito) |
-| **0.2** | Memórias, crimes, testemunhas e relações (feito; expulsão e mensageiros dependem das vilas) |
+| **0.2** | Memórias, crimes, testemunhas e relações (feito; a expulsão veio na 0.4, os mensageiros dependem da simulação virtual) |
 | **0.3** | Residências, famílias e crescimento (feito; a viagem longa do convite vem com a simulação virtual) |
-| 0.4 | Vilas, nomes, territórios e fundação |
+| **0.4** | Vilas, nomes, territórios e fundação (em andamento; faltam mapa, limites desenhados no mundo e governo) |
 | 0.5 | Quadro de pedidos |
 | 0.6 | Economia, necessidades e profissões reais |
 | 0.7 | Simulação virtual, migração e exploração |

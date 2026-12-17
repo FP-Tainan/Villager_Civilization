@@ -50,7 +50,7 @@ public final class CitizenProfile {
     private String surname;
     private final Gender gender;
     private long birthTime;
-    private final String origin;
+    private String origin;
     private VitalState state;
     private String profession;
     private final Personality personality;
@@ -138,6 +138,11 @@ public final class CitizenProfile {
     /** Nome do lugar de origem; vazio enquanto as vilas não têm nome (0.4). */
     public String origin() {
         return origin;
+    }
+
+    /** A terra do cidadão: o nome da primeira vila de que ele foi. */
+    public void setOrigin(String origin) {
+        this.origin = origin;
     }
 
     public VitalState state() {

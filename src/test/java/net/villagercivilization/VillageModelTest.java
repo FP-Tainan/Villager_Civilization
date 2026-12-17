@@ -1,0 +1,105 @@
+package net.villagercivilization;
+
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.BlockPos;
+import net.villagercivilization.citizen.CitizenProfile;
+import net.villagercivilization.citizen.IdentityGenerator;
+import net.villagercivilization.settlement.SettlementTier;
+import net.villagercivilization.settlement.VillageData;
+import net.villagercivilization.settlement.VillageNames;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Os modelos puros das vilas (0.4): nomes, categorias, território e formato salvo. */
+class VillageModelTest {
+
+    private static final UUID ENTITY = UUID.fromString("3f2a8c1e-5b7d-4e9a-a1c3-9d0e7f6b5a42");
+    private static final String OVERWORLD = "minecraft:overworld";
+
+    @Test
+    void sameSeedAlwaysGivesTheSameName() {
+        assertEquals(VillageNames.generate(42, List.of()), VillageNames.generate(42, List.of()));
+        assertFalse(VillageNames.generate(42, List.of()).isBlank());
+    }
+
+    @Test
+    void namesNeverRepeat() {
+        Set<String> taken = new HashSet<>();
+        for (int n = 0; n < 500; n++) {
+            String name = VillageNames.generate(7, taken);
+            assertTrue(taken.add(name), "nome repetido: " + name);
+        }
+    }
+
+    @Test
+    void playerNamesAreTidiedUp() {
+        assertEquals("Vale do Teste", VillageNames.clean("  Vale   do  Teste "));
+        assertEquals("", VillageNames.clean("   "));
+        assertTrue(VillageNames.clean("x".repeat(100)).length() <= VillageNames.MAX_LENGTH);
+    }
+
+    @Test
+    void tierFollowsPopulation() {
+        assertEquals(SettlementTier.OUTPOST, SettlementTier.of(0));
+        assertEquals(SettlementTier.OUTPOST, SettlementTier.of(3));
+        assertEquals(SettlementTier.HAMLET, SettlementTier.of(4));
+        assertEquals(SettlementTier.VILLAGE, SettlementTier.of(10));
+        assertEquals(SettlementTier.TOWN, SettlementTier.of(25));
+        assertEquals(SettlementTier.TOWN, SettlementTier.of(400));
+    }
+
+    /** O território é um círculo no plano: a altura não conta, a dimensão conta. */
+    @Test
+    void territoryIsACircleOnTheGround() {
+        VillageData village = new VillageData(UUID.randomUUID(), "Vale Verde", OVERWORLD, new BlockPos(100, 64, 100).asLong(),
+                48, false, Optional.empty(), "", 0);
+        assertTrue(village.contains(OVERWORLD, new BlockPos(148, 64, 100)));
+        assertTrue(village.contains(OVERWORLD, new BlockPos(100, -30, 100)));
+        assertFalse(village.contains(OVERWORLD, new BlockPos(149, 64, 100)));
+        assertFalse(village.contains(OVERWORLD, new BlockPos(140, 64, 140)));
+        assertFalse(village.contains("minecraft:the_nether", new BlockPos(100, 64, 100)));
+    }
+
+    @Test
+    void villageSavedFormatRoundTrips() {
+        UUID founder = UUID.randomUUID();
+        VillageData original = new VillageData(UUID.randomUUID(), "Pedra Alta", OVERWORLD, new BlockPos(-5, 70, 9).asLong(),
+                64, true, Optional.of(founder), "Tainan", 1234);
+        JsonElement json = VillageData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        VillageData loaded = VillageData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(original.id(), loaded.id());
+        assertEquals("Pedra Alta", loaded.name());
+        assertEquals(original.center(), loaded.center());
+        assertEquals(64, loaded.radius());
+        assertTrue(loaded.marked());
+        assertEquals(Optional.of(founder), loaded.founder());
+        assertEquals("Tainan", loaded.founderName());
+        assertEquals(1234, loaded.foundedAt());
+    }
+
+    /** A vila do cidadão vai junto no registro dele, e um registro da 0.3 (sem vila) continua abrindo. */
+    @Test
+    void citizenRemembersItsVillage() {
+        CitizenProfile original = IdentityGenerator.generate(ENTITY, false, "minecraft:farmer", 0);
+        UUID village = UUID.randomUUID();
+        original.home().setVillage(Optional.of(village));
+        original.setOrigin("Vale Verde");
+        JsonElement json = CitizenProfile.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        CitizenProfile loaded = CitizenProfile.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(Optional.of(village), loaded.home().village());
+        assertEquals("Vale Verde", loaded.origin());
+
+        json.getAsJsonObject().getAsJsonObject("home").remove("village");
+        assertTrue(CitizenProfile.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().home().village().isEmpty());
+    }
+}

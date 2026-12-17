@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "SBS",
+    "SSS"
+  ],
+  "key": {
+    "E": "minecraft:emerald",
+    "B": "minecraft:bell",
+    "S": "minecraft:stone_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "villagercivilization:village_marker"
+  }
+}

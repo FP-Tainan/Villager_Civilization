@@ -5,10 +5,14 @@
   "name": "Villager Civilization: testes no mundo",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "net.villagercivilization.test.TestSetup"
+    ],
     "fabric-gametest": [
       "net.villagercivilization.test.CitizenGameTest",
       "net.villagercivilization.test.VillageGameTest",
-      "net.villagercivilization.test.HousingGameTest"
+      "net.villagercivilization.test.HousingGameTest",
+      "net.villagercivilization.test.SettlementGameTest"
     ]
   }
 }

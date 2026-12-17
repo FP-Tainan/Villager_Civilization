@@ -10,6 +10,7 @@ import net.villagercivilization.housing.HouseData;
 import net.villagercivilization.memory.EventRecord;
 import net.villagercivilization.memory.Memory;
 import net.villagercivilization.persistence.CitizenRegistry;
+import net.villagercivilization.settlement.VillageData;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,7 +27,8 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                                   String origin, List<String> traits, List<String> favoriteFoods,
                                   String favoriteActivity, Needs needs, int reputation,
                                   List<String> friends, List<MemoryLine> memories,
-                                  int house, String partner, List<String> parents, List<String> children) implements CustomPacketPayload {
+                                  int house, String partner, List<String> parents, List<String> children,
+                                  String village) implements CustomPacketPayload {
 
     /** Amizade mínima com outro cidadão para ele aparecer na ficha como amigo. */
     public static final int FRIEND_THRESHOLD = 10;
@@ -83,7 +85,8 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 profile.needs(), profile.reputationOf(viewer), friends, lines,
                 profile.home().house().flatMap(registry::findHouse).map(HouseData::number).orElse(HOMELESS),
                 profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),
-                names(registry, profile.home().parents()), names(registry, profile.home().children()));
+                names(registry, profile.home().parents()), names(registry, profile.home().children()),
+                profile.home().village().flatMap(registry::findVillage).map(VillageData::name).orElse(""));
     }
 
     /** Só o primeiro nome: pais e filhos quase sempre têm o sobrenome do dono da ficha. */
@@ -120,6 +123,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
         buf.writeUtf(partner);
         writeStrings(buf, parents);
         writeStrings(buf, children);
+        buf.writeUtf(village);
     }
 
     private static CitizenSheetPayload read(RegistryFriendlyByteBuf buf) {
@@ -128,7 +132,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
                 new Needs(buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte()),
                 buf.readByte(), readStrings(buf),
                 readList(buf, b -> new MemoryLine(b.readUtf(), b.readUtf(), b.readUtf(), b.readUtf())),
-                buf.readVarInt(), buf.readUtf(), readStrings(buf), readStrings(buf));
+                buf.readVarInt(), buf.readUtf(), readStrings(buf), readStrings(buf), buf.readUtf());
     }
 
     private static void writeStrings(RegistryFriendlyByteBuf buf, List<String> values) {
