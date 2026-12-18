@@ -18,7 +18,11 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   é e do momento: o primeiro encontro, o ofício (lavrador, ferreiro, bibliotecário, cartógrafo, clérigo,
   pescador, pastor, açougueiro, flecheiro, pedreiro, coureiro, guarda), o jeito dele, a opinião sobre
   você, a família, a hora, a chuva, a despensa da vila, um assalto na estrada, um presente recente ou os
-  dias que você passou sem aparecer. Criança brinca; hostil e inimigo só ouvem desculpas.
+  dias que você passou sem aparecer. Criança brinca; hostil e inimigo só ouvem desculpas. Quem governa
+  o reino fala como governante. Quem lembra de um crime seu (uma agressão, um golem derrubado, uma
+  morte, ou o que lhe contaram) cobra o crime, e quem lembra de um pedido cumprido ou da comida
+  preferida agradece. Os conhecidos contam boatos, que são só conversa: ninguém garante que sejam
+  verdade.
   - **As respostas mexem na opinião.** Gentileza rende até +3, uma vez por dia por aldeão, e só até +30:
     conversa abre a porta, amizade se ganha com atos. Grosseria tira pontos na hora, sempre. O hostil
     aceita um pedido de desculpas por dia (+2); o inimigo e o esquentado não aceitam.

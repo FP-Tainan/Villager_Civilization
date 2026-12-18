@@ -1,70 +1,776 @@
 {
   "nodes": {
-    "trait_brave": {"entry": true, "priority": 4, "when": {"trait": "brave", "adult": true}, "responses_from": "generic"},
-    "trait_cowardly": {"entry": true, "priority": 4, "when": {"trait": "cowardly", "adult": true}, "responses_from": "generic"},
-    "trait_friendly": {"entry": true, "priority": 4, "when": {"trait": "friendly", "adult": true}, "responses_from": "generic"},
-    "trait_shy": {"entry": true, "priority": 4, "when": {"trait": "shy", "adult": true}, "responses_from": "generic"},
-    "trait_curious": {"entry": true, "priority": 4, "when": {"trait": "curious", "adult": true}, "responses_from": "generic"},
-    "trait_cautious": {"entry": true, "priority": 4, "when": {"trait": "cautious", "adult": true}, "responses_from": "generic"},
-    "trait_hardworking": {"entry": true, "priority": 4, "when": {"trait": "hardworking", "adult": true}, "responses_from": "generic"},
-    "trait_lazy": {"entry": true, "priority": 4, "when": {"trait": "lazy", "adult": true}, "responses_from": "generic"},
-    "trait_ambitious": {"entry": true, "priority": 4, "when": {"trait": "ambitious", "adult": true}, "responses_from": "generic"},
-    "trait_humble": {"entry": true, "priority": 4, "when": {"trait": "humble", "adult": true}, "responses_from": "generic"},
-    "trait_calm": {"entry": true, "priority": 4, "when": {"trait": "calm", "adult": true}, "responses_from": "generic"},
-    "trait_short_tempered": {"entry": true, "priority": 4, "when": {"trait": "short_tempered", "adult": true}, "responses_from": "generic"},
-
-    "time_dawn": {"entry": true, "priority": 3, "when": {"time": ["dawn"], "adult": true}, "responses_from": "generic"},
-    "time_morning": {"entry": true, "priority": 3, "variants": 2, "when": {"time": ["morning"], "adult": true}, "responses_from": "generic"},
-    "time_noon": {"entry": true, "priority": 3, "when": {"time": ["noon"], "adult": true}, "responses_from": "generic"},
-    "time_afternoon": {"entry": true, "priority": 3, "when": {"time": ["afternoon"], "adult": true}, "responses_from": "generic"},
-    "time_dusk": {"entry": true, "priority": 3, "when": {"time": ["dusk"], "adult": true}, "responses_from": "generic"},
-    "time_night": {"entry": true, "priority": 4, "variants": 2, "when": {"time": ["night"], "adult": true}, "responses_from": "generic"},
-    "weather_rain": {"entry": true, "priority": 4, "variants": 2, "when": {"weather": "rain", "adult": true}, "responses_from": "generic"},
-    "weather_thunder": {"entry": true, "priority": 5, "when": {"weather": "thunder", "adult": true}, "responses_from": "generic"},
-
+    "trait_brave": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "brave",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_cowardly": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "cowardly",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_friendly": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_shy": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_curious": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "curious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_cautious": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_hardworking": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "hardworking",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_lazy": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "lazy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_ambitious": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "ambitious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_humble": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "humble",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_calm": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "calm",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_short_tempered": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "trait": "short_tempered",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_dawn": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "dawn"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_morning": {
+      "entry": true,
+      "priority": 3,
+      "variants": 2,
+      "when": {
+        "time": [
+          "morning"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_noon": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "noon"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_afternoon": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "afternoon"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_dusk": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "dusk"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "time_night": {
+      "entry": true,
+      "priority": 4,
+      "variants": 2,
+      "when": {
+        "time": [
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "weather_rain": {
+      "entry": true,
+      "priority": 4,
+      "variants": 2,
+      "when": {
+        "weather": "rain",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "weather_thunder": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "weather": "thunder",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
     "village_low_food": {
-      "entry": true, "priority": 7, "variants": 2,
-      "when": {"opinion_min": 0, "village": "low_food", "adult": true},
+      "entry": true,
+      "priority": 7,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "village": "low_food",
+        "adult": true
+      },
       "responses": [
-        {"id": "help", "action": "advice", "affinity": 1},
-        {"id": "more", "action": "news"},
-        {"id": "hope", "action": "close", "affinity": 1},
-        {"id": "not_my_problem", "next": "offended", "affinity": -3},
-        {"id": "questions", "next": "hub"}
+        {
+          "id": "help",
+          "action": "advice",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        },
+        {
+          "id": "hope",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "not_my_problem",
+          "next": "offended",
+          "affinity": -3
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        }
       ]
     },
     "village_raided": {
-      "entry": true, "priority": 7, "variants": 2,
-      "when": {"opinion_min": 0, "village": "raided", "adult": true},
+      "entry": true,
+      "priority": 7,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "village": "raided",
+        "adult": true
+      },
       "responses": [
-        {"id": "help", "action": "advice", "affinity": 1},
-        {"id": "more", "action": "news"},
-        {"id": "hope", "action": "close", "affinity": 1},
-        {"id": "questions", "next": "hub"}
+        {
+          "id": "help",
+          "action": "advice",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        },
+        {
+          "id": "hope",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        }
       ]
     },
     "village_plenty": {
-      "entry": true, "priority": 3,
-      "when": {"village": "plenty_food", "adult": true},
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "village": "plenty_food",
+        "adult": true
+      },
       "responses_from": "generic"
     },
     "village_requests": {
-      "entry": true, "priority": 4,
-      "when": {"opinion_min": 0, "village": "requests", "adult": true},
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "village": "requests",
+        "adult": true
+      },
       "responses": [
-        {"id": "which", "action": "work"},
-        {"id": "questions", "next": "hub"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "which",
+          "action": "work"
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
     },
     "village_knows": {
-      "entry": true, "priority": 3,
-      "when": {"opinion_min": 25, "village": "knows_village", "adult": true},
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "village": "knows_village",
+        "adult": true
+      },
       "responses": [
-        {"id": "where", "action": "news"},
-        {"id": "questions", "next": "hub"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "where",
+          "action": "news"
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
+    },
+    "village_housing": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "housing_short",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "build",
+          "action": "advice",
+          "affinity": 1
+        },
+        {
+          "id": "how_many",
+          "action": "gossip"
+        },
+        {
+          "id": "hope",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        }
+      ]
+    },
+    "village_growing": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "state": "growing",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "village_kingdom": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 0,
+        "state": "kingdom",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "who",
+          "action": "gossip"
+        },
+        {
+          "id": "news",
+          "action": "news"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "weather_thunder_crops": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "weather": "thunder",
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "weather_snow": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "weather": "snow",
+        "adult": true
+      },
+      "variants": 2,
+      "responses_from": "generic"
+    },
+    "time_work": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "morning",
+          "afternoon"
+        ],
+        "profession": [
+          "minecraft:farmer",
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith",
+          "minecraft:librarian",
+          "minecraft:cartographer",
+          "minecraft:cleric",
+          "minecraft:fisherman",
+          "minecraft:shepherd",
+          "minecraft:butcher",
+          "minecraft:fletcher",
+          "minecraft:mason",
+          "minecraft:leatherworker"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "quick",
+          "next": "hub"
+        },
+        {
+          "id": "later",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "time_meal": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 0,
+        "time": [
+          "noon"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "accept",
+          "next": "meal_share",
+          "affinity": 1
+        },
+        {
+          "id": "decline",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "meal_share": {
+      "responses_from": "common"
+    },
+    "time_bed": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "time": [
+          "night"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "sleep",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "quick",
+          "next": "hub"
+        }
+      ]
+    },
+    "trait_ambitious_proud": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "ambitious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_ambitious_greedy": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "ambitious",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "trade",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "trait_friendly_generous": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_friendly_playful": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "laugh",
+          "next": "playful_laugh",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "playful_laugh": {
+      "responses_from": "common"
+    },
+    "trait_friendly_gossip": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "tell",
+          "action": "gossip"
+        },
+        {
+          "id": "hush",
+          "next": "gossip_hush"
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "gossip_hush": {
+      "responses_from": "common"
+    },
+    "trait_calm_honest": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "calm",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "trait_cautious_gloomy": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "worried",
+          "action": "mood"
+        },
+        {
+          "id": "more",
+          "action": "news"
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "trait_humble_wise": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "trait": "humble",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "wisdom",
+          "action": "advice"
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "rumor_fortress": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "been",
+          "next": "rumor_fortress_been"
+        },
+        {
+          "id": "map",
+          "next": "rumor_no_map"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_fortress_been": {
+      "responses_from": "common"
+    },
+    "rumor_no_map": {
+      "responses_from": "common"
+    },
+    "rumor_lights": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "investigate",
+          "next": "rumor_careful",
+          "affinity": 1
+        },
+        {
+          "id": "seen",
+          "next": "rumor_lights_seen"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_careful": {
+      "responses_from": "common"
+    },
+    "rumor_lights_seen": {
+      "responses_from": "common"
+    },
+    "rumor_librarian": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "profession": [
+          "minecraft:farmer",
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith",
+          "minecraft:cartographer",
+          "minecraft:cleric",
+          "minecraft:fisherman",
+          "minecraft:shepherd",
+          "minecraft:butcher",
+          "minecraft:fletcher",
+          "minecraft:mason",
+          "minecraft:leatherworker",
+          "minecraft:none",
+          "minecraft:nitwit"
+        ]
+      },
+      "responses": [
+        {
+          "id": "where",
+          "next": "rumor_books_where"
+        },
+        {
+          "id": "just_rumor",
+          "next": "rumor_shrug"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_books_where": {
+      "responses_from": "common"
+    },
+    "rumor_shrug": {
+      "responses_from": "common"
+    },
+    "rumor_argument": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "why",
+          "next": "rumor_argument_why"
+        },
+        {
+          "id": "resolved",
+          "next": "rumor_argument_resolved"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_argument_why": {
+      "responses_from": "common"
+    },
+    "rumor_argument_resolved": {
+      "responses_from": "common"
+    },
+    "rumor_love": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "who_told",
+          "next": "rumor_love_who"
+        },
+        {
+          "id": "nice",
+          "next": "rumor_love_nice"
+        },
+        {
+          "id": "hush",
+          "next": "gossip_hush"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_love_who": {
+      "responses_from": "common"
+    },
+    "rumor_love_nice": {
+      "responses_from": "common"
+    },
+    "rumor_thief": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "investigate",
+          "next": "rumor_careful",
+          "affinity": 1
+        },
+        {
+          "id": "suspect",
+          "next": "rumor_thief_suspect"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_thief_suspect": {
+      "responses_from": "common"
     }
   }
 }

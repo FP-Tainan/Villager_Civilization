@@ -41,21 +41,24 @@ public final class DialogueBook {
      * @param traits     os traços marcantes dele
      * @param time       dawn, morning, noon, afternoon, dusk ou night
      * @param weather    clear, rain ou thunder
-     * @param village    o que se passa na vila dele: low_food, plenty_food, raided, requests, knows_village, kingdom
+     * @param village    o que se passa com ele e com a vila dele: low_food, plenty_food, raided, requests,
+     *                   knows_village, kingdom, housing_short, growing, is_ruler, player_founder, has_friend
+     * @param remembers  o que ele lembra deste jogador: o id da ação (attack_villager, complete_quest...),
+     *                   {@code victim:<ação>} se foi com ele, e heard_crime se soube de um crime por outro
      * @param absentDays há quantos dias de jogo ele não fala com este jogador; -1 se nunca falou
      */
     public record Facts(String profession, int opinion, boolean firstMeeting, List<String> traits, String time,
                         String weather, boolean adult, boolean married, boolean hasChildren, boolean homeless,
-                        boolean hasVillage, Set<String> village, int absentDays, boolean giftedRecently) {
+                        boolean hasVillage, Set<String> village, int absentDays, boolean giftedRecently, Set<String> remembers) {
     }
 
     /** As condições de um nó ou de uma resposta. O que é nulo não é conferido. */
     public record Conditions(List<String> profession, Integer opinionMin, Integer opinionMax, Boolean firstMeeting,
                              String trait, List<String> time, String weather, Boolean adult, Boolean married,
                              Boolean hasChildren, Boolean homeless, Boolean hasVillage, String village,
-                             Integer absentDaysMin, Boolean giftedRecently) {
+                             Integer absentDaysMin, Boolean giftedRecently, String remembers) {
 
-        public static final Conditions NONE = new Conditions(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        public static final Conditions NONE = new Conditions(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
         public boolean match(Facts facts) {
             return (profession == null || profession.contains(facts.profession()))
@@ -72,7 +75,8 @@ public final class DialogueBook {
                     && (hasVillage == null || hasVillage == facts.hasVillage())
                     && (village == null || facts.village().contains(village))
                     && (absentDaysMin == null || facts.absentDays() >= absentDaysMin)
-                    && (giftedRecently == null || giftedRecently == facts.giftedRecently());
+                    && (giftedRecently == null || giftedRecently == facts.giftedRecently())
+                    && (remembers == null || facts.remembers().contains(remembers));
         }
     }
 
@@ -159,7 +163,7 @@ public final class DialogueBook {
 
     private static Conditions conditions(JsonObject json, boolean entry) {
         if (json == null) {
-            return entry ? new Conditions(null, DEFAULT_ENTRY_OPINION, null, null, null, null, null, null, null, null, null, null, null, null, null)
+            return entry ? new Conditions(null, DEFAULT_ENTRY_OPINION, null, null, null, null, null, null, null, null, null, null, null, null, null, null)
                     : Conditions.NONE;
         }
         Integer opinionMin = json.has("opinion_min") ? Integer.valueOf(json.get("opinion_min").getAsInt()) : entry ? DEFAULT_ENTRY_OPINION : null;
@@ -167,8 +171,8 @@ public final class DialogueBook {
                 json.has("trait") ? json.get("trait").getAsString() : null, strings(json, "time"),
                 json.has("weather") ? json.get("weather").getAsString() : null, optionalBool(json, "adult"), optionalBool(json, "married"),
                 optionalBool(json, "has_children"), optionalBool(json, "homeless"), optionalBool(json, "has_village"),
-                json.has("village") ? json.get("village").getAsString() : null, optionalInt(json, "absent_days_min"),
-                optionalBool(json, "gifted_recently"));
+                json.has("village") ? json.get("village").getAsString() : json.has("state") ? json.get("state").getAsString() : null, optionalInt(json, "absent_days_min"),
+                optionalBool(json, "gifted_recently"), json.has("remembers") ? json.get("remembers").getAsString() : null);
     }
 
     private static List<String> strings(JsonObject json, String key) {

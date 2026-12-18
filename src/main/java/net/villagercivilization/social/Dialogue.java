@@ -67,6 +67,8 @@ public final class Dialogue {
     public static final int MAX_KINDNESS = 3;
     /** Com esta comida por morador ou mais, a vila está de despensa cheia. */
     public static final int PLENTY_FOOD_DAYS = 8;
+    /** Com esta gente ou mais, os moradores comentam que a vila cresceu. */
+    public static final int GROWING_VILLAGE = 12;
 
     /** Amizade ou desafeto com outro cidadão a partir do qual ele comenta. */
     public static final int GOSSIP_THRESHOLD = 10;
@@ -121,7 +123,20 @@ public final class Dialogue {
         VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
         java.util.Set<String> state = new java.util.HashSet<>();
         if (village != null) {
-            int population = Villages.members(registry, village).size();
+            List<CitizenProfile> members = Villages.members(registry, village);
+            int population = members.size();
+            if (members.stream().anyMatch(member -> member.isAdult(now) && member.home().house().isEmpty())) {
+                state.add("housing_short");
+            }
+            if (population >= GROWING_VILLAGE) {
+                state.add("growing");
+            }
+            if (Kingdoms.kingdomOf(registry, village).flatMap(kingdom -> kingdom.ruler()).filter(profile.id()::equals).isPresent()) {
+                state.add("is_ruler");
+            }
+            if (village.founder().filter(who::equals).isPresent()) {
+                state.add("player_founder");
+            }
             if (population > 0 && village.stock().food() < population * LOW_FOOD_DAYS) {
                 state.add("low_food");
             }
@@ -141,17 +156,35 @@ public final class Dialogue {
                 state.add("kingdom");
             }
         }
+        if (profile.social().relations().values().stream().anyMatch(relation -> relation >= GOSSIP_THRESHOLD)) {
+            state.add("has_friend");
+        }
+        // O que ele lembra deste jogador: o que viu, o que sofreu e o que lhe contaram.
+        java.util.Set<String> remembers = new java.util.HashSet<>();
+        for (net.villagercivilization.memory.Memory memory : profile.social().memories()) {
+            registry.findEvent(memory.event()).filter(event -> event.author().equals(who)).ifPresent(event -> {
+                remembers.add(event.action().id());
+                if (memory.source() == net.villagercivilization.memory.MemorySource.INVOLVED) {
+                    remembers.add("victim:" + event.action().id());
+                }
+                if (memory.source() == net.villagercivilization.memory.MemorySource.HEARSAY && event.action().isCrime()) {
+                    remembers.add("heard_crime");
+                }
+            });
+        }
+        boolean snow = level.isRaining() && level.getBiome(player.blockPosition()).value()
+                .getPrecipitationAt(player.blockPosition(), level.getSeaLevel()) == net.minecraft.world.level.biome.Biome.Precipitation.SNOW;
         long seen = profile.social().lastSeen(who);
         long gift = profile.social().lastGiftFrom(who);
         long clock = Math.floorMod(level.getOverworldClockTime(), 24000L);
         String time = clock < 1000 ? "dawn" : clock < 5000 ? "morning" : clock < 7000 ? "noon" : clock < 11500 ? "afternoon"
                 : clock < 13000 ? "dusk" : clock < 23000 ? "night" : "dawn";
         return new DialogueBook.Facts(profile.profession(), profile.reputationOf(who), seen == Long.MIN_VALUE,
-                profile.personality().dominantTraits(2), time, level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear",
+                profile.personality().dominantTraits(2), time, snow ? "snow" : level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear",
                 profile.isAdult(now), profile.home().partner().isPresent(), !profile.home().children().isEmpty(),
                 profile.home().house().isEmpty(), village != null, state,
                 seen == Long.MIN_VALUE ? -1 : (int) ((now - seen) / COOLDOWN),
-                gift != Long.MIN_VALUE && now - gift < COOLDOWN * 3);
+                gift != Long.MIN_VALUE && now - gift < COOLDOWN * 3, remembers);
     }
 
     /**
@@ -258,10 +291,10 @@ public final class Dialogue {
         return profile.reputationOf(who) - before;
     }
 
-    /** O pedido de desculpas: o inimigo não aceita, o esquentado também não; os outros hostis cedem um pouco por dia. */
+    /** O pedido de desculpas: o inimigo não aceita, o esquentado também não; os outros que estão de mal cedem um pouco por dia. */
     public static Component apologize(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
         ReputationLevel opinion = profile.levelOf(player.getUUID());
-        if (!opinion.refusesTrade()) {
+        if (!opinion.refusesTrade() && profile.reputationOf(player.getUUID()) >= 0) {
             return line("apology.unneeded");
         }
         if (opinion == ReputationLevel.ENEMY || profile.personality().dominantTraits(2).contains("short_tempered")) {

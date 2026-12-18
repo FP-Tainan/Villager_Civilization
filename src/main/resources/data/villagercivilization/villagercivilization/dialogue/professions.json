@@ -1,185 +1,581 @@
 {
   "nodes": {
     "farmer_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:farmer"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "harvest", "action": "work"},
-        {"id": "crops", "next": "farmer_crops"},
-        {"id": "life", "next": "farmer_life", "affinity": 1},
-        {"id": "buy", "action": "trade"}
+        {
+          "id": "harvest",
+          "action": "work"
+        },
+        {
+          "id": "crops",
+          "next": "farmer_crops"
+        },
+        {
+          "id": "life",
+          "next": "farmer_life",
+          "affinity": 1
+        },
+        {
+          "id": "buy",
+          "action": "trade"
+        }
       ],
       "responses_from": "common"
     },
-    "farmer_crops": {"variants": 2, "responses_from": "common"},
-    "farmer_life": {"responses_from": "common"},
-
+    "farmer_crops": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "seeds",
+          "next": "farmer_seeds",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "farmer_life": {
+      "responses_from": "common"
+    },
     "smith_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:armorer", "minecraft:weaponsmith", "minecraft:toolsmith"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "wares", "action": "trade"},
-        {"id": "craft", "next": "smith_craft", "affinity": 1},
-        {"id": "material", "action": "work"},
-        {"id": "business", "next": "smith_business"}
+        {
+          "id": "wares",
+          "action": "trade"
+        },
+        {
+          "id": "craft",
+          "next": "smith_craft",
+          "affinity": 1
+        },
+        {
+          "id": "material",
+          "action": "work"
+        },
+        {
+          "id": "business",
+          "next": "smith_business"
+        }
       ],
       "responses_from": "common"
     },
-    "smith_craft": {"responses_from": "common"},
-    "smith_business": {"responses_from": "common"},
-
+    "smith_craft": {
+      "responses": [
+        {
+          "id": "repair",
+          "next": "smith_repair"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "smith_business": {
+      "responses_from": "common"
+    },
     "librarian_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:librarian"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:librarian"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "history", "next": "librarian_history", "affinity": 1, "when": {"has_village": true}},
-        {"id": "legend", "next": "librarian_legend"},
-        {"id": "books", "action": "trade"},
-        {"id": "learn", "next": "librarian_learn"}
+        {
+          "id": "history",
+          "next": "librarian_history",
+          "affinity": 1,
+          "when": {
+            "has_village": true
+          }
+        },
+        {
+          "id": "legend",
+          "next": "librarian_legend"
+        },
+        {
+          "id": "books",
+          "action": "trade"
+        },
+        {
+          "id": "learn",
+          "next": "librarian_learn"
+        }
       ],
       "responses_from": "common"
     },
-    "librarian_history": {"responses_from": "common"},
-    "librarian_legend": {"variants": 3, "responses_from": "common"},
-    "librarian_learn": {"variants": 2, "responses_from": "common"},
-
+    "librarian_history": {
+      "responses_from": "common"
+    },
+    "librarian_legend": {
+      "variants": 3,
+      "responses_from": "common"
+    },
+    "librarian_learn": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "recent",
+          "next": "librarian_recent",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
     "cartographer_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:cartographer"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:cartographer"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "villages", "action": "news"},
-        {"id": "discovery", "next": "cartographer_discovery", "affinity": 1},
-        {"id": "maps", "action": "trade"},
-        {"id": "explore", "action": "work"}
+        {
+          "id": "villages",
+          "action": "news"
+        },
+        {
+          "id": "discovery",
+          "next": "cartographer_discovery",
+          "affinity": 1
+        },
+        {
+          "id": "maps",
+          "action": "trade"
+        },
+        {
+          "id": "explore",
+          "action": "work"
+        }
       ],
       "responses_from": "common"
     },
-    "cartographer_discovery": {"variants": 2, "responses_from": "common"},
-
+    "cartographer_discovery": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "ruins",
+          "next": "cartographer_ruins"
+        }
+      ],
+      "responses_from": "common"
+    },
     "cleric_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:cleric"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:cleric"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "beliefs", "next": "cleric_beliefs", "affinity": 1},
-        {"id": "trouble", "action": "news"},
-        {"id": "blessing", "next": "cleric_blessing"},
-        {"id": "help", "action": "advice"}
+        {
+          "id": "beliefs",
+          "next": "cleric_beliefs",
+          "affinity": 1
+        },
+        {
+          "id": "trouble",
+          "action": "news"
+        },
+        {
+          "id": "blessing",
+          "next": "cleric_blessing"
+        },
+        {
+          "id": "help",
+          "action": "advice"
+        }
       ],
       "responses_from": "common"
     },
-    "cleric_beliefs": {"responses_from": "common"},
-    "cleric_blessing": {"variants": 2, "responses_from": "common"},
-
+    "cleric_beliefs": {
+      "responses_from": "common"
+    },
+    "cleric_blessing": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "heal",
+          "next": "cleric_heal"
+        }
+      ],
+      "responses_from": "common"
+    },
     "fisherman_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:fisherman"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:fisherman"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "today", "next": "fisherman_today"},
-        {"id": "strange", "next": "fisherman_strange", "affinity": 1},
-        {"id": "spot", "next": "fisherman_spot"},
-        {"id": "buy", "action": "trade"}
+        {
+          "id": "today",
+          "next": "fisherman_today"
+        },
+        {
+          "id": "strange",
+          "next": "fisherman_strange",
+          "affinity": 1
+        },
+        {
+          "id": "spot",
+          "next": "fisherman_spot"
+        },
+        {
+          "id": "buy",
+          "action": "trade"
+        }
       ],
       "responses_from": "common"
     },
-    "fisherman_today": {"variants": 2, "responses_from": "common"},
-    "fisherman_strange": {"variants": 2, "responses_from": "common"},
-    "fisherman_spot": {"responses_from": "common"},
-
+    "fisherman_today": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "together",
+          "next": "fisherman_together",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "fisherman_strange": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "fisherman_spot": {
+      "responses_from": "common"
+    },
     "shepherd_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:shepherd"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:shepherd"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "flock", "next": "shepherd_flock"},
-        {"id": "life", "next": "shepherd_life", "affinity": 1},
-        {"id": "animals", "action": "work"},
-        {"id": "wool", "action": "trade"}
+        {
+          "id": "flock",
+          "next": "shepherd_flock"
+        },
+        {
+          "id": "life",
+          "next": "shepherd_life",
+          "affinity": 1
+        },
+        {
+          "id": "animals",
+          "action": "work"
+        },
+        {
+          "id": "wool",
+          "action": "trade"
+        }
       ],
       "responses_from": "common"
     },
-    "shepherd_flock": {"variants": 2, "responses_from": "common"},
-    "shepherd_life": {"responses_from": "common"},
-
+    "shepherd_flock": {
+      "variants": 2,
+      "responses": [
+        {
+          "id": "missing",
+          "next": "shepherd_missing"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "shepherd_life": {
+      "responses_from": "common"
+    },
     "butcher_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:butcher"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:butcher"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "buy", "action": "trade"},
-        {"id": "business", "next": "butcher_business"},
-        {"id": "supply", "action": "work"}
+        {
+          "id": "buy",
+          "action": "trade"
+        },
+        {
+          "id": "business",
+          "next": "butcher_business"
+        },
+        {
+          "id": "supply",
+          "action": "work"
+        }
       ],
       "responses_from": "common"
     },
-    "butcher_business": {"variants": 2, "responses_from": "common"},
-
+    "butcher_business": {
+      "variants": 2,
+      "responses_from": "common"
+    },
     "fletcher_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:fletcher"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:fletcher"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "bows", "action": "trade"},
-        {"id": "aim", "next": "fletcher_aim", "affinity": 1},
-        {"id": "danger", "action": "news"}
+        {
+          "id": "bows",
+          "action": "trade"
+        },
+        {
+          "id": "aim",
+          "next": "fletcher_aim",
+          "affinity": 1
+        },
+        {
+          "id": "danger",
+          "action": "news"
+        }
       ],
       "responses_from": "common"
     },
-    "fletcher_aim": {"responses_from": "common"},
-
+    "fletcher_aim": {
+      "responses_from": "common"
+    },
     "mason_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:mason"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:mason"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "stone", "action": "trade"},
-        {"id": "build", "next": "mason_build", "affinity": 1},
-        {"id": "houses", "action": "advice"}
+        {
+          "id": "stone",
+          "action": "trade"
+        },
+        {
+          "id": "build",
+          "next": "mason_build",
+          "affinity": 1
+        },
+        {
+          "id": "houses",
+          "action": "advice"
+        }
       ],
       "responses_from": "common"
     },
-    "mason_build": {"responses_from": "common"},
-
+    "mason_build": {
+      "responses_from": "common"
+    },
     "leatherworker_greeting": {
-      "entry": true, "priority": 6, "variants": 2,
-      "when": {"profession": ["minecraft:leatherworker"], "adult": true},
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:leatherworker"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "wares", "action": "trade"},
-        {"id": "craft", "next": "leatherworker_craft", "affinity": 1},
-        {"id": "material", "action": "work"}
+        {
+          "id": "wares",
+          "action": "trade"
+        },
+        {
+          "id": "craft",
+          "next": "leatherworker_craft",
+          "affinity": 1
+        },
+        {
+          "id": "material",
+          "action": "work"
+        }
       ],
       "responses_from": "common"
     },
-    "leatherworker_craft": {"responses_from": "common"},
-
+    "leatherworker_craft": {
+      "responses_from": "common"
+    },
     "idle_greeting": {
-      "entry": true, "priority": 5, "variants": 3,
-      "when": {"profession": ["minecraft:none", "minecraft:nitwit"], "adult": true},
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:none",
+          "minecraft:nitwit"
+        ],
+        "adult": true
+      },
       "responses": [
-        {"id": "job", "next": "idle_job"},
-        {"id": "day", "action": "mood"}
+        {
+          "id": "job",
+          "next": "idle_job"
+        },
+        {
+          "id": "day",
+          "action": "mood"
+        }
       ],
       "responses_from": "common"
     },
-    "idle_job": {"variants": 2, "responses_from": "common"},
-
+    "idle_job": {
+      "variants": 2,
+      "responses_from": "common"
+    },
     "guard_greeting": {
-      "entry": true, "priority": 11, "variants": 3,
-      "when": {"profession": ["villagercivilization:village_guard"]},
+      "entry": true,
+      "priority": 11,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
       "responses": [
-        {"id": "adventurer", "next": "guard_adventurer", "affinity": 1},
-        {"id": "help", "action": "advice"},
-        {"id": "danger", "action": "news"},
-        {"id": "rules", "next": "guard_rules"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "adventurer",
+          "next": "guard_adventurer",
+          "affinity": 1
+        },
+        {
+          "id": "help",
+          "action": "advice"
+        },
+        {
+          "id": "danger",
+          "action": "news"
+        },
+        {
+          "id": "rules",
+          "next": "guard_rules"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
     },
     "guard_adventurer": {
       "responses": [
-        {"id": "rules", "next": "guard_rules"},
-        {"id": "danger", "action": "news", "next": "guard_greeting"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "rules",
+          "next": "guard_rules"
+        },
+        {
+          "id": "danger",
+          "action": "news",
+          "next": "guard_greeting"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
     },
     "guard_rules": {
       "responses": [
-        {"id": "understood", "action": "close", "affinity": 1},
-        {"id": "danger", "action": "news", "next": "guard_greeting"}
+        {
+          "id": "chief",
+          "next": "guard_chief"
+        },
+        {
+          "id": "understood",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "danger",
+          "action": "news",
+          "next": "guard_greeting"
+        }
+      ]
+    },
+    "farmer_seeds": {
+      "responses_from": "common"
+    },
+    "smith_repair": {
+      "responses_from": "common"
+    },
+    "librarian_recent": {
+      "responses_from": "common"
+    },
+    "cartographer_ruins": {
+      "responses_from": "common"
+    },
+    "cleric_heal": {
+      "responses": [
+        {
+          "id": "potions",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "fisherman_together": {
+      "responses_from": "common"
+    },
+    "shepherd_missing": {
+      "responses_from": "common"
+    },
+    "guard_chief": {
+      "responses": [
+        {
+          "id": "understood",
+          "action": "close",
+          "affinity": 1
+        },
+        {
+          "id": "danger",
+          "action": "news",
+          "next": "guard_greeting"
+        }
       ]
     }
   }

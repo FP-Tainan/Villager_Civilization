@@ -90,6 +90,17 @@ public class DialogueGameTest {
             foe.setReputation(who, -90);
             says(helper, Dialogue.apologize(player, level, foe), "apology.reject", "o inimigo não aceita desculpas");
             helper.assertValueEqual(foe.reputationOf(who), -90, "opinião do inimigo");
+            // Quem viu o jogador bater num vizinho lembra disso na conversa.
+            helper.assertTrue(Dialogue.facts(player, level, foe).remembers().isEmpty(), "sem lembranças, nada a cobrar");
+            net.villagercivilization.memory.EventRecord blow = new net.villagercivilization.memory.EventRecord(UUID.randomUUID(),
+                    net.villagercivilization.reputation.ReputationAction.ATTACK_VILLAGER, who, Optional.of(citizen.id()),
+                    "minecraft:overworld", 0L, level.getGameTime(), List.of(foe.id()));
+            CitizenRegistry.get(level.getServer()).addEvent(blow);
+            net.villagercivilization.reputation.ReputationService.learn(foe, blow, net.villagercivilization.memory.MemorySource.WITNESS, null, level.getGameTime());
+            net.villagercivilization.reputation.ReputationService.learn(citizen, blow, net.villagercivilization.memory.MemorySource.INVOLVED, null, level.getGameTime());
+            helper.assertTrue(Dialogue.facts(player, level, foe).remembers().contains("attack_villager"), "a testemunha lembra da agressão");
+            helper.assertTrue(Dialogue.facts(player, level, citizen).remembers().contains("victim:attack_villager"), "a vítima lembra que foi com ela");
+            citizen.setReputation(who, -41);
 
             // Neutro: a gentileza rende uma vez por dia e no máximo ${MAX}; favor é para amigo.
             CitizenProfile fresh = world.citizen(home, "minecraft:farmer");

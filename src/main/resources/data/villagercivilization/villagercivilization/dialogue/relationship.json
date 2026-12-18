@@ -4,73 +4,168 @@
       "entry": true,
       "priority": 10,
       "variants": 3,
-      "when": {"opinion_min": -100, "opinion_max": -75},
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75
+      },
       "responses": [
-        {"id": "apologize", "action": "apologize", "next": "enemy_greeting"},
-        {"id": "trust", "action": "advice", "next": "enemy_greeting"},
-        {"id": "dont_care", "action": "close", "affinity": -3},
-        {"id": "leave", "action": "close"}
+        {
+          "id": "apologize",
+          "action": "apologize",
+          "next": "enemy_greeting"
+        },
+        {
+          "id": "trust",
+          "action": "advice",
+          "next": "enemy_greeting"
+        },
+        {
+          "id": "dont_care",
+          "action": "close",
+          "affinity": -3
+        },
+        {
+          "id": "leave",
+          "action": "close"
+        }
       ]
     },
     "hostile_greeting": {
       "entry": true,
       "priority": 10,
       "variants": 3,
-      "when": {"opinion_min": -74, "opinion_max": -25},
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25
+      },
       "responses": [
-        {"id": "apologize", "action": "apologize", "next": "hostile_greeting"},
-        {"id": "forget", "action": "apologize", "next": "hostile_greeting"},
-        {"id": "gift", "next": "gift_hint"},
-        {"id": "trust", "action": "advice", "next": "hostile_greeting"},
-        {"id": "dont_care", "action": "close", "affinity": -3},
-        {"id": "leave", "action": "close"}
+        {
+          "id": "apologize",
+          "action": "apologize",
+          "next": "hostile_greeting"
+        },
+        {
+          "id": "forget",
+          "action": "apologize",
+          "next": "hostile_greeting"
+        },
+        {
+          "id": "gift",
+          "next": "gift_hint"
+        },
+        {
+          "id": "trust",
+          "action": "advice",
+          "next": "hostile_greeting"
+        },
+        {
+          "id": "dont_care",
+          "action": "close",
+          "affinity": -3
+        },
+        {
+          "id": "leave",
+          "action": "close"
+        }
       ]
     },
     "wary_greeting": {
       "entry": true,
       "priority": 6,
       "variants": 2,
-      "when": {"opinion_min": -24, "opinion_max": -5},
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5
+      },
       "responses_from": "generic"
     },
     "known_greeting": {
       "entry": true,
       "priority": 5,
       "variants": 3,
-      "when": {"opinion_min": 25, "opinion_max": 49},
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49
+      },
       "responses_from": "generic"
     },
     "friend_greeting": {
       "entry": true,
       "priority": 7,
       "variants": 3,
-      "when": {"opinion_min": 50, "opinion_max": 74},
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74
+      },
       "responses": [
-        {"id": "things", "action": "news"},
-        {"id": "family", "action": "about"},
-        {"id": "gift", "next": "gift_hint"},
-        {"id": "help", "action": "advice"},
-        {"id": "favor", "action": "favor", "when": {"adult": true}},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "things",
+          "action": "news"
+        },
+        {
+          "id": "family",
+          "action": "about"
+        },
+        {
+          "id": "gift",
+          "next": "gift_hint"
+        },
+        {
+          "id": "help",
+          "action": "advice"
+        },
+        {
+          "id": "favor",
+          "action": "favor",
+          "when": {
+            "adult": true
+          }
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
     },
     "close_friend_greeting": {
       "entry": true,
       "priority": 7,
       "variants": 3,
-      "when": {"opinion_min": 75},
+      "when": {
+        "opinion_min": 75
+      },
       "responses_from": "friend_greeting"
     },
     "absent_greeting": {
       "entry": true,
       "priority": 9,
       "variants": 2,
-      "when": {"opinion_min": 25, "absent_days_min": 5, "adult": true},
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 5,
+        "adult": true
+      },
       "responses": [
-        {"id": "traveling", "next": "absent_travel", "affinity": 2},
-        {"id": "missed", "next": "absent_missed", "affinity": 2},
-        {"id": "questions", "next": "hub"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "traveling",
+          "next": "absent_travel",
+          "affinity": 2
+        },
+        {
+          "id": "missed",
+          "next": "absent_missed",
+          "affinity": 2
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
     },
     "absent_travel": {
@@ -83,34 +178,412 @@
       "entry": true,
       "priority": 8,
       "variants": 2,
-      "when": {"opinion_min": 0, "gifted_recently": true, "adult": true},
+      "when": {
+        "opinion_min": 0,
+        "gifted_recently": true,
+        "adult": true
+      },
       "responses_from": "generic"
     },
     "spouse_greeting": {
       "entry": true,
       "priority": 4,
       "variants": 2,
-      "when": {"opinion_min": 25, "married": true, "adult": true},
+      "when": {
+        "opinion_min": 25,
+        "married": true,
+        "adult": true
+      },
       "responses_from": "generic"
     },
     "parent_greeting": {
       "entry": true,
       "priority": 4,
       "variants": 2,
-      "when": {"opinion_min": 25, "has_children": true, "adult": true},
+      "when": {
+        "opinion_min": 25,
+        "has_children": true,
+        "adult": true
+      },
       "responses_from": "generic"
     },
     "homeless_greeting": {
       "entry": true,
       "priority": 5,
       "variants": 2,
-      "when": {"opinion_min": 0, "homeless": true, "adult": true},
+      "when": {
+        "opinion_min": 0,
+        "homeless": true,
+        "adult": true
+      },
       "responses": [
-        {"id": "build", "action": "advice", "affinity": 2},
-        {"id": "sorry_to_hear", "action": "mood", "affinity": 1},
-        {"id": "questions", "next": "hub"},
-        {"id": "bye", "action": "close", "affinity": 1}
+        {
+          "id": "build",
+          "action": "advice",
+          "affinity": 2
+        },
+        {
+          "id": "sorry_to_hear",
+          "action": "mood",
+          "affinity": 1
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
       ]
+    },
+    "parent_smith": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "has_children": true
+      },
+      "responses": [
+        {
+          "id": "good_trade",
+          "next": "parent_proud",
+          "affinity": 1
+        },
+        {
+          "id": "how_many",
+          "action": "about"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "parent_proud": {
+      "responses_from": "common"
+    },
+    "family_roots": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "has_village": true
+      },
+      "responses": [
+        {
+          "id": "ancestors",
+          "next": "family_ancestors",
+          "affinity": 1
+        },
+        {
+          "id": "travel",
+          "next": "family_travel"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "family_ancestors": {
+      "responses_from": "common"
+    },
+    "family_travel": {
+      "responses_from": "common"
+    },
+    "spouse_bread": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "married": true
+      },
+      "responses": [
+        {
+          "id": "taste",
+          "next": "spouse_taste",
+          "affinity": 1
+        },
+        {
+          "id": "long",
+          "next": "spouse_long"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "spouse_taste": {
+      "responses_from": "common"
+    },
+    "spouse_long": {
+      "responses_from": "common"
+    },
+    "spouse_late": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "married": true,
+        "time": [
+          "dusk",
+          "night"
+        ]
+      },
+      "responses": [
+        {
+          "id": "worried",
+          "next": "spouse_worried",
+          "affinity": 1
+        },
+        {
+          "id": "look",
+          "next": "spouse_look",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "spouse_worried": {
+      "responses_from": "common"
+    },
+    "spouse_look": {
+      "responses_from": "common"
+    },
+    "bigger_house": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 0,
+        "has_children": true,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "help",
+          "action": "advice",
+          "affinity": 1
+        },
+        {
+          "id": "growing",
+          "action": "about"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "old_friends": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "state": "knows_village"
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "news"
+        },
+        {
+          "id": "visit",
+          "next": "old_friends_visit",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "old_friends_visit": {
+      "responses_from": "common"
+    },
+    "friend_mention": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 0,
+        "state": "has_friend",
+        "adult": true
+      },
+      "variants": 2,
+      "responses_from": "generic"
+    },
+    "memory_quest": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "victim:complete_quest",
+        "adult": true
+      },
+      "variants": 2,
+      "responses_from": "generic"
+    },
+    "memory_food": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "deliver_food",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "memory_founder": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "state": "player_founder",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "infraction": {
+      "abstract": true,
+      "responses": [
+        {
+          "id": "accident",
+          "next": "infraction_accident"
+        },
+        {
+          "id": "apologize",
+          "action": "apologize",
+          "next": "infraction_talk"
+        },
+        {
+          "id": "promise",
+          "action": "apologize",
+          "next": "infraction_talk"
+        },
+        {
+          "id": "pay",
+          "next": "gift_hint"
+        },
+        {
+          "id": "unfair",
+          "next": "offended",
+          "affinity": -2
+        },
+        {
+          "id": "nothing",
+          "action": "close"
+        }
+      ]
+    },
+    "infraction_talk": {
+      "responses_from": "infraction"
+    },
+    "infraction_accident": {
+      "responses": [
+        {
+          "id": "sorry",
+          "action": "apologize",
+          "next": "infraction_talk"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "crime_assault": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "remembers": "attack_villager"
+      },
+      "variants": 2,
+      "responses_from": "infraction"
+    },
+    "crime_assault_victim": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "remembers": "victim:attack_villager"
+      },
+      "responses_from": "infraction"
+    },
+    "crime_golem": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "remembers": "kill_golem"
+      },
+      "responses_from": "infraction"
+    },
+    "crime_murder": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "remembers": "kill_villager"
+      },
+      "variants": 2,
+      "responses_from": "infraction"
+    },
+    "crime_hearsay": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "remembers": "heard_crime"
+      },
+      "responses_from": "infraction"
+    },
+    "rumor_good_word": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 50,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "glad",
+          "next": "rumor_glad",
+          "affinity": 1
+        },
+        {
+          "id": "who",
+          "next": "rumor_who"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_glad": {
+      "responses_from": "common"
+    },
+    "rumor_who": {
+      "responses_from": "common"
+    },
+    "rumor_unwelcome": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "who",
+          "next": "rumor_unwelcome_who"
+        },
+        {
+          "id": "fix",
+          "action": "advice",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "rumor_unwelcome_who": {
+      "responses_from": "common"
     }
   }
 }

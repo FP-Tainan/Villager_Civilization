@@ -41,13 +41,37 @@ class DialogueBookTest {
     }
 
     private static DialogueBook.Facts facts(String profession, int opinion, boolean firstMeeting, boolean adult) {
+        return facts(profession, opinion, firstMeeting, adult, Set.of(), Set.of());
+    }
+
+    private static DialogueBook.Facts facts(String profession, int opinion, boolean firstMeeting, boolean adult,
+                                            Set<String> state, Set<String> remembers) {
         return new DialogueBook.Facts(profession, opinion, firstMeeting, List.of("calm"), "morning", "clear", adult,
-                false, false, false, true, Set.of(), firstMeeting ? -1 : 0, false);
+                false, false, false, true, state, firstMeeting ? -1 : 0, false, remembers);
+    }
+
+    /** Quem lembra de um crime do jogador cobra o crime; quem governa fala como governante. */
+    @Test
+    void memoryAndRankChangeTheOpening() {
+        Random random = new Random(11);
+        Set<String> grudge = new TreeSet<>();
+        Set<String> clean = new TreeSet<>();
+        for (int n = 0; n < 200; n++) {
+            grudge.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true, Set.of(), Set.of("attack_villager")), random).id());
+            clean.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).id());
+            assertEquals("ruler_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", 10, false, true, Set.of("is_ruler"), Set.of()), random).id());
+        }
+        assertEquals(Set.of("crime_assault", "hostile_greeting"), grudge);
+        assertEquals(Set.of("hostile_greeting"), clean);
+        // Depois do pedido de desculpas a conversa continua nas respostas de quem foi acusado.
+        List<String> answers = DialogueBook.responses(BOOK, BOOK.get("crime_assault"),
+                facts("minecraft:farmer", -40, false, true)).stream().map(DialogueBook.Response::id).toList();
+        assertEquals(List.of("accident", "apologize", "promise", "pay", "unfair", "nothing"), answers);
     }
 
     @Test
     void theBookHasNoLooseEnds() {
-        assertTrue(BOOK.size() > 80, "nós lidos: " + BOOK.size());
+        assertTrue(BOOK.size() > 150, "nós lidos: " + BOOK.size());
         assertEquals(List.of(), DialogueBook.problems(BOOK));
     }
 
@@ -88,7 +112,7 @@ class DialogueBookTest {
     void theRightLineOpensTheConversation() {
         Random random = new Random(7);
         for (int n = 0; n < 50; n++) {
-            assertEquals("first_meeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", 0, true, true), random).id());
+            assertEquals("first_meeting", DialogueBook.entry(BOOK, facts("minecraft:librarian", 0, true, true), random).id());
             assertEquals("hostile_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).id());
             assertEquals("enemy_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -90, true, true), random).id());
             assertEquals("child_greeting", DialogueBook.entry(BOOK, facts("minecraft:none", 0, true, false), random).id());
