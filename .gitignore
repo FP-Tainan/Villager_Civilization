@@ -29,3 +29,6 @@ Thumbs.db
 # Logs / dumps
 *.log
 *.hprof
+
+# Logs do jogo
+logs/

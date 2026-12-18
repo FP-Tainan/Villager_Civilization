@@ -3,6 +3,7 @@
   "package": "net.villagercivilization.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "JigsawStructureMixin",
     "StructureTemplatePoolAccessor",
     "VillagerBreedingMixin"
   ],

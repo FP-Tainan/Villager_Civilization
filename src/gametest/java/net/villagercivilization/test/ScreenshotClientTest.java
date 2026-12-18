@@ -100,6 +100,15 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("2_ficha_do_cidadao");
 
+            // A conversa: o botão da ficha pede o cumprimento ao servidor, e cada pergunta troca a fala.
+            context.clickScreenButton("villagercivilization.talk.button.talk");
+            context.waitForScreen(net.villagercivilization.client.TalkScreen.class);
+            context.waitTicks(5);
+            context.takeScreenshot("11_conversa");
+            context.clickScreenButton("villagercivilization.talk.button.news");
+            context.waitTicks(20);
+            context.takeScreenshot("12_novidades");
+
             context.setScreen(() -> new VillageSheetScreen(sheets.village()));
             context.waitTicks(5);
             context.takeScreenshot("3_painel_da_vila");
@@ -138,6 +147,20 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             // O aviso de receitas novas (da entrega) cobre o canto da tela por uns segundos.
             context.waitTicks(140);
             context.takeScreenshot("10_mapa_territorial");
+
+            // O mesmo mapa para uma vila que não conhece nenhuma outra: de perto, com o chão e as casas.
+            net.villagercivilization.network.TerritoryMapPayload alone = server.computeOnServer(minecraft -> {
+                net.minecraft.server.level.ServerLevel level = minecraft.overworld();
+                net.minecraft.server.level.ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+                net.villagercivilization.network.TerritoryMapPayload full = net.villagercivilization.network.TerritoryMapPayload.of(
+                        Villages.villageAt(level, player.blockPosition()).orElseThrow(), CitizenRegistry.get(minecraft), player);
+                var one = List.of(full.places().getFirst());
+                return new net.villagercivilization.network.TerritoryMapPayload(full.village(), one, List.of(), full.playerX(), full.playerZ(),
+                        net.villagercivilization.network.TerritoryMapPayload.Terrain.survey(level, one));
+            });
+            context.setScreen(() -> new net.villagercivilization.client.TerritoryMapScreen(alone));
+            context.waitTicks(5);
+            context.takeScreenshot("13_mapa_de_uma_vila");
             context.runOnClient(client -> client.setScreenAndShow(null));
 
             // Com a interface na escala 1, a ficha tem altura para a família ficar embaixo do perfil.

@@ -22,8 +22,8 @@ public class TerritoryMapScreen extends SheetScreen {
     private static final int SEA = 0xFF2F6FB0;
     private static final int PAPER = 0xFFE9DDB6;
     private static final int LEGEND = 12;
-    /** O mapa nunca mostra menos que isto de mundo, para uma vila só não ocupar a tela toda. */
-    private static final int MIN_SPAN = 256;
+    /** O fundo do nome de uma vila, para ele se ler em cima do terreno. */
+    private static final int LABEL = 0xD0E9DDB6;
 
     private final TerritoryMapPayload map;
     private int mapHeight;
@@ -67,32 +67,24 @@ public class TerritoryMapScreen extends SheetScreen {
         }
 
         // A escala: tudo o que o mapa mostra, com os territórios inteiros e uma margem para os nomes.
-        int minX = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE;
-        int maxZ = Integer.MIN_VALUE;
-        for (TerritoryMapPayload.Place place : map.places()) {
-            minX = Math.min(minX, place.x() - place.radius());
-            maxX = Math.max(maxX, place.x() + place.radius());
-            minZ = Math.min(minZ, place.z() - place.radius());
-            maxZ = Math.max(maxZ, place.z() + place.radius());
-        }
-        double spanX = Math.max(MIN_SPAN, maxX - minX);
-        double spanZ = Math.max(MIN_SPAN, maxZ - minZ);
-        double scale = Math.min((w - 60) / spanX, (h - 30) / spanZ);
-        double midX = (minX + maxX) / 2.0;
-        double midZ = (minZ + maxZ) / 2.0;
+        TerritoryMapPayload.View view = TerritoryMapPayload.View.of(map.places());
+        double scale = Math.min((w - 60) / view.spanX(), (h - 30) / view.spanZ());
+        double midX = view.midX();
+        double midZ = view.midZ();
         int cx = x0 + w / 2;
         int cy = y0 + h / 2 - 4;
 
         graphics.enableScissor(x0, y0, x0 + w, y0 + h);
+        terrain(graphics, cx, cy, midX, midZ, scale);
         int[] px = new int[map.places().size()];
         int[] py = new int[map.places().size()];
         for (int n = 0; n < map.places().size(); n++) {
             TerritoryMapPayload.Place place = map.places().get(n);
             px[n] = cx + (int) Math.round((place.x() - midX) * scale);
             py[n] = cy + (int) Math.round((place.z() - midZ) * scale);
-            disc(graphics, px[n], py[n], Math.max(4, (int) Math.round(place.radius() * scale)), translucent(color(place.realm())));
+            int radius = Math.max(4, (int) Math.round(place.radius() * scale));
+            disc(graphics, px[n], py[n], radius, translucent(color(place.realm())));
+            ring(graphics, px[n], py[n], radius, color(place.realm()));
         }
         for (TerritoryMapPayload.Route route : map.routes()) {
             if (route.from() < px.length && route.to() < px.length) {
@@ -105,7 +97,12 @@ public class TerritoryMapScreen extends SheetScreen {
             graphics.fill(px[n] - size, py[n] - size, px[n] + size + 1, py[n] + size + 1, SheetArt.INK);
             graphics.fill(px[n] - size + 1, py[n] - size + 1, px[n] + size, py[n] + size, place.capital() ? 0xFFF2C744 : color(place.realm()));
             Component name = Component.literal(place.name());
-            graphics.text(this.font, name, px[n] - this.font.width(name) / 2, py[n] + size + 3, n == 0 ? SheetArt.INK : SheetArt.INK_SOFT, false);
+            int nameWidth = this.font.width(name);
+            // Num território pequeno o nome vai embaixo dele, para não o cobrir; num grande, embaixo do marco.
+            int radius = Math.max(4, (int) Math.round(place.radius() * scale));
+            int nameY = py[n] + (radius <= 28 ? radius + 3 : size + 3);
+            graphics.fill(px[n] - nameWidth / 2 - 2, nameY - 1, px[n] - nameWidth / 2 + nameWidth + 1, nameY + 9, LABEL);
+            graphics.text(this.font, name, px[n] - nameWidth / 2, nameY, n == 0 ? SheetArt.INK : SheetArt.INK_SOFT, false);
         }
         // O jogador: um ponto branco de borda escura.
         int playerX = cx + (int) Math.round((map.playerX() - midX) * scale);
@@ -163,7 +160,49 @@ public class TerritoryMapScreen extends SheetScreen {
     }
 
     private static int translucent(int color) {
-        return (color & 0x00FFFFFF) | 0x70000000;
+        return (color & 0x00FFFFFF) | 0x48000000;
+    }
+
+    /** O chão: cada célula na cor de mapa dela; as iguais em seguida na mesma linha viram um retângulo só. */
+    private void terrain(GuiGraphicsExtractor graphics, int cx, int cy, double midX, double midZ, double scale) {
+        TerritoryMapPayload.Terrain terrain = map.terrain();
+        for (int row = 0; row < terrain.rows(); row++) {
+            int top = cy + (int) Math.round((terrain.originZ() + row * terrain.cell() - midZ) * scale);
+            int bottom = cy + (int) Math.round((terrain.originZ() + (row + 1) * terrain.cell() - midZ) * scale);
+            if (bottom <= top) {
+                continue;
+            }
+            int start = 0;
+            while (start < terrain.columns()) {
+                int color = terrain.color(start, row);
+                int end = start + 1;
+                while (end < terrain.columns() && terrain.color(end, row) == color) {
+                    end++;
+                }
+                if (color != 0) {
+                    int from = cx + (int) Math.round((terrain.originX() + start * terrain.cell() - midX) * scale);
+                    int to = cx + (int) Math.round((terrain.originX() + end * terrain.cell() - midX) * scale);
+                    graphics.fill(from, top, to, bottom, 0xFF000000 | net.minecraft.world.level.material.MapColor.getColorFromPackedId(color));
+                }
+                start = end;
+            }
+        }
+    }
+
+    /** A borda do território, na cor cheia do reino. */
+    private static void ring(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+        int previous = 0;
+        for (int dy = -radius; dy <= radius; dy++) {
+            int half = (int) Math.sqrt(radius * radius - dy * dy);
+            int thickness = Math.max(1, Math.abs(half - previous));
+            if (dy > 0) {
+                int next = dy == radius ? 0 : (int) Math.sqrt(radius * radius - (dy + 1) * (dy + 1));
+                thickness = Math.max(1, half - next);
+            }
+            graphics.fill(cx - half, cy + dy, cx - half + thickness, cy + dy + 1, color);
+            graphics.fill(cx + half + 1 - thickness, cy + dy, cx + half + 1, cy + dy + 1, color);
+            previous = half;
+        }
     }
 
     private static void disc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {

@@ -128,7 +128,7 @@ abstract class SheetScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (this.minecraft != null && this.minecraft.options.keyInventory.matches(event)) {
+        if (this.minecraft != null && (this.minecraft.options.keyInventory.matches(event) || VillagerCivilizationClient.SHEET_KEY.matches(event))) {
             onClose();
             return true;
         }

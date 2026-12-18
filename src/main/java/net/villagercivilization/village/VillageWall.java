@@ -79,6 +79,39 @@ public final class VillageWall {
         levanta(level, planta.mapa(), alturas, planta.minX(), planta.minZ(), doAlto, base, cerca, escada);
     }
 
+    /**
+     * Se o chão por onde a muralha passaria serve para ela: mede o chão firme de trecho em trecho
+     * ao longo da borda e pergunta ao {@link VillageTerrain}. Em morro ou sobre água a muralha saía
+     * aos pedaços, enterrada num lado e debaixo d'água no outro.
+     */
+    public static boolean chaoServe(ServerLevel level, List<Faixa> ruas) {
+        Planta planta = planta(ruas);
+        if (planta == null) return false;
+        java.util.ArrayList<Integer> alturas = new java.util.ArrayList<>();
+        int molhados = 0;
+        byte[][] mapa = planta.mapa();
+        BlockPos.MutableBlockPos onde = new BlockPos.MutableBlockPos();
+        for (int x = 1; x < mapa.length - 1; x += 4) {
+            for (int z = 1; z < mapa[x].length - 1; z += 4) {
+                if (mapa[x][z] < BORDA) continue;
+                int dx = planta.minX() + x, dz = planta.minZ() + z;
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, dx, dz) - 1;
+                boolean molhado = false;
+                // desce pela copa, pelo tronco e pela água até o chão firme
+                while (y > level.getMinY()) {
+                    BlockState feitio = level.getBlockState(onde.set(dx, y, dz));
+                    boolean agua = !feitio.getFluidState().isEmpty();
+                    if (!agua && !podeSerTrocado(feitio)) break;
+                    molhado |= agua;
+                    y--;
+                }
+                alturas.add(y);
+                if (molhado) molhados++;
+            }
+        }
+        return VillageTerrain.flat(alturas.stream().mapToInt(Integer::intValue).toArray(), molhados);
+    }
+
     /** O mapa da aldeia e o canto de onde ele conta. */
     public record Planta(byte[][] mapa, int minX, int minZ) {
     }

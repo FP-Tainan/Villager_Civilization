@@ -63,9 +63,10 @@ public final class VillagePieces {
      * número não passa: o salto-de-encaixe não sabe limitar quantidade. Doze é o que faz sair <b>à volta de
      * uma</b> muralha por aldeia.
      *
-     * <p><b>E duas não estragam nada</b>, que é por isso que aqui se pode arriscar um número mais alto que o do
-     * Forte: desenhar a muralha outra vez é quase de graça — só se troca o que é trocável, e tijolo não é —, e
-     * a guarnição não dobra porque cada guarda confere se já há um ali.
+     * <p><b>E dois marcadores não estragam nada</b>, que é por isso que aqui se pode arriscar um número mais
+     * alto que o do Forte: só o primeiro desenha. O {@link WallLedger} anota a aldeia murada e os outros
+     * marcadores somem sem fazer nada. (Desenhar duas vezes estragava: o segundo achava o chão no alto da
+     * muralha pronta e levantava outra em cima.)
      */
     private static final int PESO_MURALHA = 12;
 

@@ -74,6 +74,18 @@ public final class CitizenSheetScreen extends SheetScreen {
     }
 
     @Override
+    protected void init() {
+        super.init();
+        // A conversa: o servidor responde com o cumprimento, que abre a tela de conversa.
+        Component talk = Component.translatable("villagercivilization.talk.button.talk");
+        int talkWidth = this.font.width(talk) + 10;
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(talk,
+                        pressed -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                                new net.villagercivilization.network.CitizenActionPayload(sheet.entityId(), net.villagercivilization.social.Dialogue.GREET)))
+                .bounds(left + panelWidth - EDGE - 18 - talkWidth - 4, top + EDGE + 5, talkWidth, 13).build());
+    }
+
+    @Override
     protected int layout(int width, int room) {
         int column = (width - GAP) / 2;
         int familyWidth = Math.min(FAMILY_WIDTH, width / 2);

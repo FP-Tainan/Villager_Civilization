@@ -43,6 +43,10 @@ public final class VillagerCivilization implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(TerritoryMapPayload.TYPE, TerritoryMapPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RequestActionPayload.TYPE, RequestActionPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(MapRequestPayload.TYPE, MapRequestPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(net.villagercivilization.network.DialoguePayload.TYPE, net.villagercivilization.network.DialoguePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(net.villagercivilization.network.CitizenActionPayload.TYPE, net.villagercivilization.network.CitizenActionPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(net.villagercivilization.network.CitizenActionPayload.TYPE,
+                (payload, context) -> net.villagercivilization.social.Dialogue.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(MapRequestPayload.TYPE, (payload, context) -> TerritoryMapPayload.send(context.player()));
         ServerPlayNetworking.registerGlobalReceiver(RequestActionPayload.TYPE,
                 (payload, context) -> RequestActionPayload.handle(payload, context.player()));

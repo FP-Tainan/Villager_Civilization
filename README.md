@@ -11,7 +11,17 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   personalidade (seis traços), comidas e passatempo preferidos. O nome aparece ao olhar para ele.
 - **Persistência.** O cidadão mora num registro do mundo (`data/villagercivilization/citizens`), separado
   da entidade: a entidade só guarda o UUID lógico.
-- **Ficha.** Agachado e de mão vazia, clique com o botão direito num aldeão.
+- **Ficha.** Olhe para um aldeão e aperte **V** (a tecla pode ser trocada nos controles do jogo). A mesma
+  tecla fecha a ficha.
+- **Conversa.** O botão **Conversar** da ficha abre a conversa, e o que o aldeão diz e topa depende da
+  opinião dele sobre você. Hostil ou inimigo manda embora e não conta nada. Neutro cumprimenta, diz como
+  está e conta uma novidade da vila; a primeira conversa do dia rende +1 de opinião, até +30. Amigável
+  conta mais e diz onde ficam as vilas que a dele conhece. Amigo faz um favor por dia (uma das comidas
+  de que gosta), e amigo próximo dá em dobro, com uma esmeralda. Há ainda três perguntas: **Sobre você**
+  (o ofício e a origem; para o amigável, a idade, o passatempo e o jeito; para o amigo, a família),
+  **Boatos** (do amigável para cima: de quem ele gosta ou não, quem governa, quantos estão sem casa) e
+  **Como ajudar?** (o que mais aperta agora: comida, casa, patrulha, o quadro; o amigável já diz a comida
+  de que gosta). Os cumprimentos e os humores têm variantes sorteadas.
 - **Reputação por jogador**, de -100 a +100. Um cidadão hostil (até -25) se recusa a negociar.
 - **Crimes e testemunhas.** Agredir um aldeão custa -25 com a vítima e -13 com quem viu; matar um aldeão
   ou um golem pesa em quem presenciou. Golpes seguidos na mesma vítima são uma agressão só. Sem
@@ -117,10 +127,21 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   roubada. `/vc trade` mostra o que a vila quer e as cargas em viagem; `/vc kingdom` mostra o reino.
 - **Mapa territorial.** O botão **Mapa** do painel da vila (ou `/vc map`) abre o mapa do que a vila
   conhece: as vilas, cada uma com o território na cor do reino, as terras livres em cinza, as estradas, as
-  ligações por mar e onde você está. Uma vila que a sua não conhece não aparece.
+  ligações por mar e onde você está. Uma vila que a sua não conhece não aparece. O fundo é o chão em volta, nas cores dos mapas do jogo; o que o
+  servidor não tem carregado fica em branco.
 - **Configuração.** `config/villagercivilization.json` é criado na primeira vez, com: a população que funda
   um reino, a chance de assalto na estrada, se saqueadores aparecem, quantos dias atrasados uma vila
   recupera, e se há comércio, migração e reinos. Vale para o servidor.
+- **Marco no centro.** A vila gerada ganha o Marco da Vila e o Quadro de Pedidos ao lado do sino, que é o
+  centro da aldeia. O sino é procurado no território todo, não só junto de onde a vila foi reconhecida.
+- **Tamanho pelo terreno.** Em chão plano e seco a aldeia nasce inteira, com muralha. Em terreno acidentado
+  (mais de 12 blocos de desnível, descontados os extremos) ou com mais de um décimo debaixo d'água, nasce
+  pequena e sem muralha. A muralha confere de novo o chão por onde passaria antes de ser levantada.
+- **Mais vilas.** O espaçamento das aldeias do jogo cai de 34 para 24 trechos: cerca do dobro de aldeias.
+  Vale para o terreno ainda não gerado.
+- **Muralha uma vez só.** A aldeia gerada pode sortear mais de um marcador de muralha; só o primeiro a
+  levanta. (Até a 1.0.0 cada marcador levantava a sua, uma em cima da outra. Aldeias já geradas com a
+  muralha empilhada continuam como estão.)
 - **Vila murada**, trazida do Codex Arcanum: vilas maiores e em mais biomas, Torre de Vigia, Forte, muralha
   com portões em volta das ruas e o **Guarda da Aldeia**, que defende os moradores e ataca quem ele tem
   por inimigo (até -75).
@@ -133,7 +154,8 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
 | ![Vila](docs/prints/1_mundo.png) | ![Ficha do cidadão](docs/prints/2_ficha_do_cidadao.png) |
 | ![Painel da vila](docs/prints/3_painel_da_vila.png) | ![Registro de casa](docs/prints/5_registro_de_casa.png) |
 | ![Quadro de pedidos](docs/prints/6_quadro_de_pedidos.png) | ![Pedido aceito](docs/prints/7_pedido_aceito.png) |
-| ![Mapa territorial](docs/prints/10_mapa_territorial.png) | ![Casa por dentro](docs/prints/4_casa_por_dentro.png) |
+| ![Mapa territorial](docs/prints/10_mapa_territorial.png) | ![Mapa de uma vila](docs/prints/13_mapa_de_uma_vila.png) |
+| ![Conversa](docs/prints/11_conversa.png) | ![Casa por dentro](docs/prints/4_casa_por_dentro.png) |
 
 As fichas têm moldura de madeira e pergaminho, com o aldeão de corpo inteiro no retrato e as necessidades em
 ícones. Numa tela com altura de sobra, a ficha do cidadão põe a família embaixo do perfil:
@@ -183,7 +205,7 @@ Codex Arcanum, do mesmo autor, onde são um porte do Witchery de Emoniph.
 
 ## Testes e desempenho
 
-`./gradlew build` roda os testes de unidade e 27 testes de jogo num servidor dedicado de teste. O plano de
+`./gradlew build` roda os testes de unidade e 31 testes de jogo num servidor dedicado de teste. O plano de
 testes do documento (seção 13) está coberto assim:
 
 | Item do plano | Onde |

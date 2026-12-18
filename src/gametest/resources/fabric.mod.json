@@ -21,7 +21,8 @@
       "net.villagercivilization.test.MigrationGameTest",
       "net.villagercivilization.test.RoadGameTest",
       "net.villagercivilization.test.KingdomGameTest",
-      "net.villagercivilization.test.SimulationGameTest"
+      "net.villagercivilization.test.SimulationGameTest",
+      "net.villagercivilization.test.DialogueGameTest"
     ]
   }
 }

@@ -112,13 +112,7 @@ public final class CitizenEvents {
         }
         CitizenProfile profile = Citizens.resolve(level, (LivingEntity) target);
 
-        if (player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()) {
-            if (ServerPlayNetworking.canSend(player, CitizenSheetPayload.TYPE)) {
-                ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, target.getId(), player.getUUID(), level.getGameTime(),
-                        CitizenRegistry.get(level.getServer())));
-            }
-            return InteractionResult.SUCCESS;
-        }
+        // A ficha e a conversa abrem pela tecla do mod (V), não pelo clique: ver Dialogue.handle.
 
         // Com um Convite de Residência na mão: o convite para morar.
         if (Invitations.isInvitation(player.getItemInHand(hand))) {

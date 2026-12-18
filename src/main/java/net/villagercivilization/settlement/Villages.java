@@ -215,8 +215,12 @@ public final class Villages {
         if (village.marked() || village.markerOffered() || !village.dimension().equals(Housing.dimensionOf(level))) {
             return false;
         }
+        // O sino é o centro da aldeia gerada, mas a vila pode ter sido reconhecida longe dele, onde
+        // estava o primeiro aldeão: procura-se no território todo, e o centro muda para lá.
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
         BlockPos bell = level.getPoiManager()
-                .findClosest(type -> type.is(PoiTypes.MEETING), village.centerPos(), MARKER_BELL_RANGE, PoiManager.Occupancy.ANY)
+                .findClosest(type -> type.is(PoiTypes.MEETING), village.centerPos(), Math.max(village.radius(), BELL_RANGE), PoiManager.Occupancy.ANY)
+                .filter(found -> villageAt(registry, village.dimension(), found).map(owner -> owner == village).orElse(true))
                 .orElse(null);
         BlockPos spot = bell == null ? null : markerSpot(level, bell);
         if (spot == null) {
@@ -230,7 +234,7 @@ public final class Villages {
         if (board != null) {
             level.setBlockAndUpdate(board, VillageContent.REQUEST_BOARD.defaultBlockState());
         }
-        CitizenRegistry.get(level.getServer()).setDirty();
+        registry.setDirty();
         return true;
     }
 

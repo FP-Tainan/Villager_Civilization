@@ -23,21 +23,46 @@ public final class SocialState {
     public static final Codec<SocialState> CODEC = RecordCodecBuilder.create(i -> i.group(
             Memory.CODEC.listOf().optionalFieldOf("memories", List.of()).forGetter(SocialState::memories),
             Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.INT).optionalFieldOf("relations", Map.of()).forGetter(SocialState::relations),
-            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_gifts", Map.of()).forGetter(state -> Map.copyOf(state.lastGifts))
+            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_gifts", Map.of()).forGetter(state -> Map.copyOf(state.lastGifts)),
+            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_talks", Map.of()).forGetter(state -> Map.copyOf(state.lastTalks)),
+            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_favors", Map.of()).forGetter(state -> Map.copyOf(state.lastFavors))
     ).apply(i, SocialState::new));
 
     private final List<Memory> memories;
     private final Map<UUID, Integer> relations;
     private final Map<UUID, Long> lastGifts;
+    private final Map<UUID, Long> lastTalks;
+    private final Map<UUID, Long> lastFavors;
 
     public SocialState() {
-        this(List.of(), Map.of(), Map.of());
+        this(List.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
-    private SocialState(List<Memory> memories, Map<UUID, Integer> relations, Map<UUID, Long> lastGifts) {
+    private SocialState(List<Memory> memories, Map<UUID, Integer> relations, Map<UUID, Long> lastGifts,
+                        Map<UUID, Long> lastTalks, Map<UUID, Long> lastFavors) {
         this.memories = new ArrayList<>(memories);
         this.relations = new HashMap<>(relations);
         this.lastGifts = new HashMap<>(lastGifts);
+        this.lastTalks = new HashMap<>(lastTalks);
+        this.lastFavors = new HashMap<>(lastFavors);
+    }
+
+    /** Tick de jogo da última conversa com este jogador que rendeu opinião, ou {@code Long.MIN_VALUE}. */
+    public long lastTalkWith(UUID player) {
+        return lastTalks.getOrDefault(player, Long.MIN_VALUE);
+    }
+
+    public void setLastTalk(UUID player, long gameTime) {
+        lastTalks.put(player, gameTime);
+    }
+
+    /** Tick de jogo do último favor feito a este jogador, ou {@code Long.MIN_VALUE}. */
+    public long lastFavorTo(UUID player) {
+        return lastFavors.getOrDefault(player, Long.MIN_VALUE);
+    }
+
+    public void setLastFavor(UUID player, long gameTime) {
+        lastFavors.put(player, gameTime);
     }
 
     /** Da mais antiga para a mais nova. Cópia só de leitura. */

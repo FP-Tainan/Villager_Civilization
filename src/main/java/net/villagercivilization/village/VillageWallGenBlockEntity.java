@@ -47,8 +47,14 @@ public class VillageWallGenBlockEntity extends BlockEntity {
         if (eu.tiques < ESPERA) return;
 
         if (eu.tiques <= DESISTE) {
-            var ruas = ruasDaAldeia(servidor, onde);
-            if (!ruas.isEmpty()) {
+            var aldeia = servidor.structureManager().getStructureWithPieceAt(onde, StructureTags.VILLAGE);
+            var ruas = ruasDaAldeia(aldeia);
+            if (!ruas.isEmpty() && !WallLedger.get(servidor).claim(aldeia.getChunkPos().pack())) {
+                // Outro marcador desta aldeia já levantou a muralha: este só some.
+            } else if (!ruas.isEmpty() && (aldeia.getPieces().size() < VillageTerrain.WALL_PIECES
+                    || !VillageWall.chaoServe(servidor, ruas))) {
+                // Aldeia pequena, ou chão acidentado ou alagado: fica sem muralha.
+            } else if (!ruas.isEmpty()) {
                 boolean deserto = servidor.getBiome(onde)
                         .is(net.minecraft.world.level.biome.Biomes.DESERT);
                 VillageWall.desenha(servidor, ruas, onde.getY(),
@@ -70,9 +76,8 @@ public class VillageWallGenBlockEntity extends BlockEntity {
      * molde dela viver em {@code village/<variante>/streets/}. <b>Desvio declarado:</b> reconhecer uma rua pelo
      * nome do molde é mais frágil do que por tipo, e é o que o jogo de hoje dá.
      */
-    private static List<VillageWall.Faixa> ruasDaAldeia(ServerLevel level, BlockPos onde) {
+    private static List<VillageWall.Faixa> ruasDaAldeia(net.minecraft.world.level.levelgen.structure.StructureStart aldeia) {
         List<VillageWall.Faixa> ruas = new ArrayList<>();
-        var aldeia = level.structureManager().getStructureWithPieceAt(onde, StructureTags.VILLAGE);
         if (aldeia == null) return ruas;
 
         for (var peça : aldeia.getPieces()) {
