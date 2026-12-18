@@ -26,7 +26,7 @@ public final class TalkScreen extends SheetScreen {
     private static final int PORTRAIT_WIDTH = 46;
     private static final int PORTRAIT_HEIGHT = 61;
     private static final int PILL = 13;
-    private static final int BUTTON = 16;
+    private static final int BUTTON = 14;
 
     private DialoguePayload talk;
     private List<FormattedCharSequence> lines = List.of();
@@ -49,7 +49,7 @@ public final class TalkScreen extends SheetScreen {
 
     @Override
     protected int wantedWidth() {
-        return 330;
+        return 340;
     }
 
     @Override
@@ -68,23 +68,24 @@ public final class TalkScreen extends SheetScreen {
         this.lines = this.font.split(talk.line(), textWidth);
         int speech = Math.max(PORTRAIT_HEIGHT + 6 - PILL - GAP, lines.size() * SheetRows.LINE + 9);
         this.bodyHeight = PILL + GAP + speech;
-        return bodyHeight + (GAP + BUTTON) * 2;
+        return bodyHeight + GAP + talk.options().size() * (BUTTON + 2);
     }
 
     @Override
     protected void init() {
         super.init();
-        // Em cima, as perguntas; embaixo, o que ele pode fazer pelo jogador e a ficha.
-        String[] keys = {"news", "about", "gossip", "advice", "favor", "sheet"};
-        int[] actions = {Dialogue.NEWS, Dialogue.ABOUT, Dialogue.GOSSIP, Dialogue.ADVICE, Dialogue.FAVOR, Dialogue.SHEET};
-        int columns = 3;
-        int width = (contentWidth - GAP * (columns - 1)) / columns;
-        for (int n = 0; n < keys.length; n++) {
-            int action = actions[n];
-            addRenderableWidget(Button.builder(Component.translatable("villagercivilization.talk.button." + keys[n]),
-                            pressed -> ClientPlayNetworking.send(new CitizenActionPayload(talk.entityId(), action)))
-                    .bounds(contentX + (n % columns) * (width + GAP), contentY + bodyHeight + GAP + (n / columns) * (BUTTON + GAP), width, BUTTON).build());
+        // As respostas do jogador, uma por linha; o servidor responde com a fala seguinte.
+        for (int n = 0; n < talk.options().size(); n++) {
+            DialoguePayload.Option option = talk.options().get(n);
+            addRenderableWidget(Button.builder(option.text(),
+                            pressed -> ClientPlayNetworking.send(new net.villagercivilization.network.DialogueChoicePayload(talk.entityId(), talk.node(), option.id())))
+                    .bounds(contentX, contentY + bodyHeight + GAP + n * (BUTTON + 2), contentWidth, BUTTON).build());
         }
+        // A ficha dele, na linha da opinião.
+        Component sheet = Component.translatable("villagercivilization.talk.button.sheet");
+        int sheetWidth = this.font.width(sheet) + 10;
+        addRenderableWidget(Button.builder(sheet, pressed -> ClientPlayNetworking.send(new CitizenActionPayload(talk.entityId(), Dialogue.SHEET)))
+                .bounds(contentX + contentWidth - sheetWidth, contentY, sheetWidth, PILL).build());
     }
 
     @Override
@@ -108,7 +109,7 @@ public final class TalkScreen extends SheetScreen {
         int reputation = talk.reputation();
         Component opinion = Component.translatable("villagercivilization.reputation." + ReputationLevel.of(reputation).id())
                 .append(" (" + (reputation > 0 ? "+" : "") + reputation + ")").withStyle(ChatFormatting.BOLD);
-        SheetArt.sprite(graphics, "pill", right, y, rightWidth, PILL);
+        SheetArt.sprite(graphics, "pill", right, y, rightWidth - this.font.width(Component.translatable("villagercivilization.talk.button.sheet")) - 10 - GAP, PILL);
         graphics.text(this.font, opinion, right + 5, y + 3,
                 reputation >= 25 ? SheetArt.GOOD : reputation <= -25 ? SheetArt.BAD : SheetArt.NEUTRAL);
 

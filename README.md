@@ -13,15 +13,28 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   da entidade: a entidade só guarda o UUID lógico.
 - **Ficha.** Olhe para um aldeão e aperte **V** (a tecla pode ser trocada nos controles do jogo). A mesma
   tecla fecha a ficha.
-- **Conversa.** O botão **Conversar** da ficha abre a conversa, e o que o aldeão diz e topa depende da
-  opinião dele sobre você. Hostil ou inimigo manda embora e não conta nada. Neutro cumprimenta, diz como
-  está e conta uma novidade da vila; a primeira conversa do dia rende +1 de opinião, até +30. Amigável
-  conta mais e diz onde ficam as vilas que a dele conhece. Amigo faz um favor por dia (uma das comidas
-  de que gosta), e amigo próximo dá em dobro, com uma esmeralda. Há ainda três perguntas: **Sobre você**
-  (o ofício e a origem; para o amigável, a idade, o passatempo e o jeito; para o amigo, a família),
-  **Boatos** (do amigável para cima: de quem ele gosta ou não, quem governa, quantos estão sem casa) e
-  **Como ajudar?** (o que mais aperta agora: comida, casa, patrulha, o quadro; o amigável já diz a comida
-  de que gosta). Os cumprimentos e os humores têm variantes sorteadas.
+- **Conversa.** O botão **Conversar** da ficha abre a conversa: o aldeão fala e você escolhe uma
+  resposta, que leva a outra fala, faz uma pergunta ou encerra. A fala que abre a conversa sai do que ele
+  é e do momento: o primeiro encontro, o ofício (lavrador, ferreiro, bibliotecário, cartógrafo, clérigo,
+  pescador, pastor, açougueiro, flecheiro, pedreiro, coureiro, guarda), o jeito dele, a opinião sobre
+  você, a família, a hora, a chuva, a despensa da vila, um assalto na estrada, um presente recente ou os
+  dias que você passou sem aparecer. Criança brinca; hostil e inimigo só ouvem desculpas.
+  - **As respostas mexem na opinião.** Gentileza rende até +3, uma vez por dia por aldeão, e só até +30:
+    conversa abre a porta, amizade se ganha com atos. Grosseria tira pontos na hora, sempre. O hostil
+    aceita um pedido de desculpas por dia (+2); o inimigo e o esquentado não aceitam.
+  - **Perguntas.** De qualquer fala se chega às perguntas gerais: **novidades**, **sobre você**,
+    **boatos**, **como ajudar** e **um favor**, cujas respostas continuam dependendo da opinião (o
+    amigável diz onde ficam as vilas conhecidas, o amigo fala da família e faz um favor por dia, o amigo
+    próximo dá em dobro com uma esmeralda). Algumas respostas abrem o comércio dele ou apontam o quadro
+    de pedidos.
+  - **Os diálogos são dados.** Ficam em `data/villagercivilization/villagercivilization/dialogue/*.json`
+    e os textos nos arquivos de idioma (`villagercivilization.dialogue.<nó>` e `...<nó>.<resposta>`),
+    com `%1$s` o jogador, `%2$s` o aldeão, `%3$s` a vila, `%4$s` o ofício, `%5$s` o cônjuge,
+    `%6$s` o melhor amigo, `%7$s` uma vila conhecida, `%8$s` a idade e `%9$s` os dias de ausência.
+    Um pacote de dados pode acrescentar ou trocar nós (com `"text"` no próprio arquivo, se não tiver
+    tradução), e `/reload` relê tudo. Cada nó tem condições (`when`: ofício, opinião, traço, hora,
+    tempo, família, estado da vila...), peso (`priority`), variantes e até seis respostas, cada uma com
+    destino (`next`), ação (`action`) e efeito na opinião (`affinity`).
 - **Reputação por jogador**, de -100 a +100. Um cidadão hostil (até -25) se recusa a negociar.
 - **Crimes e testemunhas.** Agredir um aldeão custa -25 com a vítima e -13 com quem viu; matar um aldeão
   ou um golem pesa em quem presenciou. Golpes seguidos na mesma vítima são uma agressão só. Sem

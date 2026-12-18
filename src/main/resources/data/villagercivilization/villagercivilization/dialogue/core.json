@@ -1,0 +1,90 @@
+{
+  "nodes": {
+    "hub": {
+      "variants": 2,
+      "responses": [
+        {"id": "news", "action": "news"},
+        {"id": "about", "action": "about"},
+        {"id": "gossip", "action": "gossip"},
+        {"id": "advice", "action": "advice"},
+        {"id": "favor", "action": "favor", "when": {"adult": true}},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "common": {
+      "abstract": true,
+      "responses": [
+        {"id": "questions", "next": "hub"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "generic": {
+      "abstract": true,
+      "responses": [
+        {"id": "how_are_you", "action": "mood"},
+        {"id": "know_you", "action": "about", "affinity": 1},
+        {"id": "help", "action": "advice"},
+        {"id": "questions", "next": "hub"},
+        {"id": "rude", "next": "offended", "affinity": -3},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "first_meeting": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {"first_meeting": true, "opinion_min": -24, "opinion_max": 24, "adult": true},
+      "responses": [
+        {"id": "shelter", "next": "shelter"},
+        {"id": "work", "action": "work"},
+        {"id": "know_village", "next": "about_village", "affinity": 2, "when": {"has_village": true}},
+        {"id": "trade", "action": "trade"},
+        {"id": "rude", "next": "rude", "affinity": -5},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "shelter": {
+      "responses_from": "common"
+    },
+    "about_village": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "rude": {
+      "responses": [
+        {"id": "sorry", "next": "sorry", "affinity": 3},
+        {"id": "bye", "action": "close"}
+      ]
+    },
+    "offended": {
+      "responses": [
+        {"id": "sorry", "next": "sorry", "affinity": 2},
+        {"id": "bye", "action": "close"}
+      ]
+    },
+    "sorry": {
+      "responses_from": "common"
+    },
+    "gift_hint": {
+      "responses_from": "common"
+    },
+    "child_greeting": {
+      "entry": true,
+      "priority": 9,
+      "variants": 3,
+      "when": {"adult": false},
+      "responses": [
+        {"id": "play", "next": "child_play", "affinity": 1},
+        {"id": "parents", "action": "about"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "child_play": {
+      "variants": 2,
+      "responses": [
+        {"id": "again", "next": "child_play"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    }
+  }
+}

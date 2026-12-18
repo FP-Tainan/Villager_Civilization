@@ -25,7 +25,8 @@ public final class SocialState {
             Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.INT).optionalFieldOf("relations", Map.of()).forGetter(SocialState::relations),
             Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_gifts", Map.of()).forGetter(state -> Map.copyOf(state.lastGifts)),
             Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_talks", Map.of()).forGetter(state -> Map.copyOf(state.lastTalks)),
-            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_favors", Map.of()).forGetter(state -> Map.copyOf(state.lastFavors))
+            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_favors", Map.of()).forGetter(state -> Map.copyOf(state.lastFavors)),
+            Codec.unboundedMap(CitizenProfile.UUID_CODEC, Codec.LONG).optionalFieldOf("last_seen", Map.of()).forGetter(state -> Map.copyOf(state.lastSeen))
     ).apply(i, SocialState::new));
 
     private final List<Memory> memories;
@@ -33,13 +34,15 @@ public final class SocialState {
     private final Map<UUID, Long> lastGifts;
     private final Map<UUID, Long> lastTalks;
     private final Map<UUID, Long> lastFavors;
+    private final Map<UUID, Long> lastSeen;
 
     public SocialState() {
-        this(List.of(), Map.of(), Map.of(), Map.of(), Map.of());
+        this(List.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     private SocialState(List<Memory> memories, Map<UUID, Integer> relations, Map<UUID, Long> lastGifts,
-                        Map<UUID, Long> lastTalks, Map<UUID, Long> lastFavors) {
+                        Map<UUID, Long> lastTalks, Map<UUID, Long> lastFavors, Map<UUID, Long> lastSeen) {
+        this.lastSeen = new HashMap<>(lastSeen);
         this.memories = new ArrayList<>(memories);
         this.relations = new HashMap<>(relations);
         this.lastGifts = new HashMap<>(lastGifts);
@@ -54,6 +57,15 @@ public final class SocialState {
 
     public void setLastTalk(UUID player, long gameTime) {
         lastTalks.put(player, gameTime);
+    }
+
+    /** Tick de jogo da última vez que este jogador puxou conversa, ou {@code Long.MIN_VALUE} se nunca. */
+    public long lastSeen(UUID player) {
+        return lastSeen.getOrDefault(player, Long.MIN_VALUE);
+    }
+
+    public void setLastSeen(UUID player, long gameTime) {
+        lastSeen.put(player, gameTime);
     }
 
     /** Tick de jogo do último favor feito a este jogador, ou {@code Long.MIN_VALUE}. */

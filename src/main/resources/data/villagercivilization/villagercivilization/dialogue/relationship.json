@@ -1,0 +1,116 @@
+{
+  "nodes": {
+    "enemy_greeting": {
+      "entry": true,
+      "priority": 10,
+      "variants": 3,
+      "when": {"opinion_min": -100, "opinion_max": -75},
+      "responses": [
+        {"id": "apologize", "action": "apologize", "next": "enemy_greeting"},
+        {"id": "trust", "action": "advice", "next": "enemy_greeting"},
+        {"id": "dont_care", "action": "close", "affinity": -3},
+        {"id": "leave", "action": "close"}
+      ]
+    },
+    "hostile_greeting": {
+      "entry": true,
+      "priority": 10,
+      "variants": 3,
+      "when": {"opinion_min": -74, "opinion_max": -25},
+      "responses": [
+        {"id": "apologize", "action": "apologize", "next": "hostile_greeting"},
+        {"id": "forget", "action": "apologize", "next": "hostile_greeting"},
+        {"id": "gift", "next": "gift_hint"},
+        {"id": "trust", "action": "advice", "next": "hostile_greeting"},
+        {"id": "dont_care", "action": "close", "affinity": -3},
+        {"id": "leave", "action": "close"}
+      ]
+    },
+    "wary_greeting": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {"opinion_min": -24, "opinion_max": -5},
+      "responses_from": "generic"
+    },
+    "known_greeting": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {"opinion_min": 25, "opinion_max": 49},
+      "responses_from": "generic"
+    },
+    "friend_greeting": {
+      "entry": true,
+      "priority": 7,
+      "variants": 3,
+      "when": {"opinion_min": 50, "opinion_max": 74},
+      "responses": [
+        {"id": "things", "action": "news"},
+        {"id": "family", "action": "about"},
+        {"id": "gift", "next": "gift_hint"},
+        {"id": "help", "action": "advice"},
+        {"id": "favor", "action": "favor", "when": {"adult": true}},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "close_friend_greeting": {
+      "entry": true,
+      "priority": 7,
+      "variants": 3,
+      "when": {"opinion_min": 75},
+      "responses_from": "friend_greeting"
+    },
+    "absent_greeting": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {"opinion_min": 25, "absent_days_min": 5, "adult": true},
+      "responses": [
+        {"id": "traveling", "next": "absent_travel", "affinity": 2},
+        {"id": "missed", "next": "absent_missed", "affinity": 2},
+        {"id": "questions", "next": "hub"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "absent_travel": {
+      "responses_from": "common"
+    },
+    "absent_missed": {
+      "responses_from": "common"
+    },
+    "gifted_greeting": {
+      "entry": true,
+      "priority": 8,
+      "variants": 2,
+      "when": {"opinion_min": 0, "gifted_recently": true, "adult": true},
+      "responses_from": "generic"
+    },
+    "spouse_greeting": {
+      "entry": true,
+      "priority": 4,
+      "variants": 2,
+      "when": {"opinion_min": 25, "married": true, "adult": true},
+      "responses_from": "generic"
+    },
+    "parent_greeting": {
+      "entry": true,
+      "priority": 4,
+      "variants": 2,
+      "when": {"opinion_min": 25, "has_children": true, "adult": true},
+      "responses_from": "generic"
+    },
+    "homeless_greeting": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {"opinion_min": 0, "homeless": true, "adult": true},
+      "responses": [
+        {"id": "build", "action": "advice", "affinity": 2},
+        {"id": "sorry_to_hear", "action": "mood", "affinity": 1},
+        {"id": "questions", "next": "hub"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    }
+  }
+}

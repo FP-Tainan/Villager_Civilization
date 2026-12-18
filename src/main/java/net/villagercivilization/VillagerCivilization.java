@@ -45,6 +45,14 @@ public final class VillagerCivilization implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(MapRequestPayload.TYPE, MapRequestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(net.villagercivilization.network.DialoguePayload.TYPE, net.villagercivilization.network.DialoguePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(net.villagercivilization.network.CitizenActionPayload.TYPE, net.villagercivilization.network.CitizenActionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(net.villagercivilization.network.DialogueChoicePayload.TYPE, net.villagercivilization.network.DialogueChoicePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(net.villagercivilization.network.DialogueChoicePayload.TYPE,
+                (payload, context) -> net.villagercivilization.social.Dialogue.handle(context.player(), payload));
+        // O livro de diálogos vem dos pacotes de dados: lido ao abrir o mundo e a cada /reload.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
+                server -> net.villagercivilization.social.Dialogue.load(server.getResourceManager()));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
+                (server, resources, success) -> net.villagercivilization.social.Dialogue.load(server.getResourceManager()));
         ServerPlayNetworking.registerGlobalReceiver(net.villagercivilization.network.CitizenActionPayload.TYPE,
                 (payload, context) -> net.villagercivilization.social.Dialogue.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(MapRequestPayload.TYPE, (payload, context) -> TerritoryMapPayload.send(context.player()));

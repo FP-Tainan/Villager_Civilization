@@ -1,0 +1,70 @@
+{
+  "nodes": {
+    "trait_brave": {"entry": true, "priority": 4, "when": {"trait": "brave", "adult": true}, "responses_from": "generic"},
+    "trait_cowardly": {"entry": true, "priority": 4, "when": {"trait": "cowardly", "adult": true}, "responses_from": "generic"},
+    "trait_friendly": {"entry": true, "priority": 4, "when": {"trait": "friendly", "adult": true}, "responses_from": "generic"},
+    "trait_shy": {"entry": true, "priority": 4, "when": {"trait": "shy", "adult": true}, "responses_from": "generic"},
+    "trait_curious": {"entry": true, "priority": 4, "when": {"trait": "curious", "adult": true}, "responses_from": "generic"},
+    "trait_cautious": {"entry": true, "priority": 4, "when": {"trait": "cautious", "adult": true}, "responses_from": "generic"},
+    "trait_hardworking": {"entry": true, "priority": 4, "when": {"trait": "hardworking", "adult": true}, "responses_from": "generic"},
+    "trait_lazy": {"entry": true, "priority": 4, "when": {"trait": "lazy", "adult": true}, "responses_from": "generic"},
+    "trait_ambitious": {"entry": true, "priority": 4, "when": {"trait": "ambitious", "adult": true}, "responses_from": "generic"},
+    "trait_humble": {"entry": true, "priority": 4, "when": {"trait": "humble", "adult": true}, "responses_from": "generic"},
+    "trait_calm": {"entry": true, "priority": 4, "when": {"trait": "calm", "adult": true}, "responses_from": "generic"},
+    "trait_short_tempered": {"entry": true, "priority": 4, "when": {"trait": "short_tempered", "adult": true}, "responses_from": "generic"},
+
+    "time_dawn": {"entry": true, "priority": 3, "when": {"time": ["dawn"], "adult": true}, "responses_from": "generic"},
+    "time_morning": {"entry": true, "priority": 3, "variants": 2, "when": {"time": ["morning"], "adult": true}, "responses_from": "generic"},
+    "time_noon": {"entry": true, "priority": 3, "when": {"time": ["noon"], "adult": true}, "responses_from": "generic"},
+    "time_afternoon": {"entry": true, "priority": 3, "when": {"time": ["afternoon"], "adult": true}, "responses_from": "generic"},
+    "time_dusk": {"entry": true, "priority": 3, "when": {"time": ["dusk"], "adult": true}, "responses_from": "generic"},
+    "time_night": {"entry": true, "priority": 4, "variants": 2, "when": {"time": ["night"], "adult": true}, "responses_from": "generic"},
+    "weather_rain": {"entry": true, "priority": 4, "variants": 2, "when": {"weather": "rain", "adult": true}, "responses_from": "generic"},
+    "weather_thunder": {"entry": true, "priority": 5, "when": {"weather": "thunder", "adult": true}, "responses_from": "generic"},
+
+    "village_low_food": {
+      "entry": true, "priority": 7, "variants": 2,
+      "when": {"opinion_min": 0, "village": "low_food", "adult": true},
+      "responses": [
+        {"id": "help", "action": "advice", "affinity": 1},
+        {"id": "more", "action": "news"},
+        {"id": "hope", "action": "close", "affinity": 1},
+        {"id": "not_my_problem", "next": "offended", "affinity": -3},
+        {"id": "questions", "next": "hub"}
+      ]
+    },
+    "village_raided": {
+      "entry": true, "priority": 7, "variants": 2,
+      "when": {"opinion_min": 0, "village": "raided", "adult": true},
+      "responses": [
+        {"id": "help", "action": "advice", "affinity": 1},
+        {"id": "more", "action": "news"},
+        {"id": "hope", "action": "close", "affinity": 1},
+        {"id": "questions", "next": "hub"}
+      ]
+    },
+    "village_plenty": {
+      "entry": true, "priority": 3,
+      "when": {"village": "plenty_food", "adult": true},
+      "responses_from": "generic"
+    },
+    "village_requests": {
+      "entry": true, "priority": 4,
+      "when": {"opinion_min": 0, "village": "requests", "adult": true},
+      "responses": [
+        {"id": "which", "action": "work"},
+        {"id": "questions", "next": "hub"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    },
+    "village_knows": {
+      "entry": true, "priority": 3,
+      "when": {"opinion_min": 25, "village": "knows_village", "adult": true},
+      "responses": [
+        {"id": "where", "action": "news"},
+        {"id": "questions", "next": "hub"},
+        {"id": "bye", "action": "close", "affinity": 1}
+      ]
+    }
+  }
+}

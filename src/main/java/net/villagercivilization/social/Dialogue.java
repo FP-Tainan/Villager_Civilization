@@ -61,6 +61,13 @@ public final class Dialogue {
     public static final int GOSSIP = 5;
     public static final int ADVICE = 6;
 
+    /** O nó das perguntas gerais, para onde a conversa volta depois de uma ação. */
+    public static final String HUB = "hub";
+    /** O máximo que uma resposta gentil rende de uma vez. */
+    public static final int MAX_KINDNESS = 3;
+    /** Com esta comida por morador ou mais, a vila está de despensa cheia. */
+    public static final int PLENTY_FOOD_DAYS = 8;
+
     /** Amizade ou desafeto com outro cidadão a partir do qual ele comenta. */
     public static final int GOSSIP_THRESHOLD = 10;
 
@@ -92,24 +99,240 @@ public final class Dialogue {
             }
             return;
         }
-        Component line = switch (payload.action()) {
-            case NEWS -> news(player, level, profile);
-            case FAVOR -> favor(player, level, profile);
-            case ABOUT -> about(player, level, profile);
-            case GOSSIP -> gossip(player, level, profile);
-            case ADVICE -> advice(player, level, profile);
-            default -> greet(player, level, profile);
+        open(player, level, target, profile);
+    }
+
+    /** O jogador escolheu uma resposta na tela de conversa. */
+    public static void handle(ServerPlayer player, net.villagercivilization.network.DialogueChoicePayload payload) {
+        ServerLevel level = player.level();
+        Entity entity = level.getEntity(payload.entityId());
+        if (!(entity instanceof LivingEntity target) || !target.isAlive() || !Citizens.isCitizen(target)
+                || player.isSpectator() || player.distanceToSqr(target) > REACH * REACH) {
+            return;
+        }
+        choose(player, level, target, Citizens.resolve(level, target), payload.node(), payload.response());
+    }
+
+    /** O que se sabe do cidadão e do momento, para o livro escolher a fala. */
+    public static DialogueBook.Facts facts(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
+        UUID who = player.getUUID();
+        long now = level.getGameTime();
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
+        java.util.Set<String> state = new java.util.HashSet<>();
+        if (village != null) {
+            int population = Villages.members(registry, village).size();
+            if (population > 0 && village.stock().food() < population * LOW_FOOD_DAYS) {
+                state.add("low_food");
+            }
+            if (population > 0 && village.stock().food() >= population * PLENTY_FOOD_DAYS) {
+                state.add("plenty_food");
+            }
+            if (village.links().raided()) {
+                state.add("raided");
+            }
+            if (Requests.active(registry, village).stream().anyMatch(request -> request.acceptedBy().isEmpty())) {
+                state.add("requests");
+            }
+            if (!village.known().isEmpty()) {
+                state.add("knows_village");
+            }
+            if (village.kingdom().isPresent()) {
+                state.add("kingdom");
+            }
+        }
+        long seen = profile.social().lastSeen(who);
+        long gift = profile.social().lastGiftFrom(who);
+        long clock = Math.floorMod(level.getOverworldClockTime(), 24000L);
+        String time = clock < 1000 ? "dawn" : clock < 5000 ? "morning" : clock < 7000 ? "noon" : clock < 11500 ? "afternoon"
+                : clock < 13000 ? "dusk" : clock < 23000 ? "night" : "dawn";
+        return new DialogueBook.Facts(profile.profession(), profile.reputationOf(who), seen == Long.MIN_VALUE,
+                profile.personality().dominantTraits(2), time, level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear",
+                profile.isAdult(now), profile.home().partner().isPresent(), !profile.home().children().isEmpty(),
+                profile.home().house().isEmpty(), village != null, state,
+                seen == Long.MIN_VALUE ? -1 : (int) ((now - seen) / COOLDOWN),
+                gift != Long.MIN_VALUE && now - gift < COOLDOWN * 3);
+    }
+
+    /**
+     * Os valores que toda fala do livro recebe, nesta ordem: {@code %1$s} o jogador, {@code %2$s} o
+     * nome do cidadão, {@code %3$s} a vila dele, {@code %4$s} a profissão, {@code %5$s} o cônjuge,
+     * {@code %6$s} o melhor amigo, {@code %7$s} uma vila conhecida, {@code %8$s} a idade e
+     * {@code %9$s} há quantos dias não se falam. O que não existe vem vazio.
+     */
+    static Object[] arguments(ServerPlayer player, ServerLevel level, CitizenProfile profile, DialogueBook.Facts facts) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
+        Identifier job = Identifier.tryParse(profile.profession());
+        Component work = job == null ? Component.literal(profile.profession())
+                : Component.translatable("entity." + job.getNamespace() + ".villager." + job.getPath());
+        String spouse = profile.home().partner().flatMap(registry::find).map(CitizenProfile::firstName).orElse("");
+        String friend = profile.social().relations().entrySet().stream()
+                .filter(relation -> relation.getValue() >= GOSSIP_THRESHOLD)
+                .max(java.util.Map.Entry.comparingByValue())
+                .flatMap(relation -> registry.find(relation.getKey())).map(CitizenProfile::firstName).orElse("");
+        String nearby = village == null ? "" : village.known().stream().map(registry::findVillage)
+                .flatMap(java.util.Optional::stream).map(VillageData::name).findFirst().orElse("");
+        return new Object[]{player.getName(), profile.firstName(), village == null ? "" : village.name(), work, spouse, friend,
+                nearby, profile.ageYears(level.getGameTime()), Math.max(0, facts.absentDays())};
+    }
+
+    /** Abre a conversa: o livro escolhe a fala de entrada. Sem nenhuma que sirva, o cumprimento simples. */
+    public static void open(ServerPlayer player, ServerLevel level, LivingEntity target, CitizenProfile profile) {
+        DialogueBook.Facts facts = facts(player, level, profile);
+        java.util.Map<String, DialogueBook.Node> book = DialogueBook.all();
+        DialogueBook.Node node = DialogueBook.entry(book, facts, new java.util.Random(level.getRandom().nextLong()));
+        profile.social().setLastSeen(player.getUUID(), level.getGameTime());
+        CitizenRegistry.get(level.getServer()).setDirty();
+        if (node == null) {
+            say(player, level, target, profile, greet(player, level, profile), book.get(HUB), facts);
+        } else {
+            say(player, level, target, profile, spoken(node, level, arguments(player, level, profile, facts)), node, facts);
+        }
+    }
+
+    /**
+     * A resposta escolhida: mexe na opinião, faz a ação e manda a fala seguinte. Uma resposta que
+     * o nó não oferece a este jogador agora (outro nó, condição que deixou de valer) é ignorada.
+     */
+    public static void choose(ServerPlayer player, ServerLevel level, LivingEntity target, CitizenProfile profile,
+                              String nodeId, String responseId) {
+        java.util.Map<String, DialogueBook.Node> book = DialogueBook.all();
+        DialogueBook.Node node = book.get(nodeId);
+        if (node == null) {
+            return;
+        }
+        DialogueBook.Facts facts = facts(player, level, profile);
+        DialogueBook.Response response = DialogueBook.responses(book, node, facts).stream()
+                .filter(offered -> offered.id().equals(responseId)).findFirst().orElse(null);
+        if (response == null) {
+            return;
+        }
+        affinity(player, level, profile, response.affinity());
+        DialogueBook.Node next = response.next().isEmpty() ? book.get(HUB) : book.get(response.next());
+        Component line = switch (response.action()) {
+            case "news" -> news(player, level, profile);
+            case "about" -> about(player, level, profile);
+            case "gossip" -> gossip(player, level, profile);
+            case "advice" -> advice(player, level, profile);
+            case "favor" -> favor(player, level, profile);
+            case "mood" -> pick(level, "mood." + mood(profile, level.getGameTime()), 2);
+            case "work" -> facts.village().contains("requests") ? line("advice.board") : line("work.none");
+            case "apologize" -> apologize(player, level, profile);
+            case "trade" -> trade(player, level, target, profile);
+            case "close" -> null;
+            default -> next == null ? null : spoken(next, level, arguments(player, level, profile, facts));
         };
+        if (line == null || next == null) {
+            close(player, target, profile);
+            return;
+        }
+        // A opinião pode ter mudado com a resposta: as respostas seguintes são as de agora.
+        say(player, level, target, profile, line, next, facts(player, level, profile));
+    }
+
+    /**
+     * Mexe na opinião por uma resposta. Grosseria sempre pesa. Gentileza conta uma vez por dia
+     * por cidadão, no máximo {@link #MAX_KINDNESS} de cada vez, e só até {@link #SMALL_TALK_CAP}:
+     * conversa abre a porta, mas amizade se ganha com atos.
+     *
+     * @return quanto a opinião mudou de fato
+     */
+    public static int affinity(ServerPlayer player, ServerLevel level, CitizenProfile profile, int delta) {
+        UUID who = player.getUUID();
+        if (delta == 0) {
+            return 0;
+        }
+        long now = level.getGameTime();
+        int before = profile.reputationOf(who);
+        if (delta > 0) {
+            long last = profile.social().lastTalkWith(who);
+            if ((last != Long.MIN_VALUE && now - last < COOLDOWN) || before >= SMALL_TALK_CAP) {
+                return 0;
+            }
+            profile.social().setLastTalk(who, now);
+            delta = Math.min(Math.min(delta, MAX_KINDNESS), SMALL_TALK_CAP - before);
+        }
+        profile.addReputation(who, delta);
+        CitizenRegistry.get(level.getServer()).setDirty();
+        return profile.reputationOf(who) - before;
+    }
+
+    /** O pedido de desculpas: o inimigo não aceita, o esquentado também não; os outros hostis cedem um pouco por dia. */
+    public static Component apologize(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
+        ReputationLevel opinion = profile.levelOf(player.getUUID());
+        if (!opinion.refusesTrade()) {
+            return line("apology.unneeded");
+        }
+        if (opinion == ReputationLevel.ENEMY || profile.personality().dominantTraits(2).contains("short_tempered")) {
+            return line("apology.reject");
+        }
+        return affinity(player, level, profile, 2) > 0 ? line("apology.accept") : line("apology.later");
+    }
+
+    /** Abre o comércio do aldeão, se ele negocia com este jogador; a conversa fecha. */
+    private static Component trade(ServerPlayer player, ServerLevel level, LivingEntity target, CitizenProfile profile) {
+        if (profile.levelOf(player.getUUID()).refusesTrade()) {
+            return Component.translatable("villagercivilization.message.refuses_trade", profile.firstName());
+        }
+        if (!(target instanceof net.minecraft.world.entity.npc.villager.AbstractVillager merchant) || merchant.isBaby()
+                || merchant.getOffers().isEmpty() || merchant.isTrading()) {
+            return line("trade.none");
+        }
+        close(player, target, profile);
+        merchant.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, merchant.position());
+        return null;
+    }
+
+    private static Component spoken(DialogueBook.Node node, ServerLevel level, Object[] arguments) {
+        String key = node.key(new java.util.Random(level.getRandom().nextLong()));
+        return node.text().isEmpty() ? Component.translatable(key, arguments) : Component.translatableWithFallback(key, node.text(), arguments);
+    }
+
+    /** Manda a fala e as respostas que o jogador pode dar agora. */
+    private static void say(ServerPlayer player, ServerLevel level, LivingEntity target, CitizenProfile profile, Component line,
+                            DialogueBook.Node node, DialogueBook.Facts facts) {
         if (target instanceof Mob mob) {
             mob.getLookControl().setLookAt(player, 30.0f, 30.0f);
         }
         level.playSound(null, target.blockPosition(), voice(profile.levelOf(player.getUUID())), SoundSource.NEUTRAL, 1.0f, 1.0f);
+        if (!ServerPlayNetworking.canSend(player, DialoguePayload.TYPE)) {
+            player.sendSystemMessage(Component.literal("<" + profile.firstName() + "> ").append(line));
+            return;
+        }
+        Object[] arguments = arguments(player, level, profile, facts);
+        List<DialoguePayload.Option> options = new ArrayList<>();
+        if (node != null) {
+            for (DialogueBook.Response response : DialogueBook.responses(DialogueBook.all(), node, facts)) {
+                options.add(new DialoguePayload.Option(response.id(), response.text().isEmpty()
+                        ? Component.translatable(response.key(), arguments)
+                        : Component.translatableWithFallback(response.key(), response.text(), arguments)));
+            }
+        }
+        ServerPlayNetworking.send(player, new DialoguePayload(target.getId(), profile.fullName(), profile.profession(),
+                profile.reputationOf(player.getUUID()), line, node == null ? "" : node.id(), options));
+    }
+
+    private static void close(ServerPlayer player, LivingEntity target, CitizenProfile profile) {
         if (ServerPlayNetworking.canSend(player, DialoguePayload.TYPE)) {
             ServerPlayNetworking.send(player, new DialoguePayload(target.getId(), profile.fullName(), profile.profession(),
-                    profile.reputationOf(player.getUUID()), line));
-        } else {
-            player.sendSystemMessage(Component.literal("<" + profile.firstName() + "> ").append(line));
+                    profile.reputationOf(player.getUUID()), Component.empty(), "", List.of()));
         }
+    }
+
+    /** Lê o livro de diálogos de todos os pacotes de dados. */
+    public static void load(net.minecraft.server.packs.resources.ResourceManager resources) {
+        java.util.Map<String, DialogueBook.Node> book = new java.util.LinkedHashMap<>();
+        resources.listResources("villagercivilization/dialogue", id -> id.getPath().endsWith(".json")).forEach((id, resource) -> {
+            try (java.io.Reader reader = resource.openAsReader()) {
+                DialogueBook.parse(reader, book);
+            } catch (Exception problem) {
+                net.villagercivilization.VillagerCivilization.LOGGER.error("Diálogo ilegível em {}: {}", id, problem.toString());
+            }
+        });
+        DialogueBook.problems(book).forEach(problem -> net.villagercivilization.VillagerCivilization.LOGGER.warn("Diálogo: {}", problem));
+        DialogueBook.set(book);
+        net.villagercivilization.VillagerCivilization.LOGGER.info("Diálogos: {} nós", book.size());
     }
 
     private static SoundEvent voice(ReputationLevel opinion) {
@@ -118,8 +341,8 @@ public final class Dialogue {
     }
 
     /**
-     * O cumprimento. Do neutro para cima, a primeira conversa do dia rende +1 de opinião, enquanto
-     * ela estiver abaixo de {@link #SMALL_TALK_CAP}. Depois do cumprimento vem como ele está.
+     * O cumprimento simples, para quando o livro não tem fala de entrada que sirva: a saudação
+     * do nível de opinião e, depois, como ele está.
      */
     public static Component greet(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
         UUID who = player.getUUID();
@@ -128,12 +351,6 @@ public final class Dialogue {
             return pick(level, "greet." + opinion.id(), 3, player.getName());
         }
         long now = level.getGameTime();
-        long last = profile.social().lastTalkWith(who);
-        if ((last == Long.MIN_VALUE || now - last >= COOLDOWN) && profile.reputationOf(who) < SMALL_TALK_CAP) {
-            profile.social().setLastTalk(who, now);
-            profile.addReputation(who, 1);
-            CitizenRegistry.get(level.getServer()).setDirty();
-        }
         MutableComponent text = pick(level, "greet." + profile.levelOf(who).id(), 3, player.getName(), profile.firstName());
         text.append(" ").append(pick(level, "mood." + mood(profile, now), 2));
         // De vez em quando, uma frase do jeito dele.

@@ -67,7 +67,12 @@ public final class VillagerCivilizationClient implements ClientModInitializer {
         // A fala chega de novo a cada pergunta: se a conversa com ele já está aberta, só troca o texto.
         ClientPlayNetworking.registerGlobalReceiver(net.villagercivilization.network.DialoguePayload.TYPE, (payload, context) -> {
             Minecraft client = Minecraft.getInstance();
-            if (client.gui.screen() instanceof TalkScreen open && open.entityId() == payload.entityId()) {
+            if (payload.node().isEmpty()) {
+                // A conversa acabou: fecha a tela dela, se ainda é ela que está aberta.
+                if (client.gui.screen() instanceof TalkScreen) {
+                    client.setScreenAndShow(null);
+                }
+            } else if (client.gui.screen() instanceof TalkScreen open && open.entityId() == payload.entityId()) {
                 open.update(payload);
             } else {
                 client.setScreenAndShow(new TalkScreen(payload));

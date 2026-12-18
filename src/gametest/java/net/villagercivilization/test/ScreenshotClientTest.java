@@ -100,14 +100,14 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("2_ficha_do_cidadao");
 
-            // A conversa: o botão da ficha pede o cumprimento ao servidor, e cada pergunta troca a fala.
+            // A conversa: o botão da ficha abre o primeiro encontro, e cada resposta leva à fala seguinte.
             context.clickScreenButton("villagercivilization.talk.button.talk");
             context.waitForScreen(net.villagercivilization.client.TalkScreen.class);
             context.waitTicks(5);
             context.takeScreenshot("11_conversa");
-            context.clickScreenButton("villagercivilization.talk.button.news");
+            context.clickScreenButton("villagercivilization.dialogue.hostile_greeting.apologize");
             context.waitTicks(20);
-            context.takeScreenshot("12_novidades");
+            context.takeScreenshot("12_desculpas");
 
             context.setScreen(() -> new VillageSheetScreen(sheets.village()));
             context.waitTicks(5);

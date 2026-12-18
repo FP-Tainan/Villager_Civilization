@@ -76,12 +76,29 @@ public class DialogueGameTest {
             says(helper, Dialogue.advice(player, level, citizen), "advice.hostile", "o hostil diz como consertar");
             helper.assertValueEqual(citizen.reputationOf(who), -40, "opinião do hostil depois da conversa");
 
-            // Neutro: a primeira conversa do dia rende +1, a segunda não; favor é para amigo.
+            // O livro de diálogos veio do pacote de dados, e ao hostil ele dá a fala de hostil.
+            helper.assertTrue(net.villagercivilization.social.DialogueBook.all().size() > 80, "o livro de diálogos foi lido");
+            helper.assertValueEqual(net.villagercivilization.social.DialogueBook.entry(net.villagercivilization.social.DialogueBook.all(),
+                    Dialogue.facts(player, level, citizen), new java.util.Random(1)).id(), "hostile_greeting", "a fala que abre a conversa com o hostil");
+            // Grosseria sempre pesa; o pedido de desculpas rende um pouco, uma vez por dia.
+            helper.assertValueEqual(Dialogue.affinity(player, level, citizen, -3), -3, "a grosseria");
+            says(helper, Dialogue.apologize(player, level, citizen), "apology.accept", "o hostil aceita as desculpas");
+            helper.assertValueEqual(citizen.reputationOf(who), -41, "opinião depois das desculpas");
+            says(helper, Dialogue.apologize(player, level, citizen), "apology.later", "as desculpas do mesmo dia");
+            helper.assertValueEqual(citizen.reputationOf(who), -41, "desculpas não rendem duas vezes");
+            CitizenProfile foe = world.citizen(home, "minecraft:farmer");
+            foe.setReputation(who, -90);
+            says(helper, Dialogue.apologize(player, level, foe), "apology.reject", "o inimigo não aceita desculpas");
+            helper.assertValueEqual(foe.reputationOf(who), -90, "opinião do inimigo");
+
+            // Neutro: a gentileza rende uma vez por dia e no máximo ${MAX}; favor é para amigo.
+            CitizenProfile fresh = world.citizen(home, "minecraft:farmer");
+            helper.assertTrue(Dialogue.facts(player, level, fresh).firstMeeting(), "quem nunca conversou está no primeiro encontro");
+            helper.assertValueEqual(Dialogue.affinity(player, level, fresh, 9), Dialogue.MAX_KINDNESS, "a primeira gentileza do dia");
+            helper.assertValueEqual(Dialogue.affinity(player, level, fresh, 2), 0, "a segunda gentileza do dia");
             citizen.setReputation(who, 0);
             says(helper, Dialogue.greet(player, level, citizen), "greet.neutral", "cumprimento do neutro");
-            helper.assertValueEqual(citizen.reputationOf(who), 1, "a primeira conversa do dia");
-            Dialogue.greet(player, level, citizen);
-            helper.assertValueEqual(citizen.reputationOf(who), 1, "a segunda conversa do dia");
+            helper.assertValueEqual(citizen.reputationOf(who), 0, "o cumprimento sozinho não rende");
             says(helper, Dialogue.favor(player, level, citizen), "favor.stranger", "favor do neutro");
             says(helper, Dialogue.about(player, level, citizen), "about.work", "o neutro diz o ofício");
             helper.assertTrue(keys(Dialogue.about(player, level, citizen)).stream().noneMatch(found -> found.startsWith(KEY + "about.age")),
@@ -95,8 +112,9 @@ public class DialogueGameTest {
             says(helper, Dialogue.news(player, level, citizen), "news.known", "novidades do amigável");
             CitizenProfile other = world.citizen(home, "minecraft:farmer");
             other.setReputation(who, Dialogue.SMALL_TALK_CAP);
-            Dialogue.greet(player, level, other);
-            helper.assertValueEqual(other.reputationOf(who), Dialogue.SMALL_TALK_CAP, "o teto da conversa");
+            helper.assertValueEqual(Dialogue.affinity(player, level, other, 3), 0, "o teto da conversa");
+            other.setReputation(who, Dialogue.SMALL_TALK_CAP - 1);
+            helper.assertValueEqual(Dialogue.affinity(player, level, other, 3), 1, "a gentileza para no teto");
 
             says(helper, Dialogue.about(player, level, citizen), "about.age", "o amigável diz a idade");
             says(helper, Dialogue.gossip(player, level, citizen), "gossip.", "o amigável comenta a vila");

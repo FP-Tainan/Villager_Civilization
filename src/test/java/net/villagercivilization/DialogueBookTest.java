@@ -1,0 +1,125 @@
+package net.villagercivilization;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.villagercivilization.social.DialogueBook;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** O livro de diálogos que vai no jar: inteiro, com texto nas duas línguas, e escolhendo a fala certa. */
+class DialogueBookTest {
+
+    private static final String[] FILES = {"core", "relationship", "professions", "world"};
+    private static final Map<String, DialogueBook.Node> BOOK = new LinkedHashMap<>();
+
+    @BeforeAll
+    static void load() throws Exception {
+        for (String file : FILES) {
+            try (Reader reader = open("/data/villagercivilization/villagercivilization/dialogue/" + file + ".json")) {
+                DialogueBook.parse(reader, BOOK);
+            }
+        }
+    }
+
+    private static Reader open(String resource) {
+        return new InputStreamReader(DialogueBookTest.class.getResourceAsStream(resource), StandardCharsets.UTF_8);
+    }
+
+    private static DialogueBook.Facts facts(String profession, int opinion, boolean firstMeeting, boolean adult) {
+        return new DialogueBook.Facts(profession, opinion, firstMeeting, List.of("calm"), "morning", "clear", adult,
+                false, false, false, true, Set.of(), firstMeeting ? -1 : 0, false);
+    }
+
+    @Test
+    void theBookHasNoLooseEnds() {
+        assertTrue(BOOK.size() > 80, "nós lidos: " + BOOK.size());
+        assertEquals(List.of(), DialogueBook.problems(BOOK));
+    }
+
+    /** Toda fala e toda resposta tem texto em português e em inglês, e não sobra texto sem dono. */
+    @Test
+    void everyLineIsWrittenInBothLanguages() throws Exception {
+        Set<String> wanted = new TreeSet<>();
+        for (DialogueBook.Node node : BOOK.values()) {
+            if (node.spoken()) {
+                String key = "villagercivilization.dialogue." + node.id();
+                if (node.variants() > 1) {
+                    for (int n = 1; n <= node.variants(); n++) {
+                        wanted.add(key + "." + n);
+                    }
+                } else {
+                    wanted.add(key);
+                }
+            }
+            node.responses().forEach(response -> wanted.add(response.key()));
+        }
+        for (String language : List.of("pt_br", "en_us")) {
+            JsonObject lang;
+            try (Reader reader = open("/assets/villagercivilization/lang/" + language + ".json")) {
+                lang = JsonParser.parseReader(reader).getAsJsonObject();
+            }
+            Set<String> written = new TreeSet<>();
+            lang.keySet().stream().filter(key -> key.startsWith("villagercivilization.dialogue.")).forEach(written::add);
+            Set<String> missing = new TreeSet<>(wanted);
+            missing.removeAll(written);
+            Set<String> orphans = new TreeSet<>(written);
+            orphans.removeAll(wanted);
+            assertEquals(Set.of(), missing, language + ": falas sem texto");
+            assertEquals(Set.of(), orphans, language + ": textos sem fala");
+        }
+    }
+
+    @Test
+    void theRightLineOpensTheConversation() {
+        Random random = new Random(7);
+        for (int n = 0; n < 50; n++) {
+            assertEquals("first_meeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", 0, true, true), random).id());
+            assertEquals("hostile_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).id());
+            assertEquals("enemy_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -90, true, true), random).id());
+            assertEquals("child_greeting", DialogueBook.entry(BOOK, facts("minecraft:none", 0, true, false), random).id());
+            assertEquals("guard_greeting", DialogueBook.entry(BOOK, facts("villagercivilization:village_guard", 0, true, true), random).id());
+        }
+        // Um lavrador conhecido: às vezes fala do ofício, às vezes da hora, nunca do ofício dos outros.
+        Set<String> seen = new TreeSet<>();
+        for (int n = 0; n < 400; n++) {
+            seen.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 10, false, true), random).id());
+        }
+        assertTrue(seen.contains("farmer_greeting"), seen.toString());
+        assertTrue(seen.contains("time_morning"), seen.toString());
+        assertTrue(seen.contains("trait_calm"), seen.toString());
+        assertFalse(seen.contains("smith_greeting") || seen.contains("time_night") || seen.contains("trait_brave")
+                || seen.contains("friend_greeting") || seen.contains("first_meeting"), seen.toString());
+    }
+
+    @Test
+    void responsesFollowTheConditions() {
+        DialogueBook.Node hub = BOOK.get("hub");
+        assertNotNull(hub);
+        List<String> adult = DialogueBook.responses(BOOK, hub, facts("minecraft:farmer", 0, false, true)).stream().map(DialogueBook.Response::id).toList();
+        List<String> child = DialogueBook.responses(BOOK, hub, facts("minecraft:none", 0, false, false)).stream().map(DialogueBook.Response::id).toList();
+        assertTrue(adult.contains("favor"), adult.toString());
+        assertFalse(child.contains("favor"), child.toString());
+        // As respostas emprestadas vêm depois das do próprio nó, e a tela nunca recebe mais do que cabe.
+        List<DialogueBook.Response> farmer = DialogueBook.responses(BOOK, BOOK.get("farmer_greeting"), facts("minecraft:farmer", 0, false, true));
+        assertEquals("harvest", farmer.getFirst().id());
+        assertEquals("bye", farmer.getLast().id());
+        for (DialogueBook.Node node : BOOK.values()) {
+            assertTrue(DialogueBook.responses(BOOK, node, facts("minecraft:librarian", 60, false, true)).size() <= DialogueBook.MAX_RESPONSES, node.id());
+        }
+    }
+}
