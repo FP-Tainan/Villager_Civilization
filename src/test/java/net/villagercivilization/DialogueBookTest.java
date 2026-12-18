@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** O livro de diálogos que vai no jar: inteiro, com texto nas duas línguas, e escolhendo a fala certa. */
 class DialogueBookTest {
 
-    private static final String[] FILES = {"core", "relationship", "professions", "world"};
+    private static final String[] FILES = {"core", "relationship", "professions", "world", "intrigue"};
     private static final Map<String, DialogueBook.Node> BOOK = new LinkedHashMap<>();
 
     @BeforeAll
@@ -128,6 +128,33 @@ class DialogueBookTest {
         assertTrue(seen.contains("trait_calm"), seen.toString());
         assertFalse(seen.contains("smith_greeting") || seen.contains("time_night") || seen.contains("trait_brave")
                 || seen.contains("friend_greeting") || seen.contains("first_meeting"), seen.toString());
+    }
+
+    /** Boato só de marco que existe; o palerma e o ferreiro roubado passam na frente da conversa de sempre. */
+    @Test
+    void intriguesSpeakOnlyOfWhatIsThere() {
+        Random random = new Random(3);
+        Set<String> plain = new TreeSet<>();
+        Set<String> mine = new TreeSet<>();
+        for (int n = 0; n < 600; n++) {
+            plain.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 30, false, true), random).id());
+            mine.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 30, false, true, Set.of("near:mineshaft"), Set.of()), random).id());
+            assertEquals("thief_greeting", DialogueBook.entry(BOOK, facts("minecraft:nitwit", 0, false, true, Set.of("is_thief", "thief_fresh"), Set.of()), random).id());
+            assertEquals("heist_holder", DialogueBook.entry(BOOK, facts("minecraft:farmer", 0, false, true, Set.of("heist_holder"), Set.of()), random).id());
+        }
+        assertTrue(plain.stream().noneMatch(id -> id.startsWith("rumor_") && !id.equals("rumor_good_word")), plain.toString());
+        assertTrue(mine.contains("rumor_mineshaft"), mine.toString());
+        assertFalse(mine.contains("rumor_outpost"), mine.toString());
+        // O ferreiro só oferece "aqui está" a quem traz a peça; o ladrão só ouve conselho enquanto rouba.
+        List<String> empty = DialogueBook.responses(BOOK, BOOK.get("heist_owner_sold"), facts("minecraft:weaponsmith", 0, false, true,
+                Set.of("heist_owner", "heist_owner_sold"), Set.of())).stream().map(DialogueBook.Response::id).toList();
+        List<String> loaded = DialogueBook.responses(BOOK, BOOK.get("heist_owner_sold"), facts("minecraft:weaponsmith", 0, false, true,
+                Set.of("heist_owner", "heist_owner_sold", "has_loot"), Set.of())).stream().map(DialogueBook.Response::id).toList();
+        assertFalse(empty.contains("return"), empty.toString());
+        assertEquals("return", loaded.getFirst());
+        List<String> quiet = DialogueBook.responses(BOOK, BOOK.get("thief_accused"), facts("minecraft:nitwit", 0, false, true,
+                Set.of("thief_quiet"), Set.of())).stream().map(DialogueBook.Response::id).toList();
+        assertEquals(List.of("questions", "bye"), quiet);
     }
 
     @Test

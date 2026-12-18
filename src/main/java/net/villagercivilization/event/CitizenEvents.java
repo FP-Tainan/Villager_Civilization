@@ -55,6 +55,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_LEVEL_TICK.register(Housing::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Villages::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Requests::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.intrigue.Intrigues::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.economy.Economy::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.migration.Migration::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.trade.Trade::tick);
@@ -84,11 +85,13 @@ public final class CitizenEvents {
         ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
         if (killer != null) {
             Requests.onKill(killer, entity);
+            net.villagercivilization.intrigue.Intrigues.onKill(killer, entity);
         }
 
         if (Citizens.isCitizen(entity)) {
             CitizenProfile profile = Citizens.resolve(level, entity);
             profile.setState(VitalState.DEAD);
+            net.villagercivilization.intrigue.Intrigues.death(CitizenRegistry.get(level.getServer()), profile, level.getGameTime());
             // O morto deixa a cama; a família continua anotada, porque a história dele ainda conta.
             Housing.moveOut(CitizenRegistry.get(level.getServer()), profile);
             CitizenRegistry.get(level.getServer()).setDirty();

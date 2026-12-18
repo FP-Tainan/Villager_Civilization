@@ -22,7 +22,8 @@
       "net.villagercivilization.test.RoadGameTest",
       "net.villagercivilization.test.KingdomGameTest",
       "net.villagercivilization.test.SimulationGameTest",
-      "net.villagercivilization.test.DialogueGameTest"
+      "net.villagercivilization.test.DialogueGameTest",
+      "net.villagercivilization.test.IntrigueGameTest"
     ]
   }
 }

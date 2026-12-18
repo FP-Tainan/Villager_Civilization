@@ -486,7 +486,7 @@ public final class Requests {
         return item == null ? 0 : count(player, item);
     }
 
-    private static int count(ServerPlayer player, Item item) {
+    public static int count(ServerPlayer player, Item item) {
         Inventory inventory = player.getInventory();
         int count = 0;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -498,7 +498,7 @@ public final class Requests {
         return count;
     }
 
-    private static void take(ServerPlayer player, Item item, int amount) {
+    public static void take(ServerPlayer player, Item item, int amount) {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize() && amount > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);

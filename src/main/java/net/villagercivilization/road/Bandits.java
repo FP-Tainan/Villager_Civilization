@@ -140,13 +140,15 @@ public final class Bandits {
         String dimension = Housing.dimensionOf(level);
         long now = level.getGameTime();
         for (VillageData village : registry.villages()) {
-            if (!village.dimension().equals(dimension) || safe(village, now)) {
+            // O bando que levou a peça do ferreiro continua na estrada, com patrulha ou sem.
+            boolean gang = net.villagercivilization.intrigue.Intrigues.banditsHold(registry, village);
+            if (!village.dimension().equals(dimension) || (safe(village, now) && !gang)) {
                 continue;
             }
             for (VillageLinks.Link link : village.links().all()) {
                 VillageData other = registry.findVillage(link.to()).orElse(null);
                 double reach = link.length() + Roads.REACH;
-                if (!link.sea() && other != null && !safe(other, now) && village.distanceSqr(pos) <= reach * reach) {
+                if (!link.sea() && other != null && (gang || !safe(other, now)) && village.distanceSqr(pos) <= reach * reach) {
                     return true;
                 }
             }

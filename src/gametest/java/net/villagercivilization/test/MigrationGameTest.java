@@ -95,6 +95,8 @@ public class MigrationGameTest {
 
                 // ------------------------------------------------------ o pedido de descoberta
                 // (com Penúria já ligada por estrada, para a vila não pedir a estrada antes)
+                // (o censo, que roda de tempos em tempos, pode ter devolvido ao registro o ofício do corpo, que não tem nenhum)
+                citizen.setProfession("minecraft:cartographer");
                 Roads.link(registry, plenty, famine, false, 400, java.util.List.of());
                 RequestData request = Requests.generate(registry, plenty, level.getRandom(), now).orElseThrow();
                 for (int tries = 0; tries < 80 && request.kind() != RequestData.Kind.DISCOVER; tries++) {

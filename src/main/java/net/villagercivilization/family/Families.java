@@ -66,6 +66,7 @@ public final class Families {
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
         a.home().setPartner(Optional.of(b.id()));
         b.home().setPartner(Optional.of(a.id()));
+        net.villagercivilization.intrigue.Intrigues.wedding(registry, a, b, level.getGameTime());
 
         CitizenProfile keeps = a.personality().ambition() >= b.personality().ambition() ? a : b;
         CitizenProfile adopts = keeps == a ? b : a;

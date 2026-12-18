@@ -54,7 +54,9 @@ public final class CitizenRegistry extends SavedData {
             KingdomData.CODEC.listOf().optionalFieldOf("kingdoms", List.of())
                     .forGetter(registry -> List.copyOf(registry.kingdoms.values())),
             Shipment.CODEC.listOf().optionalFieldOf("shipments", List.of())
-                    .forGetter(registry -> List.copyOf(registry.shipments.values()))
+                    .forGetter(registry -> List.copyOf(registry.shipments.values())),
+            net.villagercivilization.intrigue.Intrigue.CODEC.listOf().optionalFieldOf("intrigues", List.of())
+                    .forGetter(registry -> List.copyOf(registry.intrigues.values()))
     ).apply(i, CitizenRegistry::new));
 
     /** O tipo de correção não importa: os dados são deste mod; o 26.4 só não aceita nulo. */
@@ -69,6 +71,8 @@ public final class CitizenRegistry extends SavedData {
     private final Map<UUID, RequestData> requests = new LinkedHashMap<>();
     private final Map<UUID, KingdomData> kingdoms = new LinkedHashMap<>();
     private final Map<UUID, Shipment> shipments = new LinkedHashMap<>();
+    /** As intrigas de cada vila (os marcos em volta, o palerma, a peça roubada), pela id da vila. */
+    private final Map<UUID, net.villagercivilization.intrigue.Intrigue> intrigues = new LinkedHashMap<>();
 
     public CitizenRegistry() {
         Membership.changed();
@@ -76,8 +80,9 @@ public final class CitizenRegistry extends SavedData {
 
     private CitizenRegistry(int schema, List<CitizenProfile> profiles, List<EventRecord> events, List<HouseData> houses,
                             List<VillageData> villages, List<RequestData> requests, List<KingdomData> kingdoms,
-                            List<Shipment> shipments) {
+                            List<Shipment> shipments, List<net.villagercivilization.intrigue.Intrigue> intrigues) {
         Membership.changed();
+        intrigues.forEach(intrigue -> this.intrigues.put(intrigue.village(), intrigue));
         kingdoms.forEach(kingdom -> this.kingdoms.put(kingdom.id(), kingdom));
         shipments.forEach(shipment -> this.shipments.put(shipment.id(), shipment));
         if (schema > SCHEMA) {
@@ -193,7 +198,22 @@ public final class CitizenRegistry extends SavedData {
         setDirty();
     }
 
+    /** As intrigas de uma vila, se já há alguma anotada; não cria. */
+    public net.villagercivilization.intrigue.@org.jspecify.annotations.Nullable Intrigue intrigue(UUID village) {
+        return intrigues.get(village);
+    }
+
+    /** As intrigas de uma vila, criando a folha em branco na primeira vez. */
+    public net.villagercivilization.intrigue.Intrigue intrigueOf(UUID village) {
+        return intrigues.computeIfAbsent(village, net.villagercivilization.intrigue.Intrigue::new);
+    }
+
+    public Collection<net.villagercivilization.intrigue.Intrigue> intrigues() {
+        return intrigues.values();
+    }
+
     public void removeVillage(UUID id) {
+        intrigues.remove(id);
         if (villages.remove(id) != null) {
             setDirty();
         }

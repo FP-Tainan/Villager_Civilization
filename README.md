@@ -21,16 +21,16 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   dias que você passou sem aparecer. Criança brinca; hostil e inimigo só ouvem desculpas. Quem governa
   o reino fala como governante. Quem lembra de um crime seu (uma agressão, um golem derrubado, uma
   morte, ou o que lhe contaram) cobra o crime, e quem lembra de um pedido cumprido ou da comida
-  preferida agradece. Os conhecidos contam boatos, que são só conversa: ninguém garante que sejam
-  verdade.
+  preferida agradece. Nascimento, casamento e morte na vila viram assunto por três dias.
   - **As respostas mexem na opinião.** Gentileza rende até +3, uma vez por dia por aldeão, e só até +30:
     conversa abre a porta, amizade se ganha com atos. Grosseria tira pontos na hora, sempre. O hostil
     aceita um pedido de desculpas por dia (+2); o inimigo e o esquentado não aceitam.
   - **Perguntas.** De qualquer fala se chega às perguntas gerais: **novidades**, **sobre você**,
     **boatos**, **como ajudar** e **um favor**, cujas respostas continuam dependendo da opinião (o
     amigável diz onde ficam as vilas conhecidas, o amigo fala da família e faz um favor por dia, o amigo
-    próximo dá em dobro com uma esmeralda). Algumas respostas abrem o comércio dele ou apontam o quadro
-    de pedidos.
+    próximo dá em dobro com uma esmeralda). Algumas respostas abrem o comércio dele. Quem pergunta por
+    trabalho ouve o pedido em aberto (de entrega, de caça ou de patrulha) e pode aceitá-lo ali mesmo; a
+    entrega continua sendo no quadro.
   - **Os diálogos são dados.** Ficam em `data/villagercivilization/villagercivilization/dialogue/*.json`
     e os textos nos arquivos de idioma (`villagercivilization.dialogue.<nó>` e `...<nó>.<resposta>`),
     com `%1$s` o jogador, `%2$s` o aldeão, `%3$s` a vila, `%4$s` o ofício, `%5$s` o cônjuge,
@@ -39,6 +39,24 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
     tradução), e `/reload` relê tudo. Cada nó tem condições (`when`: ofício, opinião, traço, hora,
     tempo, família, estado da vila...), peso (`priority`), variantes e até seis respostas, cada uma com
     destino (`next`), ação (`action`) e efeito na opinião (`affinity`).
+- **Boatos do que existe.** O aldeão só fala de um lugar se ele existe de verdade a até 224 blocos da
+  vila: mina abandonada, posto de saqueadores, portal em ruínas, naufrágio, cidade antiga, câmaras de
+  desafio, pirâmide, templo da selva, monumento do mar, cabana do pântano, iglu, ruínas enterradas e
+  fortaleza. A vila procura esses lugares aos poucos, um tipo a cada cinco segundos, quando o centro
+  dela está carregado. Perguntando **onde fica**, ele diz a direção e a distância.
+- **O palerma.** O aldeão sem ofício (o palerma adulto) furta a vila uma vez por dia: somem três
+  refeições da despensa e, às vezes, esmeraldas do tesouro. Os vizinhos comentam e, a quem estimam,
+  dizem de quem desconfiam. Acuse-o na conversa e faça-o parar: com um conselho (ele precisa gostar de
+  você, +15), com uma ameaça (só pega no medroso ou no tímido, e custa a simpatia dele) ou com 5
+  esmeraldas (pega sempre). Ele fica quieto de quatro a sete dias, a vila inteira fica grata (+2 de
+  cada morador) e depois ele volta a furtar.
+- **A peça roubada do ferreiro.** Numa vila com ferreiro, a melhor peça dele (espada, picareta ou
+  peitoral de ferro, encantada) pode sumir: furtada pelo palerma e vendida a um morador de uma vila
+  conhecida, ou levada pelos saqueadores quando a estrada está perigosa. O ferreiro pede ajuda na
+  conversa e diz onde ela está. Na outra vila, quem comprou a devolve por 6 esmeraldas, ou de graça a
+  quem estima (+25) ou se for humilde; o palerma, apertado, confessa a quem vendeu. Com os saqueadores,
+  o bando continua na estrada mesmo patrulhada, e o primeiro que cair deixa a peça. Devolvida ao
+  ferreiro, rende 8 esmeraldas e a gratidão dele. Se ninguém for atrás, em doze dias ela some de vez.
 - **Reputação por jogador**, de -100 a +100. Um cidadão hostil (até -25) se recusa a negociar.
 - **Crimes e testemunhas.** Agredir um aldeão custa -25 com a vítima e -13 com quem viu; matar um aldeão
   ou um golem pesa em quem presenciou. Golpes seguidos na mesma vítima são uma agressão só. Sem
@@ -222,7 +240,7 @@ Codex Arcanum, do mesmo autor, onde são um porte do Witchery de Emoniph.
 
 ## Testes e desempenho
 
-`./gradlew build` roda os testes de unidade e 31 testes de jogo num servidor dedicado de teste. O plano de
+`./gradlew build` roda os testes de unidade e 33 testes de jogo num servidor dedicado de teste. O plano de
 testes do documento (seção 13) está coberto assim:
 
 | Item do plano | Onde |

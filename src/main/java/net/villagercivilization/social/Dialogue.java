@@ -63,6 +63,8 @@ public final class Dialogue {
 
     /** O nó das perguntas gerais, para onde a conversa volta depois de uma ação. */
     public static final String HUB = "hub";
+    /** O nó com as respostas a um pedido oferecido na conversa. */
+    public static final String WORK_OFFER = "work_offer";
     /** O máximo que uma resposta gentil rende de uma vez. */
     public static final int MAX_KINDNESS = 3;
     /** Com esta comida por morador ou mais, a vila está de despensa cheia. */
@@ -159,6 +161,7 @@ public final class Dialogue {
         if (profile.social().relations().values().stream().anyMatch(relation -> relation >= GOSSIP_THRESHOLD)) {
             state.add("has_friend");
         }
+        net.villagercivilization.intrigue.Intrigues.flags(registry, village, profile, player, now, state);
         // O que ele lembra deste jogador: o que viu, o que sofreu e o que lhe contaram.
         java.util.Set<String> remembers = new java.util.HashSet<>();
         for (net.villagercivilization.memory.Memory memory : profile.social().memories()) {
@@ -191,7 +194,8 @@ public final class Dialogue {
      * Os valores que toda fala do livro recebe, nesta ordem: {@code %1$s} o jogador, {@code %2$s} o
      * nome do cidadão, {@code %3$s} a vila dele, {@code %4$s} a profissão, {@code %5$s} o cônjuge,
      * {@code %6$s} o melhor amigo, {@code %7$s} uma vila conhecida, {@code %8$s} a idade e
-     * {@code %9$s} há quantos dias não se falam. O que não existe vem vazio.
+     * {@code %9$s} há quantos dias não se falam; depois, os nomes das intrigas da vila
+     * ({@link net.villagercivilization.intrigue.Intrigues#names}). O que não existe vem vazio.
      */
     static Object[] arguments(ServerPlayer player, ServerLevel level, CitizenProfile profile, DialogueBook.Facts facts) {
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
@@ -206,8 +210,11 @@ public final class Dialogue {
                 .flatMap(relation -> registry.find(relation.getKey())).map(CitizenProfile::firstName).orElse("");
         String nearby = village == null ? "" : village.known().stream().map(registry::findVillage)
                 .flatMap(java.util.Optional::stream).map(VillageData::name).findFirst().orElse("");
-        return new Object[]{player.getName(), profile.firstName(), village == null ? "" : village.name(), work, spouse, friend,
-                nearby, profile.ageYears(level.getGameTime()), Math.max(0, facts.absentDays())};
+        String[] intrigue = net.villagercivilization.intrigue.Intrigues.names(registry, village, profile, level.getGameTime());
+        List<Object> all = new ArrayList<>(List.of(player.getName(), profile.firstName(), village == null ? "" : village.name(), work, spouse,
+                friend, nearby, profile.ageYears(level.getGameTime()), Math.max(0, facts.absentDays())));
+        all.addAll(List.of(intrigue));
+        return all.toArray();
     }
 
     /** Abre a conversa: o livro escolhe a fala de entrada. Sem nenhuma que sirva, o cumprimento simples. */
@@ -243,14 +250,22 @@ public final class Dialogue {
         }
         affinity(player, level, profile, response.affinity());
         DialogueBook.Node next = response.next().isEmpty() ? book.get(HUB) : book.get(response.next());
-        Component line = switch (response.action()) {
+        // Quem pergunta por trabalho ouve o pedido em aberto e pode aceitá-lo ali mesmo.
+        java.util.Optional<net.villagercivilization.request.RequestData> offer = response.action().equals("work")
+                ? offer(level, profile) : java.util.Optional.empty();
+        if (offer.isPresent() && book.get(WORK_OFFER) != null) {
+            next = book.get(WORK_OFFER);
+        }
+        Component line = response.action().contains(":") ? net.villagercivilization.intrigue.Intrigues.act(player, level, profile, response.action())
+                : switch (response.action()) {
             case "news" -> news(player, level, profile);
             case "about" -> about(player, level, profile);
             case "gossip" -> gossip(player, level, profile);
             case "advice" -> advice(player, level, profile);
             case "favor" -> favor(player, level, profile);
             case "mood" -> pick(level, "mood." + mood(profile, level.getGameTime()), 2);
-            case "work" -> facts.village().contains("requests") ? line("advice.board") : line("work.none");
+            case "work" -> offer.isPresent() ? describe(level, profile, offer.get())
+                    : facts.village().contains("requests") ? line("advice.board") : line("work.none");
             case "apologize" -> apologize(player, level, profile);
             case "trade" -> trade(player, level, target, profile);
             case "close" -> null;
@@ -289,6 +304,54 @@ public final class Dialogue {
         profile.addReputation(who, delta);
         CitizenRegistry.get(level.getServer()).setDirty();
         return profile.reputationOf(who) - before;
+    }
+
+    /**
+     * O pedido que este cidadão oferece na conversa: de entrega, de caça ou de patrulha, ainda em
+     * aberto no quadro da vila dele. O dele mesmo vem primeiro; depois, o mais antigo.
+     */
+    public static java.util.Optional<net.villagercivilization.request.RequestData> offer(ServerLevel level, CitizenProfile profile) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
+        if (village == null) {
+            return java.util.Optional.empty();
+        }
+        return Requests.active(registry, village).stream()
+                .filter(request -> request.state() == net.villagercivilization.request.RequestData.State.OPEN && switch (request.kind()) {
+                    case DELIVER -> !Requests.RESERVE.equals(request.target());
+                    case SLAY, PATROL -> true;
+                    default -> false;
+                })
+                .min(java.util.Comparator.comparing((net.villagercivilization.request.RequestData request) -> !request.requester().equals(profile.id()))
+                        .thenComparing(net.villagercivilization.request.RequestData::createdAt)
+                        .thenComparing(net.villagercivilization.request.RequestData::id));
+    }
+
+    /** O pedido, dito por ele: o que é, quanto e o que paga. */
+    private static Component describe(ServerLevel level, CitizenProfile profile, net.villagercivilization.request.RequestData request) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        Identifier id = Identifier.tryParse(request.target());
+        Component thing = switch (request.kind()) {
+            case DELIVER -> id == null ? Component.literal(request.target()) : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id)
+                    .map(item -> new net.minecraft.world.item.ItemStack(item).getHoverName()).orElse(Component.literal(request.target()));
+            case SLAY -> id == null ? Component.literal(request.target()) : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id)
+                    .map(net.minecraft.world.entity.EntityType::getDescription).orElse(Component.literal(request.target()));
+            default -> net.minecraft.world.entity.EntityTypes.PILLAGER.getDescription();
+        };
+        boolean mine = request.requester().equals(profile.id());
+        String who = registry.find(request.requester()).map(CitizenProfile::firstName).orElse("?");
+        return line("work." + (mine ? "mine." : "offer.") + request.kind().id(), who, request.amount(), thing, request.emeralds());
+    }
+
+    /** O jogador aceitou, na conversa, o pedido oferecido: vale como aceitar no quadro. */
+    public static Component acceptOffer(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
+        net.villagercivilization.request.RequestData request = offer(level, profile).orElse(null);
+        if (request == null) {
+            return line("work.none");
+        }
+        Requests.Result result = Requests.accept(level, player, request);
+        return result == Requests.Result.OK ? line("work.accepted")
+                : Component.translatable("villagercivilization.request.result." + result.id());
     }
 
     /** O pedido de desculpas: o inimigo não aceita, o esquentado também não; os outros que estão de mal cedem um pouco por dia. */
@@ -661,7 +724,7 @@ public final class Dialogue {
     }
 
     /** Para que lado fica {@code to}, em oito direções. O norte é o Z negativo. */
-    static String direction(BlockPos from, BlockPos to) {
+    public static String direction(BlockPos from, BlockPos to) {
         double angle = Math.toDegrees(Math.atan2(to.getX() - from.getX(), -(to.getZ() - from.getZ())));
         String[] names = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};
         return names[(int) Math.floorMod(Math.round(angle / 45.0), 8)];

@@ -82,10 +82,17 @@ public class DialogueGameTest {
                     Dialogue.facts(player, level, citizen), new java.util.Random(1)).id(), "hostile_greeting", "a fala que abre a conversa com o hostil");
             // Grosseria sempre pesa; o pedido de desculpas rende um pouco, uma vez por dia.
             helper.assertValueEqual(Dialogue.affinity(player, level, citizen, -3), -3, "a grosseria");
-            says(helper, Dialogue.apologize(player, level, citizen), "apology.accept", "o hostil aceita as desculpas");
-            helper.assertValueEqual(citizen.reputationOf(who), -41, "opinião depois das desculpas");
-            says(helper, Dialogue.apologize(player, level, citizen), "apology.later", "as desculpas do mesmo dia");
-            helper.assertValueEqual(citizen.reputationOf(who), -41, "desculpas não rendem duas vezes");
+            // (o esquentado não aceita desculpa nenhuma; os outros cedem um pouco, uma vez por dia)
+            if (citizen.personality().dominantTraits(2).contains("short_tempered")) {
+                says(helper, Dialogue.apologize(player, level, citizen), "apology.reject", "o esquentado não aceita desculpas");
+                helper.assertValueEqual(citizen.reputationOf(who), -43, "opinião do esquentado");
+                citizen.setReputation(who, -41);
+            } else {
+                says(helper, Dialogue.apologize(player, level, citizen), "apology.accept", "o hostil aceita as desculpas");
+                helper.assertValueEqual(citizen.reputationOf(who), -41, "opinião depois das desculpas");
+                says(helper, Dialogue.apologize(player, level, citizen), "apology.later", "as desculpas do mesmo dia");
+                helper.assertValueEqual(citizen.reputationOf(who), -41, "desculpas não rendem duas vezes");
+            }
             CitizenProfile foe = world.citizen(home, "minecraft:farmer");
             foe.setReputation(who, -90);
             says(helper, Dialogue.apologize(player, level, foe), "apology.reject", "o inimigo não aceita desculpas");

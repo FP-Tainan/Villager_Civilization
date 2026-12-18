@@ -42,7 +42,8 @@ public final class DialogueBook {
      * @param time       dawn, morning, noon, afternoon, dusk ou night
      * @param weather    clear, rain ou thunder
      * @param village    o que se passa com ele e com a vila dele: low_food, plenty_food, raided, requests,
-     *                   knows_village, kingdom, housing_short, growing, is_ruler, player_founder, has_friend
+     *                   knows_village, kingdom, housing_short, growing, is_ruler, player_founder, has_friend,
+     *                   e o que as intrigas dizem ({@code near:<marco>}, thefts, is_thief, heist_owner...)
      * @param remembers  o que ele lembra deste jogador: o id da ação (attack_villager, complete_quest...),
      *                   {@code victim:<ação>} se foi com ele, e heard_crime se soube de um crime por outro
      * @param absentDays há quantos dias de jogo ele não fala com este jogador; -1 se nunca falou
@@ -85,7 +86,9 @@ public final class DialogueBook {
      *
      * @param owner    o nó onde ela foi escrita (um nó pode emprestar as respostas de outro)
      * @param next     o nó seguinte; vazio para ficar nas perguntas gerais depois de uma ação
-     * @param action   o que o servidor faz: news, about, gossip, advice, favor, mood, work, trade, apologize, close; vazio para só seguir
+     * @param action   o que o servidor faz: news, about, gossip, advice, favor, mood, work, trade, apologize, close,
+     *                 ou uma ação das intrigas ({@code landmark:<marco>}, {@code intrigue:suspect}, {@code reform:<como>},
+     *                 {@code heist:<o quê>}, {@code request:accept}); vazio para só seguir
      * @param affinity quanto a resposta mexe na opinião dele
      * @param text     o texto, para pacotes sem tradução; vazio para usar a chave
      */
@@ -281,7 +284,7 @@ public final class DialogueBook {
                 found.add(node.id() + ": tem " + always + " respostas sem condição, o máximo é " + MAX_RESPONSES);
             }
             for (Response response : node.responses()) {
-                if (!actions.contains(response.action())) {
+                if (!actions.contains(response.action()) && !response.action().matches("(landmark|intrigue|reform|heist|request):[a-z_]+")) {
                     found.add(node.id() + "." + response.id() + ": ação desconhecida " + response.action());
                 }
                 if (!response.next().isEmpty() && (!book.containsKey(response.next()) || !book.get(response.next()).spoken())) {

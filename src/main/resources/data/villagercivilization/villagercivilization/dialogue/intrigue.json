@@ -1,0 +1,612 @@
+{
+  "nodes": {
+    "rumor_place": {
+      "abstract": true,
+      "responses": [
+        {
+          "id": "seen",
+          "next": "rumor_hearsay"
+        },
+        {
+          "id": "investigate",
+          "next": "rumor_careful",
+          "affinity": 1
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "rumor_hearsay": {
+      "responses_from": "common"
+    },
+    "rumor_mineshaft": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:mineshaft",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:mineshaft"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_outpost": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:outpost",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:outpost"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_ruined_portal": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:ruined_portal",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:ruined_portal"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_shipwreck": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:shipwreck",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:shipwreck"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_ancient_city": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:ancient_city",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:ancient_city"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_trial_chambers": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:trial_chambers",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:trial_chambers"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_desert_pyramid": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:desert_pyramid",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:desert_pyramid"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_jungle_temple": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:jungle_temple",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:jungle_temple"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_ocean_monument": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:ocean_monument",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:ocean_monument"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_swamp_hut": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:swamp_hut",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:swamp_hut"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_igloo": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:igloo",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:igloo"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_trail_ruins": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:trail_ruins",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:trail_ruins"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_stronghold": {
+      "entry": true,
+      "priority": 3,
+      "when": {
+        "opinion_min": 10,
+        "state": "near:stronghold",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "where",
+          "action": "landmark:stronghold"
+        }
+      ],
+      "responses_from": "rumor_place"
+    },
+    "rumor_thefts": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "state": "thefts",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "suspect",
+          "action": "intrigue:suspect"
+        },
+        {
+          "id": "investigate",
+          "next": "rumor_thefts_help",
+          "affinity": 1
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "rumor_thefts_help": {
+      "responses_from": "common"
+    },
+    "rumor_quiet": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "quieted_by_player",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "thief_greeting": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "state": "thief_fresh",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "accuse",
+          "next": "thief_accused"
+        },
+        {
+          "id": "day",
+          "action": "mood"
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "thief_relapse": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "state": "thief_relapsed",
+        "adult": true
+      },
+      "variants": 2,
+      "responses_from": "thief_greeting"
+    },
+    "thief_accused": {
+      "responses": [
+        {
+          "id": "persuade",
+          "action": "reform:persuade",
+          "next": "thief_accused",
+          "when": {
+            "state": "is_thief"
+          }
+        },
+        {
+          "id": "threaten",
+          "action": "reform:threaten",
+          "next": "thief_accused",
+          "when": {
+            "state": "is_thief"
+          }
+        },
+        {
+          "id": "bribe",
+          "action": "reform:bribe",
+          "next": "thief_accused",
+          "when": {
+            "state": "is_thief"
+          }
+        },
+        {
+          "id": "sword",
+          "action": "heist:confess",
+          "next": "thief_accused",
+          "when": {
+            "state": "heist_by_me"
+          }
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "thief_quiet": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "state": "thief_quiet",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "sword",
+          "action": "heist:confess",
+          "next": "thief_accused",
+          "when": {
+            "state": "heist_by_me"
+          }
+        }
+      ],
+      "responses_from": "generic"
+    },
+    "heist_owner_sold": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "state": "heist_owner_sold",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "return",
+          "action": "heist:return",
+          "when": {
+            "state": "has_loot"
+          }
+        },
+        {
+          "id": "accept",
+          "action": "heist:accept",
+          "next": "heist_owner_after",
+          "affinity": 2
+        },
+        {
+          "id": "reward",
+          "next": "heist_reward"
+        },
+        {
+          "id": "where",
+          "action": "heist:where",
+          "next": "heist_owner_after"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "heist_owner_bandits": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "state": "heist_owner_bandits",
+        "adult": true
+      },
+      "variants": 2,
+      "responses_from": "heist_owner_sold"
+    },
+    "heist_reward": {
+      "responses_from": "heist_owner_sold"
+    },
+    "heist_owner_after": {
+      "responses": [
+        {
+          "id": "return",
+          "action": "heist:return",
+          "when": {
+            "state": "has_loot"
+          }
+        },
+        {
+          "id": "where",
+          "action": "heist:where",
+          "next": "heist_owner_after"
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close",
+          "affinity": 1
+        }
+      ]
+    },
+    "heist_news": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "heist_news",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "where",
+          "action": "heist:where"
+        },
+        {
+          "id": "help",
+          "next": "heist_news_help",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "heist_news_help": {
+      "responses_from": "common"
+    },
+    "heist_holder": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "state": "heist_holder",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "buy",
+          "action": "heist:buy",
+          "next": "heist_holder",
+          "when": {
+            "state": "heist_holder"
+          }
+        },
+        {
+          "id": "plead",
+          "action": "heist:plead",
+          "next": "heist_holder",
+          "when": {
+            "state": "heist_holder"
+          }
+        },
+        {
+          "id": "questions",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "work_offer": {
+      "responses": [
+        {
+          "id": "accept",
+          "action": "request:accept",
+          "affinity": 1
+        },
+        {
+          "id": "later",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "event_birth": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "state": "birth",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "congrats",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "event_wedding": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "state": "wedding",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "nice",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "gossip"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "event_death": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "state": "death",
+        "adult": true
+      },
+      "variants": 2,
+      "responses": [
+        {
+          "id": "sorry",
+          "next": "event_mourn",
+          "affinity": 1
+        },
+        {
+          "id": "talk",
+          "next": "event_mourn",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "event_cheer": {
+      "responses_from": "common"
+    },
+    "event_mourn": {
+      "responses_from": "common"
+    }
+  }
+}
