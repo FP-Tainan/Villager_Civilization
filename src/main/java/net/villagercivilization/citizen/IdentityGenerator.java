@@ -61,10 +61,15 @@ public final class IdentityGenerator {
         long birthTime = gameTime - age * CitizenProfile.TICKS_PER_YEAR - random.nextLong(CitizenProfile.TICKS_PER_YEAR);
 
         List<String> foods = new ArrayList<>(FOODS);
+        // Com mods de comida instalados, um dos pratos preferidos pode ser de lá.
+        List<String> modMeals = net.villagercivilization.economy.Foods.modMeals();
         List<String> favorites = new ArrayList<>();
         int count = 2 + random.nextInt(2);
         for (int n = 0; n < count; n++) {
             favorites.add(foods.remove(random.nextInt(foods.size())));
+        }
+        if (!modMeals.isEmpty()) {
+            favorites.set(count - 1, modMeals.get(random.nextInt(modMeals.size())));
         }
 
         return new CitizenProfile(id, Optional.of(entityId), firstName, surname, gender, birthTime, "",

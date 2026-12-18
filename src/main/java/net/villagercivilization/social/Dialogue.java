@@ -60,11 +60,24 @@ public final class Dialogue {
     public static final int ABOUT = 4;
     public static final int GOSSIP = 5;
     public static final int ADVICE = 6;
+    /** O jogador fechou a ficha ou a conversa: o cidadão pode voltar a andar. */
+    public static final int RELEASE = 7;
+
+    /** Sem notícia do jogador por este tempo, o cidadão desiste de esperar e segue a vida. */
+    public static final int HOLD_TIME = 2400;
+
+    /** Quem está parado, atendendo um jogador: o jogador e até quando espera. */
+    private record Hold(UUID player, long until) {
+    }
+
+    private static final java.util.Map<UUID, Hold> HOLDS = new java.util.HashMap<>();
 
     /** O nó das perguntas gerais, para onde a conversa volta depois de uma ação. */
     public static final String HUB = "hub";
     /** O nó com as respostas a um pedido oferecido na conversa. */
     public static final String WORK_OFFER = "work_offer";
+    /** O nó que oferece a busca por outras vilas, quando a vila não conhece nenhuma. */
+    public static final String DISCOVER_OFFER = "discover_offer";
     /** O máximo que uma resposta gentil rende de uma vez. */
     public static final int MAX_KINDNESS = 3;
     /** Com esta comida por morador ou mais, a vila está de despensa cheia. */
@@ -91,12 +104,19 @@ public final class Dialogue {
     public static void handle(ServerPlayer player, CitizenActionPayload payload) {
         ServerLevel level = player.level();
         Entity entity = level.getEntity(payload.entityId());
+        if (payload.action() == RELEASE) {
+            if (entity instanceof LivingEntity held) {
+                release(player, held);
+            }
+            return;
+        }
         if (!(entity instanceof LivingEntity target) || !target.isAlive() || !Citizens.isCitizen(target)
                 || player.isSpectator() || player.distanceToSqr(target) > REACH * REACH) {
             return;
         }
         CitizenProfile profile = Citizens.resolve(level, target);
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        hold(player, target, level.getGameTime());
         if (payload.action() == SHEET) {
             if (ServerPlayNetworking.canSend(player, CitizenSheetPayload.TYPE)) {
                 ServerPlayNetworking.send(player, CitizenSheetPayload.of(profile, target.getId(), player.getUUID(), level.getGameTime(), registry));
@@ -114,7 +134,62 @@ public final class Dialogue {
                 || player.isSpectator() || player.distanceToSqr(target) > REACH * REACH) {
             return;
         }
+        hold(player, target, level.getGameTime());
         choose(player, level, target, Citizens.resolve(level, target), payload.node(), payload.response());
+    }
+
+    /**
+     * O cidadão para onde está para atender o jogador, com a ficha ou a conversa aberta. Sem isso
+     * ele seguia andando, saía do alcance e as respostas deixavam de valer.
+     */
+    public static void hold(ServerPlayer player, LivingEntity target, long now) {
+        HOLDS.put(target.getUUID(), new Hold(player.getUUID(), now + HOLD_TIME));
+    }
+
+    /** O jogador que o prendia o solta; outro jogador não o solta por ele. */
+    public static void release(ServerPlayer player, LivingEntity target) {
+        Hold hold = HOLDS.get(target.getUUID());
+        if (hold != null && hold.player().equals(player.getUUID())) {
+            HOLDS.remove(target.getUUID());
+        }
+    }
+
+    public static boolean held(LivingEntity target) {
+        return HOLDS.containsKey(target.getUUID());
+    }
+
+    public static void clear() {
+        HOLDS.clear();
+    }
+
+    /**
+     * Mantém parado, olhando para o jogador, quem o está atendendo. Solta sozinho se o jogador
+     * some, se afasta ou fica tempo demais sem dar notícia.
+     */
+    public static void tick(ServerLevel level) {
+        if (HOLDS.isEmpty()) {
+            return;
+        }
+        long now = level.getGameTime();
+        double reach = REACH + 2;
+        HOLDS.entrySet().removeIf(entry -> {
+            Hold hold = entry.getValue();
+            if (now >= hold.until()) {
+                return true;
+            }
+            if (!(level.getEntity(entry.getKey()) instanceof Mob mob)) {
+                return false;
+            }
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(hold.player());
+            if (player == null || player.level() != level || !mob.isAlive() || player.distanceToSqr(mob) > reach * reach) {
+                return true;
+            }
+            mob.getNavigation().stop();
+            mob.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+            mob.setDeltaMovement(0.0, Math.min(mob.getDeltaMovement().y, 0.0), 0.0);
+            mob.getLookControl().setLookAt(player, 30.0f, 30.0f);
+            return false;
+        });
     }
 
     /** O que se sabe do cidadão e do momento, para o livro escolher a fala. */
@@ -153,6 +228,11 @@ public final class Dialogue {
             }
             if (!village.known().isEmpty()) {
                 state.add("knows_village");
+            } else {
+                state.add("knows_none");
+            }
+            if (Requests.active(registry, village).stream().anyMatch(request -> request.acceptedBy().filter(who::equals).isPresent())) {
+                state.add("player_task");
             }
             if (village.kingdom().isPresent()) {
                 state.add("kingdom");
@@ -256,6 +336,11 @@ public final class Dialogue {
         if (offer.isPresent() && book.get(WORK_OFFER) != null) {
             next = book.get(WORK_OFFER);
         }
+        // Quem ouve que a vila não conhece nenhuma outra já pode se oferecer para procurar.
+        if (response.action().equals("news") && facts.village().contains("knows_none") && profile.reputationOf(player.getUUID()) >= 0
+                && book.get(DISCOVER_OFFER) != null) {
+            next = book.get(DISCOVER_OFFER);
+        }
         Component line = response.action().contains(":") ? net.villagercivilization.intrigue.Intrigues.act(player, level, profile, response.action())
                 : switch (response.action()) {
             case "news" -> news(player, level, profile);
@@ -319,7 +404,7 @@ public final class Dialogue {
         return Requests.active(registry, village).stream()
                 .filter(request -> request.state() == net.villagercivilization.request.RequestData.State.OPEN && switch (request.kind()) {
                     case DELIVER -> !Requests.RESERVE.equals(request.target());
-                    case SLAY, PATROL -> true;
+                    case SLAY, PATROL, DISCOVER, BUILD -> true;
                     default -> false;
                 })
                 .min(java.util.Comparator.comparing((net.villagercivilization.request.RequestData request) -> !request.requester().equals(profile.id()))
@@ -336,6 +421,7 @@ public final class Dialogue {
                     .map(item -> new net.minecraft.world.item.ItemStack(item).getHoverName()).orElse(Component.literal(request.target()));
             case SLAY -> id == null ? Component.literal(request.target()) : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id)
                     .map(net.minecraft.world.entity.EntityType::getDescription).orElse(Component.literal(request.target()));
+            case DISCOVER, BUILD -> Component.empty();
             default -> net.minecraft.world.entity.EntityTypes.PILLAGER.getDescription();
         };
         boolean mine = request.requester().equals(profile.id());
@@ -352,6 +438,54 @@ public final class Dialogue {
         Requests.Result result = Requests.accept(level, player, request);
         return result == Requests.Result.OK ? line("work.accepted")
                 : Component.translatable("villagercivilization.request.result." + result.id());
+    }
+
+    /**
+     * O jogador se oferece, na conversa, para procurar outras vilas: a vila abre o pedido de
+     * descoberta (se ainda não tem) e ele já sai aceito.
+     */
+    public static Component seekVillages(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
+        if (village == null) {
+            return line("news.no_village");
+        }
+        net.villagercivilization.request.RequestData request = Requests.openDiscover(registry, village, profile, level.getGameTime());
+        if (request.acceptedBy().filter(player.getUUID()::equals).isPresent()) {
+            return line("work.discover.already");
+        }
+        Requests.Result result = Requests.accept(level, player, request);
+        return result == Requests.Result.OK ? line("work.discover.accepted")
+                : Component.translatable("villagercivilization.request.result." + result.id());
+    }
+
+    /**
+     * O jogador diz, na conversa, que cumpriu o que aceitou: vale como entregar no quadro. Confere
+     * todos os pedidos que ele aceitou nesta vila e paga os que estão cumpridos.
+     */
+    public static Component deliverTasks(ServerPlayer player, ServerLevel level, CitizenProfile profile) {
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        VillageData village = profile.home().village().flatMap(registry::findVillage).orElse(null);
+        List<net.villagercivilization.request.RequestData> mine = village == null ? List.of() : Requests.active(registry, village).stream()
+                .filter(request -> request.acceptedBy().filter(player.getUUID()::equals).isPresent()).toList();
+        if (mine.isEmpty()) {
+            return line("work.no_task");
+        }
+        Requests.Result first = null;
+        int done = 0;
+        for (net.villagercivilization.request.RequestData request : mine) {
+            Requests.Result result = Requests.deliver(level, player, request);
+            if (result == Requests.Result.OK) {
+                done++;
+            } else if (first == null) {
+                first = result;
+            }
+        }
+        if (done > 0) {
+            return line("work.delivered");
+        }
+        return first == Requests.Result.MISSING ? line("work.missing")
+                : Component.translatable("villagercivilization.request.result." + first.id());
     }
 
     /** O pedido de desculpas: o inimigo não aceita, o esquentado também não; os outros que estão de mal cedem um pouco por dia. */
@@ -410,6 +544,7 @@ public final class Dialogue {
     }
 
     private static void close(ServerPlayer player, LivingEntity target, CitizenProfile profile) {
+        release(player, target);
         if (ServerPlayNetworking.canSend(player, DialoguePayload.TYPE)) {
             ServerPlayNetworking.send(player, new DialoguePayload(target.getId(), profile.fullName(), profile.profession(),
                     profile.reputationOf(player.getUUID()), Component.empty(), "", List.of()));

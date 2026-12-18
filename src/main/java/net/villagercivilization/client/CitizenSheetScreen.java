@@ -347,4 +347,11 @@ public final class CitizenSheetScreen extends SheetScreen {
         }
         return out;
     }
+
+    /** Fechar a tela solta o cidadão, que estava parado atendendo. */
+    @Override
+    public void onClose() {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.villagercivilization.network.CitizenActionPayload(sheet.entityId(), net.villagercivilization.social.Dialogue.RELEASE));
+        super.onClose();
+    }
 }

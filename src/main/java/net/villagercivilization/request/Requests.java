@@ -71,6 +71,20 @@ public final class Requests {
     /** As estradas que estão sendo conferidas agora, para um clique repetido não começar outra conferência. */
     private static final java.util.Set<UUID> CHECKING = new java.util.HashSet<>();
     private static final String BREAD = "minecraft:bread";
+    public static final String HOUSING = "housing";
+    /** Se a vila com gente sem casa pede uma casa nova. Os testes desligam, e ligam no cenário que prova isso. */
+    public static boolean housingRequests = true;
+    public static final String HOUSEHOLD = "household";
+    /** O que a casa de qualquer um gasta: pede quem não tem ofício, além da comida de que gosta. */
+    private static final List<Template> HOUSEHOLD_ITEMS = List.of(
+            Template.deliver("torch", 16, 3, 10), Template.deliver("oak_planks", 32, 4, 10), Template.deliver("cobblestone", 32, 4, 10),
+            Template.deliver("white_wool", 6, 4, 10), Template.deliver("lantern", 2, 5, 10), Template.deliver("bucket", 1, 4, 10),
+            Template.deliver("glass_pane", 8, 4, 10), Template.deliver("flower_pot", 2, 3, 10), Template.deliver("chest", 1, 3, 10));
+    /** Feras do Wild Animals que rondam vilas: o guarda pede que sejam afastadas, se o mod estiver instalado. */
+    private static final List<String> PREDATORS = List.of("lion", "tiger", "leopard", "panther", "bear", "black_bear", "boar",
+            "crocodile", "alligator", "snake", "komodo_dragon", "lynx");
+    /** Caça do Wild Animals: o que o coureiro e o açougueiro pedem, se o mod estiver instalado. */
+    private static final List<String> GAME = List.of("deer", "roe_deer", "moose", "bison", "reindeer", "turkey", "duck");
 
     /** O resultado de uma ação no quadro; o id é o sufixo de {@code villagercivilization.request.result.<id>}. */
     public enum Result {
@@ -145,7 +159,7 @@ public final class Requests {
         // Cada morador tem um pedido de cada vez no quadro. O de estrada não conta: ele é da vila e não
         // tem prazo, e prenderia quem o assinou para sempre.
         adults.removeIf(adult -> active.stream().anyMatch(request -> request.kind() != RequestData.Kind.ROAD
-                && request.requester().equals(adult.id())));
+                && request.kind() != RequestData.Kind.BUILD && request.requester().equals(adult.id())));
         if (!adults.isEmpty() && stock.food() < Economy.reserve(members.size())
                 && active.stream().noneMatch(request -> request.reason().equals(RESERVE))) {
             int amount = Math.clamp(members.size() * 4, 16, 64);
@@ -170,9 +184,17 @@ public final class Requests {
                         new Template(RequestData.Kind.ROAD, unlinked.id().toString(), 1, 32, 20), ROAD, now));
             }
         }
+        // Gente sem casa: a vila pede uma casa nova, uma de cada vez. Quem assina é quem está sem teto.
+        if (housingRequests && !adults.isEmpty() && active.stream().noneMatch(request -> request.kind() == RequestData.Kind.BUILD)) {
+            CitizenProfile roofless = adults.stream()
+                    .filter(adult -> adult.home().house().isEmpty() && adult.home().travel().isEmpty()).findFirst().orElse(null);
+            if (roofless != null) {
+                return Optional.of(create(registry, village, roofless, new Template(RequestData.Kind.BUILD, HOUSING, 1, 24, 25), HOUSING, now));
+            }
+        }
         while (!adults.isEmpty()) {
             CitizenProfile requester = adults.remove(random.nextInt(adults.size()));
-            List<Template> options = new ArrayList<>(templates(requester));
+            List<Template> options = new ArrayList<>(templates(requester, random));
             while (!options.isEmpty()) {
                 Template template = options.remove(random.nextInt(options.size()));
                 boolean plenty = template.kind() == RequestData.Kind.DELIVER && stock.amount(template.target()) >= template.amount() * 2;
@@ -194,20 +216,114 @@ public final class Requests {
         RequestData request = new RequestData(UUID.randomUUID(), village.id(), requester.id(), template.kind(),
                 template.target(), template.amount(), 0, reserved, template.friendship(),
                 reason, RequestData.State.OPEN, Optional.empty(), now,
-                // A estrada leva o tempo que levar (não tem prazo).
-                template.kind() == RequestData.Kind.ROAD ? RequestData.NO_DEADLINE : now + OPEN_LIFETIME);
+                // A estrada e a casa levam o tempo que levarem (não têm prazo).
+                template.kind() == RequestData.Kind.ROAD || template.kind() == RequestData.Kind.BUILD
+                        ? RequestData.NO_DEADLINE : now + OPEN_LIFETIME);
         registry.addRequest(request);
         return request;
     }
 
-    private static List<Template> templates(CitizenProfile requester) {
+    private static List<Template> templates(CitizenProfile requester, RandomSource random) {
         List<Template> byProfession = TEMPLATES.get(requester.profession());
         if (byProfession != null) {
-            return byProfession;
+            List<Template> all = new ArrayList<>(byProfession);
+            all.addAll(fromMods(requester.profession(), random));
+            return all;
         }
-        // Sem ofício que gaste alguma coisa: pede a comida preferida.
-        return requester.favoriteFoods().stream()
-                .map(food -> new Template(RequestData.Kind.DELIVER, food, 8, 4, 15)).toList();
+        // Sem ofício que gaste alguma coisa: pede a comida preferida, ou alguma coisa para a casa.
+        List<Template> all = new ArrayList<>(requester.favoriteFoods().stream()
+                .map(food -> new Template(RequestData.Kind.DELIVER, food, 8, 4, 15)).toList());
+        all.add(HOUSEHOLD_ITEMS.get(random.nextInt(HOUSEHOLD_ITEMS.size())));
+        all.add(HOUSEHOLD_ITEMS.get(random.nextInt(HOUSEHOLD_ITEMS.size())));
+        return all;
+    }
+
+    /**
+     * O que os outros mods instalados acrescentam ao ofício: o lavrador pede colheitas e o pescador
+     * peixes que não são do jogo (pelas tags comuns, então vale para qualquer mod de plantação), o
+     * açougueiro carnes, e o guarda, o coureiro e o açougueiro conhecem os bichos do Wild Animals.
+     */
+    private static List<Template> fromMods(String profession, RandomSource random) {
+        if (!net.villagercivilization.economy.Foods.ready()) {
+            return List.of();
+        }
+        List<Template> extra = new ArrayList<>();
+        switch (profession) {
+            case "minecraft:farmer" -> {
+                tagged("c", "crops", random).ifPresent(item -> extra.add(new Template(RequestData.Kind.DELIVER, item, 16, 6, 10)));
+                tagged("c", "seeds", random).ifPresent(item -> extra.add(new Template(RequestData.Kind.DELIVER, item, 16, 4, 10)));
+            }
+            case "minecraft:fisherman" ->
+                    tagged("minecraft", "fishes", random).ifPresent(item -> extra.add(new Template(RequestData.Kind.DELIVER, item, 6, 6, 10)));
+            case "minecraft:butcher" -> {
+                tagged("minecraft", "meat", random).ifPresent(item -> extra.add(new Template(RequestData.Kind.DELIVER, item, 8, 6, 10)));
+                animal(GAME, random).ifPresent(animal -> extra.add(new Template(RequestData.Kind.SLAY, animal, 4, 8, 12)));
+            }
+            case "minecraft:leatherworker" ->
+                    animal(GAME, random).ifPresent(animal -> extra.add(new Template(RequestData.Kind.SLAY, animal, 4, 8, 12)));
+            case GUARD -> {
+                animal(PREDATORS, random).ifPresent(animal -> extra.add(new Template(RequestData.Kind.SLAY, animal, 3, 16, 20)));
+                animal(PREDATORS, random).ifPresent(animal -> extra.add(new Template(RequestData.Kind.SLAY, animal, 3, 16, 20)));
+            }
+            default -> {
+            }
+        }
+        return extra;
+    }
+
+    /** Um item de outro mod que esteja na tag, sorteado. Vazio se nenhum mod instalado a preenche. */
+    private static Optional<String> tagged(String namespace, String path, RandomSource random) {
+        net.minecraft.tags.TagKey<Item> tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                Identifier.fromNamespaceAndPath(namespace, path));
+        List<String> found = new ArrayList<>();
+        for (net.minecraft.core.Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(holder.value());
+            if (!id.getNamespace().equals("minecraft")) {
+                found.add(id.toString());
+            }
+        }
+        found.sort(null);
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(random.nextInt(found.size())));
+    }
+
+    /** Um bicho do Wild Animals da lista, sorteado entre os que existem nesta instalação. */
+    private static Optional<String> animal(List<String> names, RandomSource random) {
+        List<String> found = names.stream().map(name -> "wildanimals:" + name)
+                .filter(id -> BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(id))).toList();
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(random.nextInt(found.size())));
+    }
+
+    /** O pedido de descoberta feito na conversa: a vila quer saber que outras vilas há por perto. */
+    public static RequestData openDiscover(CitizenRegistry registry, VillageData village, CitizenProfile requester, long now) {
+        return active(registry, village).stream().filter(request -> request.kind() == RequestData.Kind.DISCOVER).findFirst()
+                .orElseGet(() -> create(registry, village, requester, new Template(RequestData.Kind.DISCOVER, "", 1, 20, 10), "explore", now));
+    }
+
+    /** A casa que cumpre o pedido de construção: na vila, com escritura do jogador, válida e com cama livre. */
+    public static Optional<net.villagercivilization.housing.HouseData> builtHouse(CitizenRegistry registry, VillageData village, ServerPlayer player) {
+        return registry.houses().stream()
+                .filter(house -> house.registered() && house.valid() && house.freeBeds() > 0
+                        && house.owner().filter(player.getUUID()::equals).isPresent()
+                        && village.contains(house.dimension(), BlockPos.of(house.anchor())))
+                .min(java.util.Comparator.comparingInt(net.villagercivilization.housing.HouseData::number));
+    }
+
+    /** A casa nova recebe quem pediu, se ainda está sem teto, ou outra família sem casa da vila que caiba nela. */
+    private static void houseWarming(CitizenRegistry registry, VillageData village, RequestData request,
+                                     net.villagercivilization.housing.HouseData house, long now) {
+        List<CitizenProfile> roofless = new ArrayList<>();
+        registry.find(request.requester()).ifPresent(roofless::add);
+        roofless.addAll(Villages.members(registry, village));
+        for (CitizenProfile head : roofless) {
+            if (!head.isAdult(now) || head.home().house().isPresent() || head.home().travel().isPresent()) {
+                continue;
+            }
+            List<CitizenProfile> family = net.villagercivilization.housing.Invitations.family(registry, head, now);
+            if (family.size() <= house.freeBeds()) {
+                family.forEach(member -> Housing.moveIn(registry, member, house));
+                return;
+            }
+        }
     }
 
     private static String reason(CitizenProfile requester) {
@@ -292,6 +408,14 @@ public final class Requests {
             Exploration.meet(registry, village, found);
             request.setProgress(request.amount());
             giveMap(level, player, found);
+        } else if (request.kind() == RequestData.Kind.BUILD) {
+            VillageData village = registry.findVillage(request.village()).orElse(null);
+            net.villagercivilization.housing.HouseData house = village == null ? null : builtHouse(registry, village, player).orElse(null);
+            if (house == null) {
+                return Result.MISSING;
+            }
+            request.setProgress(request.amount());
+            houseWarming(registry, village, request, house, level.getGameTime());
         } else if (request.kind() == RequestData.Kind.ROAD) {
             Result road = checkRoad(level, registry, player, request);
             if (road != Result.OK) {
@@ -477,6 +601,8 @@ public final class Requests {
                     .filter(village -> otherVillage(registry, request).filter(other -> Roads.linked(village, other)).isPresent()).isPresent() ? 1 : 0;
             case DISCOVER -> registry.findVillage(request.village())
                     .flatMap(village -> Exploration.visitedUnknown(registry, village, player)).isPresent() ? 1 : 0;
+            case BUILD -> registry.findVillage(request.village())
+                    .flatMap(village -> builtHouse(registry, village, player)).isPresent() ? 1 : 0;
         };
     }
 

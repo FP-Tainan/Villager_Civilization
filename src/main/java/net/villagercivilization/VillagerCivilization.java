@@ -36,6 +36,8 @@ public final class VillagerCivilization implements ModInitializer {
         Config.load();
         Citizens.init();
         VillageContent.init();
+        // Os itens dos outros mods só estão todos registrados quando o servidor sobe.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server -> net.villagercivilization.economy.Foods.init());
         PayloadTypeRegistry.clientboundPlay().register(CitizenSheetPayload.TYPE, CitizenSheetPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(HouseSheetPayload.TYPE, HouseSheetPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(VillageSheetPayload.TYPE, VillageSheetPayload.CODEC);

@@ -1,7 +1,7 @@
 {
   "nodes": {
     "hub": {
-      "variants": 2,
+      "variants": 6,
       "responses": [
         {
           "id": "news",
@@ -82,7 +82,7 @@
     "first_meeting": {
       "entry": true,
       "priority": 10,
-      "variants": 2,
+      "variants": 5,
       "when": {
         "first_meeting": true,
         "opinion_min": -24,
@@ -123,13 +123,15 @@
       ]
     },
     "shelter": {
+      "variants": 4,
       "responses_from": "common"
     },
     "about_village": {
-      "variants": 2,
+      "variants": 5,
       "responses_from": "common"
     },
     "rude": {
+      "variants": 4,
       "responses": [
         {
           "id": "sorry",
@@ -143,6 +145,7 @@
       ]
     },
     "offended": {
+      "variants": 4,
       "responses": [
         {
           "id": "sorry",
@@ -156,15 +159,17 @@
       ]
     },
     "sorry": {
+      "variants": 5,
       "responses_from": "common"
     },
     "gift_hint": {
+      "variants": 4,
       "responses_from": "common"
     },
     "child_greeting": {
       "entry": true,
       "priority": 9,
-      "variants": 3,
+      "variants": 7,
       "when": {
         "adult": false
       },
@@ -186,7 +191,7 @@
       ]
     },
     "child_play": {
-      "variants": 2,
+      "variants": 6,
       "responses": [
         {
           "id": "again",
@@ -291,11 +296,11 @@
     "ruler_greeting": {
       "entry": true,
       "priority": 11,
+      "variants": 3,
       "when": {
         "state": "is_ruler",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "help",
@@ -327,9 +332,320 @@
       ]
     },
     "ruler_settle": {
+      "variants": 2,
       "responses_from": "common"
     },
     "ruler_history": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "a_child_brag": {
+      "entry": true,
+      "priority": 9,
+      "variants": 4,
+      "when": {
+        "adult": false
+      },
+      "responses_from": "child_greeting"
+    },
+    "a_child_questions": {
+      "entry": true,
+      "priority": 9,
+      "variants": 4,
+      "when": {
+        "adult": false
+      },
+      "responses_from": "child_greeting"
+    },
+    "a_child_day": {
+      "entry": true,
+      "priority": 9,
+      "variants": 4,
+      "when": {
+        "adult": false
+      },
+      "responses_from": "child_greeting"
+    },
+    "a_child_night": {
+      "entry": true,
+      "priority": 9,
+      "variants": 3,
+      "when": {
+        "adult": false,
+        "time": [
+          "dusk",
+          "night"
+        ]
+      },
+      "responses_from": "child_greeting"
+    },
+    "a_day_work": {
+      "entry": true,
+      "priority": 3,
+      "variants": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "profession": [
+          "minecraft:farmer",
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith",
+          "minecraft:librarian",
+          "minecraft:cartographer",
+          "minecraft:cleric",
+          "minecraft:fisherman",
+          "minecraft:shepherd",
+          "minecraft:butcher",
+          "minecraft:fletcher",
+          "minecraft:mason",
+          "minecraft:leatherworker",
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses_from": "generic"
+    },
+    "a_day_food": {
+      "entry": true,
+      "priority": 3,
+      "variants": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_sleep": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "homeless": false
+      },
+      "responses_from": "generic"
+    },
+    "a_day_neighbors": {
+      "entry": true,
+      "priority": 3,
+      "variants": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "has_village": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_animals": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_monsters": {
+      "entry": true,
+      "priority": 3,
+      "variants": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "afraid",
+          "next": "a_monsters_fear"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_monsters_fear": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "a_day_harvest": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_bell": {
+      "entry": true,
+      "priority": 3,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "has_village": true
+      },
+      "responses": [
+        {
+          "id": "why",
+          "next": "a_bell_why"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_bell_why": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "a_day_proverbs": {
+      "entry": true,
+      "priority": 2,
+      "variants": 6,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_golem": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_road": {
+      "entry": true,
+      "priority": 3,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "far",
+          "next": "a_road_far",
+          "affinity": 1
+        },
+        {
+          "id": "near",
+          "next": "a_road_near"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_road_far": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "a_road_near": {
+      "responses_from": "common"
+    },
+    "a_day_aches": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "a_day_trade": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "profession": [
+          "minecraft:farmer",
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith",
+          "minecraft:librarian",
+          "minecraft:cartographer",
+          "minecraft:cleric",
+          "minecraft:fisherman",
+          "minecraft:shepherd",
+          "minecraft:butcher",
+          "minecraft:fletcher",
+          "minecraft:mason",
+          "minecraft:leatherworker"
+        ]
+      },
+      "responses": [
+        {
+          "id": "trade",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_day_wish": {
+      "entry": true,
+      "priority": 2,
+      "variants": 4,
+      "when": {
+        "opinion_min": 0,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "b_ruler_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "state": "is_ruler",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_ruler_method"
+        },
+        {
+          "id": "decide",
+          "next": "b_ruler_decide"
+        },
+        {
+          "id": "others",
+          "next": "b_ruler_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_ruler_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_ruler_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_ruler_decide": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_ruler_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_ruler_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_ruler_talk"
+        }
+      ],
       "responses_from": "common"
     }
   }

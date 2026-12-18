@@ -35,19 +35,24 @@ public final class Housing {
     public static final int MAX_SETTLED_PER_ROUND = 4;
     /** Uma casa é medida de novo no máximo uma vez neste tempo: 30 segundos. */
     public static final long RESCAN_AGE = 600;
-    /** Distância, em blocos, em que um desabrigado procura uma casa registrada com vaga. */
-    public static final double SEARCH_RANGE = 48.0;
 
     private Housing() {
     }
 
     // ------------------------------------------------------------------ registrar e medir
 
-    /** Registra a casa do bloco de registro em {@code pos}. Uma casa reconhecida no mesmo interior é absorvida. */
+    /**
+     * Registra a casa de {@code pos}: a cama em que a escritura foi lavrada, ou o bloco de registro
+     * antigo. A casa reconhecida no mesmo lugar passa a ser a registrada, com os mesmos moradores.
+     */
     public static HouseData register(ServerLevel level, BlockPos pos, @Nullable ServerPlayer owner) {
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
-        HouseData existing = houseAt(level, pos).orElse(null);
+        HouseData existing = houseAt(level, pos).or(() -> houseWithBed(level, pos)).orElse(null);
         if (existing != null) {
+            if (!existing.registered()) {
+                existing.claim(Optional.ofNullable(owner).map(ServerPlayer::getUUID));
+                registry.setDirty();
+            }
             rescan(level, existing);
             return existing;
         }
@@ -55,17 +60,32 @@ public final class Housing {
         HouseData house = new HouseData(UUID.randomUUID(), registry.nextHouseNumber(), dimensionOf(level), pos.asLong(), true,
                 Optional.ofNullable(owner).map(ServerPlayer::getUUID), scan, List.of(), level.getGameTime());
         registry.addHouse(house);
-
         // Quem já morava ali, numa casa reconhecida pela cama, passa para a casa registrada.
+        return merge(registry, house);
+    }
+
+    /**
+     * Uma cama é de uma casa só. Se duas casas dividem cama (a registrada antes de ficar pronta e
+     * a reconhecida depois pela cama, por exemplo), fica uma: a registrada, ou a mais antiga. Os
+     * moradores da outra passam para ela. Devolve a que ficou.
+     */
+    private static HouseData merge(CitizenRegistry registry, HouseData house) {
         for (HouseData other : List.copyOf(registry.houses())) {
-            if (other != house && other.dimension().equals(house.dimension()) && sharesBed(other, house)) {
-                for (UUID resident : other.residents()) {
-                    registry.find(resident).ifPresent(profile -> {
-                        moveOut(registry, profile);
-                        moveIn(registry, profile, house);
-                    });
-                }
-                registry.removeHouse(other.id());
+            if (other == house || !other.dimension().equals(house.dimension()) || !sharesBed(other, house)) {
+                continue;
+            }
+            boolean wins = house.registered() != other.registered() ? house.registered() : house.number() < other.number();
+            HouseData winner = wins ? house : other;
+            HouseData loser = wins ? other : house;
+            for (UUID resident : loser.residents()) {
+                registry.find(resident).ifPresent(profile -> {
+                    moveOut(registry, profile);
+                    moveIn(registry, profile, winner);
+                });
+            }
+            registry.removeHouse(loser.id());
+            if (!wins) {
+                return other;
             }
         }
         return house;
@@ -73,7 +93,27 @@ public final class Housing {
 
     /** Remove a casa cuja âncora é {@code pos}; os moradores ficam desabrigados. */
     public static void unregister(ServerLevel level, BlockPos pos) {
-        houseAt(level, pos).ifPresent(house -> remove(CitizenRegistry.get(level.getServer()), house));
+        houseAt(level, pos).ifPresent(house -> remove(level, CitizenRegistry.get(level.getServer()), house));
+    }
+
+    /**
+     * Se a casa registrada ainda tem em que se apoiar: o bloco de registro antigo, ou uma cama. Se
+     * a cama da escritura sumiu e a casa tem outra, a âncora passa para ela.
+     */
+    private static boolean anchored(ServerLevel level, HouseData house) {
+        BlockPos anchor = BlockPos.of(house.anchor());
+        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(anchor);
+        if (state.is(VillageContent.HOUSE_REGISTER) || state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+            return true;
+        }
+        for (Long packed : house.scan().beds()) {
+            BlockPos bed = BlockPos.of(packed);
+            if (level.isLoaded(bed) && level.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+                house.setAnchor(packed);
+                return true;
+            }
+        }
+        return false;
     }
 
     public static Optional<HouseData> houseAt(ServerLevel level, BlockPos anchor) {
@@ -98,12 +138,15 @@ public final class Housing {
         if (!level.isLoaded(anchor)) {
             return;
         }
-        if (house.registered() && !level.getBlockState(anchor).is(VillageContent.HOUSE_REGISTER)) {
-            remove(registry, house);
+        if (house.registered() && !anchored(level, house)) {
+            remove(level, registry, house);
             return;
         }
-        house.setScan(HouseScanner.scan(level, anchor), level.getGameTime());
+        house.setScan(HouseScanner.scan(level, BlockPos.of(house.anchor())), level.getGameTime());
         registry.setDirty();
+        if (merge(registry, house) != house) {
+            return;
+        }
 
         if (!house.valid()) {
             if (house.registered()) {
@@ -111,7 +154,7 @@ public final class Housing {
                     registry.find(resident).ifPresent(profile -> moveOut(registry, profile));
                 }
             } else {
-                remove(registry, house);
+                remove(level, registry, house);
             }
             return;
         }
@@ -121,9 +164,18 @@ public final class Housing {
         }
     }
 
-    private static void remove(CitizenRegistry registry, HouseData house) {
+    private static void remove(ServerLevel level, CitizenRegistry registry, HouseData house) {
         for (UUID resident : house.residents()) {
-            registry.find(resident).ifPresent(profile -> profile.home().setHouse(Optional.empty()));
+            registry.find(resident).ifPresent(profile -> {
+                profile.home().setHouse(Optional.empty());
+                // A cama guardada deixa de ser dele junto com a casa.
+                if (house.registered() && profile.entityId().map(level::getEntity).orElse(null) instanceof Villager villager) {
+                    villager.getBrain().eraseMemory(MemoryModuleType.HOME);
+                }
+            });
+        }
+        if (house.registered()) {
+            Beds.free(level, house);
         }
         registry.removeHouse(house.id());
     }
@@ -160,8 +212,9 @@ public final class Housing {
 
     /**
      * Procura casa para um cidadão sem casa, nesta ordem: a casa onde fica a cama que ele já usa
-     * (a das vilas geradas entra por aqui, sem ninguém registrar nada), a casa do cônjuge ou dos
-     * pais, e por fim a casa registrada com vaga mais próxima. Devolve se ele ficou com casa.
+     * (a das vilas geradas entra por aqui, sem ninguém registrar nada) e a casa do cônjuge ou dos
+     * pais. Na casa com escritura só entra quem recebeu a escritura (ou a família de quem recebeu):
+     * ninguém se muda para ela por conta própria. Devolve se ele ficou com casa.
      */
     public static boolean settle(ServerLevel level, LivingEntity entity) {
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
@@ -176,7 +229,10 @@ public final class Housing {
             GlobalPos bed = villager.getBrain().getMemory(MemoryModuleType.HOME).orElse(null);
             if (bed != null && bed.dimension() == level.dimension() && level.isLoaded(bed.pos())) {
                 HouseData house = houseWithBed(level, bed.pos()).orElseGet(() -> recognize(level, bed.pos()));
-                if (house != null && moveIn(registry, profile, house)) {
+                if (house != null && house.registered()) {
+                    // Cama de casa com escritura, e a escritura não é dele: ele larga a cama.
+                    villager.getBrain().eraseMemory(MemoryModuleType.HOME);
+                } else if (house != null && moveIn(registry, profile, house)) {
                     return true;
                 }
             }
@@ -188,15 +244,7 @@ public final class Housing {
                 return true;
             }
         }
-        // 3. uma casa registrada com vaga, a mais próxima
-        String dimension = dimensionOf(level);
-        BlockPos here = entity.blockPosition();
-        return registry.houses().stream()
-                .filter(house -> house.registered() && house.valid() && house.freeBeds() > 0 && house.dimension().equals(dimension))
-                .filter(house -> BlockPos.of(house.anchor()).closerThan(here, SEARCH_RANGE))
-                .min(Comparator.comparingDouble(house -> BlockPos.of(house.anchor()).distSqr(here)))
-                .map(house -> moveIn(registry, profile, house))
-                .orElse(false);
+        return false;
     }
 
     /** De quem o cidadão segue a casa: o cônjuge sempre; os pais, enquanto é criança. */
@@ -227,7 +275,14 @@ public final class Housing {
             return null;
         }
         CitizenRegistry registry = CitizenRegistry.get(level.getServer());
-        HouseData house = new HouseData(UUID.randomUUID(), registry.nextHouseNumber(), dimensionOf(level), bed.asLong(), false,
+        // A cama pode ser de uma casa que já existe e ainda não a tinha medido: é a mesma casa.
+        String dimension = dimensionOf(level);
+        for (HouseData known : registry.houses()) {
+            if (known.dimension().equals(dimension) && scan.beds().stream().anyMatch(known.scan().beds()::contains)) {
+                return known;
+            }
+        }
+        HouseData house = new HouseData(UUID.randomUUID(), registry.nextHouseNumber(), dimension, bed.asLong(), false,
                 Optional.empty(), scan, List.of(), level.getGameTime());
         registry.addHouse(house);
         return house;
@@ -250,6 +305,13 @@ public final class Housing {
                 .min(Comparator.comparingLong(HouseData::scannedAt))
                 .ifPresent(house -> rescan(level, house));
 
+        // As camas da casa com escritura ficam guardadas: aldeão nenhum as toma por conta própria.
+        for (HouseData house : registry.houses()) {
+            if (house.registered() && house.dimension().equals(dimension)) {
+                Beds.reserve(level, house);
+            }
+        }
+
         int settled = 0;
         for (LivingEntity citizen : Conversations.loaded(level)) {
             if (settled >= MAX_SETTLED_PER_ROUND) {
@@ -264,6 +326,9 @@ public final class Housing {
                 continue;
             }
             HouseData house = houseOf(registry, profile).orElse(null);
+            if (citizen instanceof Villager squatter) {
+                evict(level, squatter, profile);
+            }
             if (house == null) {
                 settle(level, citizen);
                 settled++;
@@ -280,9 +345,21 @@ public final class Housing {
      */
     private static void keepBed(ServerLevel level, CitizenRegistry registry, Villager villager, CitizenProfile profile, HouseData house) {
         if (house.registered()) {
-            Beds.assign(level, villager, house);
+            Beds.assign(level, villager, house, profile.id());
         } else if (Beds.homeOf(level, villager).filter(bed -> !house.scan().beds().contains(bed.asLong())).isPresent()) {
             moveOut(registry, profile);
+        }
+    }
+
+    /** Quem tomou uma cama de casa com escritura sem ser morador dela larga a cama. */
+    private static void evict(ServerLevel level, Villager villager, CitizenProfile profile) {
+        BlockPos bed = Beds.homeOf(level, villager).orElse(null);
+        if (bed == null) {
+            return;
+        }
+        HouseData house = houseWithBed(level, bed).orElse(null);
+        if (house != null && house.registered() && !house.residents().contains(profile.id())) {
+            villager.getBrain().eraseMemory(MemoryModuleType.HOME);
         }
     }
 

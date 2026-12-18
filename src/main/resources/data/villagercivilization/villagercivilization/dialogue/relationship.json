@@ -3,7 +3,7 @@
     "enemy_greeting": {
       "entry": true,
       "priority": 10,
-      "variants": 3,
+      "variants": 7,
       "when": {
         "opinion_min": -100,
         "opinion_max": -75
@@ -33,7 +33,7 @@
     "hostile_greeting": {
       "entry": true,
       "priority": 10,
-      "variants": 3,
+      "variants": 7,
       "when": {
         "opinion_min": -74,
         "opinion_max": -25
@@ -72,7 +72,7 @@
     "wary_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 7,
       "when": {
         "opinion_min": -24,
         "opinion_max": -5
@@ -82,7 +82,7 @@
     "known_greeting": {
       "entry": true,
       "priority": 5,
-      "variants": 3,
+      "variants": 8,
       "when": {
         "opinion_min": 25,
         "opinion_max": 49
@@ -92,7 +92,7 @@
     "friend_greeting": {
       "entry": true,
       "priority": 7,
-      "variants": 3,
+      "variants": 8,
       "when": {
         "opinion_min": 50,
         "opinion_max": 74
@@ -131,7 +131,7 @@
     "close_friend_greeting": {
       "entry": true,
       "priority": 7,
-      "variants": 3,
+      "variants": 8,
       "when": {
         "opinion_min": 75
       },
@@ -140,7 +140,7 @@
     "absent_greeting": {
       "entry": true,
       "priority": 9,
-      "variants": 2,
+      "variants": 7,
       "when": {
         "opinion_min": 25,
         "absent_days_min": 5,
@@ -169,15 +169,17 @@
       ]
     },
     "absent_travel": {
+      "variants": 4,
       "responses_from": "common"
     },
     "absent_missed": {
+      "variants": 4,
       "responses_from": "common"
     },
     "gifted_greeting": {
       "entry": true,
       "priority": 8,
-      "variants": 2,
+      "variants": 7,
       "when": {
         "opinion_min": 0,
         "gifted_recently": true,
@@ -188,7 +190,7 @@
     "spouse_greeting": {
       "entry": true,
       "priority": 4,
-      "variants": 2,
+      "variants": 5,
       "when": {
         "opinion_min": 25,
         "married": true,
@@ -199,7 +201,7 @@
     "parent_greeting": {
       "entry": true,
       "priority": 4,
-      "variants": 2,
+      "variants": 5,
       "when": {
         "opinion_min": 25,
         "has_children": true,
@@ -210,7 +212,7 @@
     "homeless_greeting": {
       "entry": true,
       "priority": 5,
-      "variants": 2,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "homeless": true,
@@ -241,6 +243,7 @@
     "parent_smith": {
       "entry": true,
       "priority": 4,
+      "variants": 3,
       "when": {
         "opinion_min": 25,
         "adult": true,
@@ -260,11 +263,13 @@
       "responses_from": "common"
     },
     "parent_proud": {
+      "variants": 3,
       "responses_from": "common"
     },
     "family_roots": {
       "entry": true,
       "priority": 3,
+      "variants": 3,
       "when": {
         "opinion_min": 25,
         "adult": true,
@@ -284,14 +289,17 @@
       "responses_from": "common"
     },
     "family_ancestors": {
+      "variants": 3,
       "responses_from": "common"
     },
     "family_travel": {
+      "variants": 3,
       "responses_from": "common"
     },
     "spouse_bread": {
       "entry": true,
       "priority": 4,
+      "variants": 3,
       "when": {
         "opinion_min": 25,
         "adult": true,
@@ -311,14 +319,17 @@
       "responses_from": "common"
     },
     "spouse_taste": {
+      "variants": 3,
       "responses_from": "common"
     },
     "spouse_long": {
+      "variants": 3,
       "responses_from": "common"
     },
     "spouse_late": {
       "entry": true,
       "priority": 3,
+      "variants": 3,
       "when": {
         "opinion_min": 25,
         "adult": true,
@@ -343,14 +354,17 @@
       "responses_from": "common"
     },
     "spouse_worried": {
+      "variants": 3,
       "responses_from": "common"
     },
     "spouse_look": {
+      "variants": 3,
       "responses_from": "common"
     },
     "bigger_house": {
       "entry": true,
       "priority": 3,
+      "variants": 3,
       "when": {
         "opinion_min": 0,
         "has_children": true,
@@ -372,6 +386,7 @@
     "old_friends": {
       "entry": true,
       "priority": 3,
+      "variants": 3,
       "when": {
         "opinion_min": 25,
         "adult": true,
@@ -391,33 +406,35 @@
       "responses_from": "common"
     },
     "old_friends_visit": {
+      "variants": 2,
       "responses_from": "common"
     },
     "friend_mention": {
       "entry": true,
       "priority": 3,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "has_friend",
         "adult": true
       },
-      "variants": 2,
       "responses_from": "generic"
     },
     "memory_quest": {
       "entry": true,
       "priority": 6,
+      "variants": 7,
       "when": {
         "opinion_min": 0,
         "remembers": "victim:complete_quest",
         "adult": true
       },
-      "variants": 2,
       "responses_from": "generic"
     },
     "memory_food": {
       "entry": true,
       "priority": 5,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "remembers": "deliver_food",
@@ -428,6 +445,7 @@
     "memory_founder": {
       "entry": true,
       "priority": 4,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "player_founder",
@@ -468,9 +486,11 @@
       ]
     },
     "infraction_talk": {
+      "variants": 4,
       "responses_from": "infraction"
     },
     "infraction_accident": {
+      "variants": 4,
       "responses": [
         {
           "id": "sorry",
@@ -486,17 +506,18 @@
     "crime_assault": {
       "entry": true,
       "priority": 10,
+      "variants": 6,
       "when": {
         "opinion_min": -100,
         "opinion_max": -1,
         "remembers": "attack_villager"
       },
-      "variants": 2,
       "responses_from": "infraction"
     },
     "crime_assault_victim": {
       "entry": true,
       "priority": 10,
+      "variants": 5,
       "when": {
         "opinion_min": -100,
         "opinion_max": -1,
@@ -507,6 +528,7 @@
     "crime_golem": {
       "entry": true,
       "priority": 10,
+      "variants": 5,
       "when": {
         "opinion_min": -100,
         "opinion_max": -1,
@@ -517,17 +539,18 @@
     "crime_murder": {
       "entry": true,
       "priority": 10,
+      "variants": 6,
       "when": {
         "opinion_min": -100,
         "opinion_max": -1,
         "remembers": "kill_villager"
       },
-      "variants": 2,
       "responses_from": "infraction"
     },
     "crime_hearsay": {
       "entry": true,
       "priority": 10,
+      "variants": 5,
       "when": {
         "opinion_min": -100,
         "opinion_max": -1,
@@ -538,6 +561,7 @@
     "rumor_good_word": {
       "entry": true,
       "priority": 4,
+      "variants": 3,
       "when": {
         "opinion_min": 50,
         "adult": true
@@ -564,6 +588,7 @@
     "rumor_unwelcome": {
       "entry": true,
       "priority": 6,
+      "variants": 3,
       "when": {
         "opinion_min": -24,
         "opinion_max": -5,
@@ -584,6 +609,1507 @@
     },
     "rumor_unwelcome_who": {
       "responses_from": "common"
+    },
+    "a_spouse_home": {
+      "entry": true,
+      "priority": 3,
+      "variants": 3,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "married": true
+      },
+      "responses": [
+        {
+          "id": "met",
+          "next": "a_spouse_met",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_spouse_met": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "a_spouse_habits": {
+      "entry": true,
+      "priority": 3,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "adult": true,
+        "married": true
+      },
+      "responses_from": "generic"
+    },
+    "a_parent_mischief": {
+      "entry": true,
+      "priority": 3,
+      "variants": 3,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "has_children": true
+      },
+      "responses": [
+        {
+          "id": "kids",
+          "next": "a_parent_sigh",
+          "affinity": 1
+        },
+        {
+          "id": "how_many",
+          "action": "about"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_parent_sigh": {
+      "responses_from": "common"
+    },
+    "a_parent_bedtime": {
+      "entry": true,
+      "priority": 4,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "has_children": true,
+        "time": [
+          "dusk",
+          "night"
+        ]
+      },
+      "responses_from": "generic"
+    },
+    "a_homeless_night": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "homeless": true,
+        "time": [
+          "night"
+        ]
+      },
+      "responses_from": "homeless_greeting"
+    },
+    "a_homeless_rain": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "homeless": true,
+        "weather": "rain"
+      },
+      "responses_from": "homeless_greeting"
+    },
+    "a_friend_story": {
+      "entry": true,
+      "priority": 3,
+      "variants": 3,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "has_friend"
+      },
+      "responses": [
+        {
+          "id": "long",
+          "next": "a_friend_long"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "a_friend_long": {
+      "variants": 2,
+      "responses_from": "common"
+    },
+    "d_enemy_night": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_guard": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "trait": "short_tempered",
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_cowardly": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "trait": "cowardly",
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_rain": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "weather": "rain",
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_calm": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "trait": "calm",
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_farmer": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_enemy_morning": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -75,
+        "time": [
+          "dawn",
+          "morning"
+        ],
+        "adult": true
+      },
+      "responses_from": "enemy_greeting"
+    },
+    "d_hostile_guard": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_night": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_shy": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "trait": "short_tempered",
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_smith": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ],
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_rain": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "weather": "rain",
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_cautious": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_farmer": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_hostile_friendly": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -74,
+        "opinion_max": -25,
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses_from": "hostile_greeting"
+    },
+    "d_wary_guard": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_wary_night": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_wary_cautious": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_wary_farmer": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_wary_shy": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_wary_librarian": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "profession": [
+          "minecraft:librarian"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_farmer": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_morning": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "time": [
+          "dawn",
+          "morning"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_rain": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "weather": "rain",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_curious": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "trait": "curious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_fisherman": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "profession": [
+          "minecraft:fisherman"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_hardworking": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "trait": "hardworking",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_known_dusk": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 25,
+        "opinion_max": 49,
+        "time": [
+          "dusk"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_friend_dusk": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "time": [
+          "dusk"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_night": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "time": [
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_rain": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "weather": "rain",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_farmer": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_lazy": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "trait": "lazy",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_guard": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_friendly": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "trait": "friendly",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_friend_morning": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "opinion_max": 74,
+        "time": [
+          "dawn",
+          "morning"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_night": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_humble": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "trait": "humble",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_shy": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_librarian": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "profession": [
+          "minecraft:librarian"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_smith": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ],
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_close_thunder": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 75,
+        "weather": "thunder",
+        "adult": true
+      },
+      "responses_from": "friend_greeting"
+    },
+    "d_absent_short": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 3,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_10": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 10,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_20": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 20,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_40": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 40,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_friend": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": 50,
+        "absent_days_min": 10,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_close": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": 75,
+        "absent_days_min": 20,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_wary": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "absent_days_min": 10,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_absent_neutral": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 0,
+        "opinion_max": 24,
+        "absent_days_min": 10,
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_farmer": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 10,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_shy": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 10,
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_guard": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 10,
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_absent_curious": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": 25,
+        "absent_days_min": 10,
+        "trait": "curious",
+        "adult": true
+      },
+      "responses_from": "absent_greeting"
+    },
+    "d_gifted_friend": {
+      "entry": true,
+      "priority": 8,
+      "variants": 2,
+      "when": {
+        "opinion_min": 50,
+        "gifted_recently": true,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_wary": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "gifted_recently": true,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_shy": {
+      "entry": true,
+      "priority": 8,
+      "when": {
+        "opinion_min": 0,
+        "gifted_recently": true,
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_humble": {
+      "entry": true,
+      "priority": 8,
+      "when": {
+        "opinion_min": 0,
+        "gifted_recently": true,
+        "trait": "humble",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_farmer": {
+      "entry": true,
+      "priority": 8,
+      "when": {
+        "opinion_min": 0,
+        "gifted_recently": true,
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_lazy": {
+      "entry": true,
+      "priority": 8,
+      "when": {
+        "opinion_min": 0,
+        "gifted_recently": true,
+        "trait": "lazy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_gifted_neutral": {
+      "entry": true,
+      "priority": 8,
+      "when": {
+        "opinion_min": 0,
+        "opinion_max": 24,
+        "gifted_recently": true,
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_food_given": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "give_food",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_food_farmer": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "give_food",
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_food_cautious": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "give_food",
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_food_friend": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 50,
+        "remembers": "give_food",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_fav_farmer": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "deliver_food",
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_fav_shy": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "deliver_food",
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_fav_curious": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "deliver_food",
+        "trait": "curious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_fav_friend": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 50,
+        "remembers": "deliver_food",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_heard": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "complete_quest",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_guard": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "complete_quest",
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_hardworking": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "complete_quest",
+        "trait": "hardworking",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_friend": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 50,
+        "remembers": "complete_quest",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_victim_shy": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "victim:complete_quest",
+        "trait": "shy",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_victim_humble": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "victim:complete_quest",
+        "trait": "humble",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_victim_farmer": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "victim:complete_quest",
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_victim_friend": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 50,
+        "remembers": "victim:complete_quest",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quest_victim_work": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "remembers": "victim:complete_quest",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "d_founder_friend": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 50,
+        "state": "player_founder",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_founder_mason": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "state": "player_founder",
+        "profession": [
+          "minecraft:mason"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_founder_humble": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "state": "player_founder",
+        "trait": "humble",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_founder_morning": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "state": "player_founder",
+        "time": [
+          "dawn",
+          "morning"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_founder_curious": {
+      "entry": true,
+      "priority": 4,
+      "when": {
+        "opinion_min": 0,
+        "state": "player_founder",
+        "trait": "curious",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "place",
+          "next": "d_founder_place",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "d_founder_place": {
+      "responses_from": "common"
+    },
+    "d_founder_wary": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": -24,
+        "opinion_max": -5,
+        "state": "player_founder",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "e_assault_guard": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "attack_villager",
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_assault_cowardly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "attack_villager",
+        "trait": "cowardly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_assault_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "attack_villager",
+        "trait": "short_tempered"
+      },
+      "responses_from": "infraction"
+    },
+    "e_assault_calm": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "attack_villager",
+        "trait": "calm"
+      },
+      "responses_from": "infraction"
+    },
+    "e_assault_cleric": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "attack_villager",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_victim_cowardly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "victim:attack_villager",
+        "trait": "cowardly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_victim_brave": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "victim:attack_villager",
+        "trait": "brave"
+      },
+      "responses_from": "infraction"
+    },
+    "e_victim_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "victim:attack_villager",
+        "trait": "short_tempered"
+      },
+      "responses_from": "infraction"
+    },
+    "e_victim_shy": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "victim:attack_villager",
+        "trait": "shy"
+      },
+      "responses_from": "infraction"
+    },
+    "e_victim_friendly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "victim:attack_villager",
+        "trait": "friendly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_golem_guard": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_golem",
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_golem_cowardly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_golem",
+        "trait": "cowardly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_golem_smith": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_golem",
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_golem_cautious": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_golem",
+        "trait": "cautious"
+      },
+      "responses_from": "infraction"
+    },
+    "e_golem_farmer": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_golem",
+        "profession": [
+          "minecraft:farmer"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_murder_cleric": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_villager",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_murder_cowardly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_villager",
+        "trait": "cowardly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_murder_guard": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_villager",
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_murder_calm": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_villager",
+        "trait": "calm"
+      },
+      "responses_from": "infraction"
+    },
+    "e_murder_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "kill_villager",
+        "trait": "short_tempered"
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_curious": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "trait": "curious"
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_cautious": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "trait": "cautious"
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_friendly": {
+      "entry": true,
+      "priority": 10,
+      "variants": 2,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "trait": "friendly"
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_librarian": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "profession": [
+          "minecraft:librarian"
+        ]
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_shy": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "trait": "shy"
+      },
+      "responses_from": "infraction"
+    },
+    "e_hearsay_short_tempered": {
+      "entry": true,
+      "priority": 10,
+      "when": {
+        "opinion_min": -100,
+        "opinion_max": -1,
+        "adult": true,
+        "remembers": "heard_crime",
+        "trait": "short_tempered"
+      },
+      "responses_from": "infraction"
     }
   }
 }

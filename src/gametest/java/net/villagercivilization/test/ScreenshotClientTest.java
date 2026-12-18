@@ -105,7 +105,12 @@ public class ScreenshotClientTest implements FabricClientGameTest {
             context.waitForScreen(net.villagercivilization.client.TalkScreen.class);
             context.waitTicks(5);
             context.takeScreenshot("11_conversa");
-            context.clickScreenButton("villagercivilization.dialogue.hostile_greeting.apologize");
+            // O hostil abre de mais de um jeito: com a saudação seca ou cobrando o que lembra. Os dois aceitam desculpas.
+            try {
+                context.clickScreenButton("villagercivilization.dialogue.hostile_greeting.apologize");
+            } catch (AssertionError other) {
+                context.clickScreenButton("villagercivilization.dialogue.infraction.apologize");
+            }
             context.waitTicks(20);
             context.takeScreenshot("12_desculpas");
 

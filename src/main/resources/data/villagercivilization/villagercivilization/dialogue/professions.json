@@ -3,7 +3,7 @@
     "farmer_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:farmer"
@@ -32,7 +32,7 @@
       "responses_from": "common"
     },
     "farmer_crops": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "seeds",
@@ -43,12 +43,13 @@
       "responses_from": "common"
     },
     "farmer_life": {
+      "variants": 2,
       "responses_from": "common"
     },
     "smith_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:armorer",
@@ -79,6 +80,7 @@
       "responses_from": "common"
     },
     "smith_craft": {
+      "variants": 2,
       "responses": [
         {
           "id": "repair",
@@ -88,12 +90,13 @@
       "responses_from": "common"
     },
     "smith_business": {
+      "variants": 2,
       "responses_from": "common"
     },
     "librarian_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:librarian"
@@ -128,11 +131,11 @@
       "responses_from": "common"
     },
     "librarian_legend": {
-      "variants": 3,
+      "variants": 4,
       "responses_from": "common"
     },
     "librarian_learn": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "recent",
@@ -145,7 +148,7 @@
     "cartographer_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:cartographer"
@@ -174,7 +177,7 @@
       "responses_from": "common"
     },
     "cartographer_discovery": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "ruins",
@@ -186,7 +189,7 @@
     "cleric_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:cleric"
@@ -215,10 +218,11 @@
       "responses_from": "common"
     },
     "cleric_beliefs": {
+      "variants": 2,
       "responses_from": "common"
     },
     "cleric_blessing": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "heal",
@@ -230,7 +234,7 @@
     "fisherman_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:fisherman"
@@ -259,7 +263,7 @@
       "responses_from": "common"
     },
     "fisherman_today": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "together",
@@ -270,7 +274,7 @@
       "responses_from": "common"
     },
     "fisherman_strange": {
-      "variants": 2,
+      "variants": 3,
       "responses_from": "common"
     },
     "fisherman_spot": {
@@ -279,7 +283,7 @@
     "shepherd_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 3,
       "when": {
         "profession": [
           "minecraft:shepherd"
@@ -308,7 +312,7 @@
       "responses_from": "common"
     },
     "shepherd_flock": {
-      "variants": 2,
+      "variants": 3,
       "responses": [
         {
           "id": "missing",
@@ -318,12 +322,13 @@
       "responses_from": "common"
     },
     "shepherd_life": {
+      "variants": 2,
       "responses_from": "common"
     },
     "butcher_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 4,
       "when": {
         "profession": [
           "minecraft:butcher"
@@ -347,13 +352,13 @@
       "responses_from": "common"
     },
     "butcher_business": {
-      "variants": 2,
+      "variants": 3,
       "responses_from": "common"
     },
     "fletcher_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 4,
       "when": {
         "profession": [
           "minecraft:fletcher"
@@ -378,12 +383,13 @@
       "responses_from": "common"
     },
     "fletcher_aim": {
+      "variants": 2,
       "responses_from": "common"
     },
     "mason_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 4,
       "when": {
         "profession": [
           "minecraft:mason"
@@ -408,12 +414,13 @@
       "responses_from": "common"
     },
     "mason_build": {
+      "variants": 2,
       "responses_from": "common"
     },
     "leatherworker_greeting": {
       "entry": true,
       "priority": 6,
-      "variants": 2,
+      "variants": 4,
       "when": {
         "profession": [
           "minecraft:leatherworker"
@@ -438,12 +445,13 @@
       "responses_from": "common"
     },
     "leatherworker_craft": {
+      "variants": 2,
       "responses_from": "common"
     },
     "idle_greeting": {
       "entry": true,
       "priority": 5,
-      "variants": 3,
+      "variants": 5,
       "when": {
         "profession": [
           "minecraft:none",
@@ -464,13 +472,13 @@
       "responses_from": "common"
     },
     "idle_job": {
-      "variants": 2,
+      "variants": 3,
       "responses_from": "common"
     },
     "guard_greeting": {
       "entry": true,
       "priority": 11,
-      "variants": 3,
+      "variants": 4,
       "when": {
         "profession": [
           "villagercivilization:village_guard"
@@ -502,6 +510,7 @@
       ]
     },
     "guard_adventurer": {
+      "variants": 2,
       "responses": [
         {
           "id": "rules",
@@ -520,6 +529,7 @@
       ]
     },
     "guard_rules": {
+      "variants": 2,
       "responses": [
         {
           "id": "chief",
@@ -547,6 +557,7 @@
       "responses_from": "common"
     },
     "cartographer_ruins": {
+      "variants": 2,
       "responses_from": "common"
     },
     "cleric_heal": {
@@ -577,6 +588,1150 @@
           "next": "guard_greeting"
         }
       ]
+    },
+    "b_farmer_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_farmer_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_farmer_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_farmer_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_farmer_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_farmer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_farmer_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_farmer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_farmer_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_farmer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_farmer_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_smith_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_smith_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_smith_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_smith_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_smith_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_smith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_smith_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_smith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_smith_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_smith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_smith_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_armorer_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:armorer"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "fit",
+          "next": "b_armorer_fit"
+        },
+        {
+          "id": "shield",
+          "next": "b_armorer_shield"
+        },
+        {
+          "id": "wares",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_armorer_fit": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_armorer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_armorer_shield": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_armorer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_armorer_requests": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "profession": [
+          "minecraft:armorer"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_weaponsmith_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:weaponsmith"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "edge",
+          "next": "b_weaponsmith_edge"
+        },
+        {
+          "id": "choice",
+          "next": "b_weaponsmith_choice"
+        },
+        {
+          "id": "wares",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_weaponsmith_edge": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_weaponsmith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_weaponsmith_choice": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_weaponsmith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_weaponsmith_requests": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "profession": [
+          "minecraft:weaponsmith"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_toolsmith_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:toolsmith"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "care",
+          "next": "b_toolsmith_care"
+        },
+        {
+          "id": "hard",
+          "next": "b_toolsmith_hard"
+        },
+        {
+          "id": "wares",
+          "action": "trade"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_toolsmith_care": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_toolsmith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_toolsmith_hard": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_toolsmith_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_toolsmith_requests": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "profession": [
+          "minecraft:toolsmith"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_librarian_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:librarian"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_librarian_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_librarian_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_librarian_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_librarian_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_librarian_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_librarian_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_librarian_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_librarian_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_librarian_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_librarian_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:librarian"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cartographer_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:cartographer"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_cartographer_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_cartographer_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_cartographer_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cartographer_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cartographer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cartographer_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cartographer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cartographer_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cartographer_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cartographer_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:cartographer"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cleric_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:cleric"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_cleric_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_cleric_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_cleric_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cleric_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cleric_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cleric_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cleric_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cleric_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_cleric_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_cleric_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:cleric"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fisherman_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:fisherman"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_fisherman_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_fisherman_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_fisherman_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fisherman_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fisherman_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fisherman_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fisherman_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fisherman_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fisherman_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fisherman_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:fisherman"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_shepherd_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:shepherd"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_shepherd_method"
+        },
+        {
+          "id": "dye",
+          "next": "b_shepherd_dye"
+        },
+        {
+          "id": "others",
+          "next": "b_shepherd_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_shepherd_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_shepherd_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_shepherd_dye": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_shepherd_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_shepherd_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_shepherd_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_shepherd_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:shepherd"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_butcher_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:butcher"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_butcher_method"
+        },
+        {
+          "id": "tools",
+          "next": "b_butcher_tools"
+        },
+        {
+          "id": "others",
+          "next": "b_butcher_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_butcher_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_butcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_butcher_tools": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_butcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_butcher_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_butcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_butcher_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:butcher"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fletcher_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:fletcher"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_fletcher_method"
+        },
+        {
+          "id": "feathers",
+          "next": "b_fletcher_feathers"
+        },
+        {
+          "id": "others",
+          "next": "b_fletcher_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fletcher_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fletcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fletcher_feathers": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fletcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fletcher_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_fletcher_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_fletcher_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:fletcher"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_mason_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:mason"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_mason_method"
+        },
+        {
+          "id": "kinds",
+          "next": "b_mason_kinds"
+        },
+        {
+          "id": "others",
+          "next": "b_mason_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_mason_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_mason_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_mason_kinds": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_mason_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_mason_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_mason_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_mason_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 4,
+      "when": {
+        "profession": [
+          "minecraft:mason"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_leatherworker_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:leatherworker"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_leatherworker_method"
+        },
+        {
+          "id": "dye",
+          "next": "b_leatherworker_dye"
+        },
+        {
+          "id": "others",
+          "next": "b_leatherworker_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_leatherworker_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_leatherworker_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_leatherworker_dye": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_leatherworker_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_leatherworker_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_leatherworker_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_leatherworker_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:leatherworker"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_idle_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "minecraft:none",
+          "minecraft:nitwit"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_idle_method"
+        },
+        {
+          "id": "watch",
+          "next": "b_idle_watch"
+        },
+        {
+          "id": "others",
+          "next": "b_idle_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_idle_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_idle_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_idle_watch": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_idle_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_idle_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_idle_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_idle_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "minecraft:none",
+          "minecraft:nitwit"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_guard_talk": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "method",
+          "next": "b_guard_method"
+        },
+        {
+          "id": "night",
+          "next": "b_guard_night"
+        },
+        {
+          "id": "others",
+          "next": "b_guard_others"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_guard_method": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_guard_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_guard_night": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_guard_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_guard_others": {
+      "responses": [
+        {
+          "id": "more",
+          "next": "b_guard_talk"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "b_guard_requests": {
+      "entry": true,
+      "priority": 5,
+      "variants": 3,
+      "when": {
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "opinion_min": 0,
+        "state": "requests",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "work",
+          "action": "work"
+        }
+      ],
+      "responses_from": "common"
     }
   }
 }

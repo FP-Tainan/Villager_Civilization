@@ -114,7 +114,7 @@ public class TerritoryMapScreen extends SheetScreen {
         legend(graphics, x, y + mapHeight + GAP + 2, width);
     }
 
-    /** A legenda: os reinos do mapa, as terras livres, a estrada e o mar. */
+    /** A legenda: os reinos do mapa e a área das vilas sem reino. Estrada e mar se reconhecem sozinhos. */
     private void legend(GuiGraphicsExtractor graphics, int x, int y, int width) {
         List<String> realms = new ArrayList<>();
         boolean free = false;
@@ -133,10 +133,8 @@ public class TerritoryMapScreen extends SheetScreen {
             at = entry(graphics, at, y, x + width, color(n), Component.literal(realms.get(n)), false);
         }
         if (free) {
-            at = entry(graphics, at, y, x + width, FREE, Component.translatable("villagercivilization.map.free"), false);
+            entry(graphics, at, y, x + width, FREE, Component.translatable("villagercivilization.map.free"), false);
         }
-        at = entry(graphics, at, y, x + width, ROAD, Component.translatable("villagercivilization.map.road"), true);
-        entry(graphics, at, y, x + width, SEA, Component.translatable("villagercivilization.map.sea"), true);
     }
 
     /** Uma entrada da legenda; devolve onde começa a próxima. O que não cabe na linha fica de fora. */

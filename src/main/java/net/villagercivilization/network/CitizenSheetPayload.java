@@ -55,6 +55,14 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
             StreamCodec.ofMember(CitizenSheetPayload::write, CitizenSheetPayload::read);
 
     /** @param entityId o id de rede da entidade do cidadão, para o cliente desenhar o retrato dele */
+    /** Do que criança gosta: brincar. O passatempo de adulto ela só mostra depois de crescer. */
+    private static final List<String> PLAY = List.of("child_tag", "child_hide", "child_kite", "child_ball",
+            "child_puddles", "child_drawing", "child_climbing", "child_stories");
+
+    static String pastime(CitizenProfile profile, long gameTime) {
+        return profile.isAdult(gameTime) ? profile.favoriteActivity() : PLAY.get(Math.floorMod(profile.id().hashCode(), PLAY.size()));
+    }
+
     public static CitizenSheetPayload of(CitizenProfile profile, int entityId, UUID viewer, long gameTime, CitizenRegistry registry) {
         List<String> friends = profile.social().relations().entrySet().stream()
                 .filter(entry -> entry.getValue() >= FRIEND_THRESHOLD)
@@ -82,7 +90,7 @@ public record CitizenSheetPayload(String firstName, String surname, String gende
 
         return new CitizenSheetPayload(profile.firstName(), profile.surname(), profile.gender().id(),
                 profile.ageYears(gameTime), profile.profession(), profile.origin(),
-                profile.personality().dominantTraits(3), profile.favoriteFoods(), profile.favoriteActivity(),
+                profile.personality().dominantTraits(3), profile.favoriteFoods(), pastime(profile, gameTime),
                 profile.needs(), profile.reputationOf(viewer), friends, lines,
                 profile.home().house().flatMap(registry::findHouse).map(HouseData::number).orElse(HOMELESS),
                 profile.home().partner().flatMap(registry::find).map(CitizenProfile::fullName).orElse(""),

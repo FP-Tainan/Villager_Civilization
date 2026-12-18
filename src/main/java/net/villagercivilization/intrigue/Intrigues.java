@@ -424,7 +424,11 @@ public final class Intrigues {
             case "intrigue" -> suspect(player, level, registry, village, profile);
             case "reform" -> reform(player, level, registry, village, profile, what);
             case "heist" -> heist(player, level, registry, village, profile, what);
-            case "request" -> Dialogue.acceptOffer(player, level, profile);
+            case "request" -> switch (what) {
+                case "discover" -> Dialogue.seekVillages(player, level, profile);
+                case "deliver" -> Dialogue.deliverTasks(player, level, profile);
+                default -> Dialogue.acceptOffer(player, level, profile);
+            };
             default -> line("work.none");
         };
     }

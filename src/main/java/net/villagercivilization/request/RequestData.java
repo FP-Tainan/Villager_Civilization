@@ -30,7 +30,9 @@ public final class RequestData {
         /** Ligar a vila a outra: por uma estrada completa, ou com um porto em cada uma. */
         ROAD,
         /** Abater saqueadores nas estradas, depois de aceitar o pedido. */
-        PATROL;
+        PATROL,
+        /** Construir uma casa na vila e lavrar a escritura dela: uma família sem casa se muda para lá. */
+        BUILD;
 
         public static final Codec<Kind> CODEC = Codec.STRING.xmap(Kind::byId, Kind::id);
 

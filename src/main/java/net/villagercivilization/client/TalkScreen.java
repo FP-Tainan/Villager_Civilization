@@ -41,6 +41,13 @@ public final class TalkScreen extends SheetScreen {
         return talk.entityId();
     }
 
+    /** Fechar a tela solta o cidadão, que estava parado atendendo. */
+    @Override
+    public void onClose() {
+        ClientPlayNetworking.send(new net.villagercivilization.network.CitizenActionPayload(talk.entityId(), net.villagercivilization.social.Dialogue.RELEASE));
+        super.onClose();
+    }
+
     /** Chegou outra fala do mesmo cidadão: troca o texto e a opinião, sem fechar a tela. */
     public void update(DialoguePayload talk) {
         this.talk = talk;

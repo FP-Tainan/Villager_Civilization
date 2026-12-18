@@ -71,7 +71,7 @@ public record VillageSheetPayload(String name, String tier, String founder, int 
         KingdomData kingdom = Kingdoms.kingdomOf(registry, village).orElse(null);
         int beds = houses.stream().filter(HouseData::valid).mapToInt(HouseData::capacity).sum();
         return new VillageSheetPayload(village.name(), SettlementTier.of(members.size()).id(), village.founderName(), village.radius(),
-                members.size(), children, houses.size(), beds, homeless, employed, guards,
+                members.size(), children, (int) houses.stream().filter(HouseData::valid).count(), beds, homeless, employed, guards,
                 Villages.communityReputation(registry, village, viewer.getUUID()),
                 village.stock().food(), village.stock().emeralds(),
                 kingdom == null ? "" : kingdom.name(), kingdom != null && kingdom.capital().equals(village.id()),

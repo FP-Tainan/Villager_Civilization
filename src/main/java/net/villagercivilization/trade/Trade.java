@@ -99,7 +99,7 @@ public final class Trade {
         for (Shipment shipment : registry.shipments()) {
             if (shipment.to().equals(village.id())) {
                 coming.merge(shipment.item(), shipment.amount(), Integer::sum);
-                foodComing += VillageStock.FOODS.contains(shipment.item()) ? shipment.amount() : 0;
+                foodComing += net.villagercivilization.economy.Foods.is(shipment.item()) ? shipment.amount() : 0;
             }
         }
         int reserve = Economy.reserve(Villages.members(registry, village).size());
@@ -127,7 +127,7 @@ public final class Trade {
             return 0;
         }
         int spare = stock.amount(item) - dailyUse(registry, village, now).getOrDefault(item, 0) * STOCK_DAYS;
-        if (VillageStock.FOODS.contains(item)) {
+        if (net.villagercivilization.economy.Foods.is(item)) {
             spare = Math.min(spare, stock.food() - Economy.reserve(Villages.members(registry, village).size()) * 2);
         }
         return Math.max(0, spare);
@@ -162,7 +162,7 @@ public final class Trade {
                 }
                 // Para a comida, só o que o vendedor tem no estoque e se come.
                 List<String> items = want.getKey().equals(FOOD)
-                        ? seller.stock().items().keySet().stream().filter(VillageStock.FOODS::contains).toList() : List.of(want.getKey());
+                        ? seller.stock().items().keySet().stream().filter(net.villagercivilization.economy.Foods::is).toList() : List.of(want.getKey());
                 for (String item : items) {
                     Offer offer = offer(registry, buyer, seller, item, want.getValue(), relation, now);
                     // A melhor oferta é a que traz mais; no empate, a mais barata.

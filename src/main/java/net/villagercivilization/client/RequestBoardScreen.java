@@ -139,6 +139,7 @@ public final class RequestBoardScreen extends SheetScreen {
                 case "discover" -> Items.FILLED_MAP;
                 case "road" -> Items.STONE_BRICKS;
                 case "patrol" -> Items.CROSSBOW;
+                case "build" -> Items.OAK_DOOR;
                 default -> Items.IRON_SWORD;
             }), x + 6, y + 8);
 

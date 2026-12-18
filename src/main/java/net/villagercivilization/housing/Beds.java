@@ -37,6 +37,65 @@ public final class Beds {
      * na casa (inclusive se já tinha). Sem cama livre, nada muda.
      */
     public static boolean assign(ServerLevel level, Villager villager, HouseData house) {
+        return assign(level, villager, house, net.villagercivilization.citizen.Citizens.resolve(level, villager).id());
+    }
+
+    /**
+     * Na casa com escritura cada morador tem a sua cama: a de mesmo número que ele na lista de
+     * moradores. As camas dela ficam guardadas (ver {@link #reserve}), então não há disputa.
+     */
+    public static boolean assign(ServerLevel level, Villager villager, HouseData house, java.util.UUID resident) {
+        if (!house.registered()) {
+            return take(level, villager, house);
+        }
+        int index = house.residents().indexOf(resident);
+        if (index < 0 || index >= house.scan().beds().size()) {
+            return false;
+        }
+        BlockPos bed = BlockPos.of(house.scan().beds().get(index));
+        Optional<BlockPos> old = homeOf(level, villager);
+        if (old.filter(bed::equals).isPresent()) {
+            return true;
+        }
+        if (!level.isLoaded(bed)) {
+            return false;
+        }
+        // A cama de fora volta a ficar livre; a de dentro continua guardada para o dono dela.
+        if (old.isPresent() && !house.scan().beds().contains(old.get().asLong())) {
+            villager.releasePoi(MemoryModuleType.HOME);
+        }
+        level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(bed), bed, 1);
+        villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed));
+        return true;
+    }
+
+    /** Guarda as camas da casa com escritura: ocupadas no jogo, nenhum aldeão as toma sozinho. */
+    public static void reserve(ServerLevel level, HouseData house) {
+        PoiManager pois = level.getPoiManager();
+        for (Long packed : house.scan().beds()) {
+            BlockPos bed = BlockPos.of(packed);
+            if (level.isLoaded(bed)) {
+                pois.take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(bed), bed, 1);
+            }
+        }
+    }
+
+    /** Solta as camas guardadas, quando a casa deixa de ter escritura. */
+    public static void free(ServerLevel level, HouseData house) {
+        PoiManager pois = level.getPoiManager();
+        for (Long packed : house.scan().beds()) {
+            BlockPos bed = BlockPos.of(packed);
+            if (level.isLoaded(bed) && pois.exists(bed, type -> type.is(PoiTypes.HOME))) {
+                try {
+                    pois.release(bed);
+                } catch (IllegalStateException alreadyFree) {
+                    // já estava livre
+                }
+            }
+        }
+    }
+
+    private static boolean take(ServerLevel level, Villager villager, HouseData house) {
         if (sleepsIn(level, villager, house)) {
             return true;
         }

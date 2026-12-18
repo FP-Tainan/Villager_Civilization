@@ -74,6 +74,49 @@ public final class Invitations {
         }
     }
 
+    /**
+     * A escritura usada numa cama: lavra a escritura daquela casa em nome do jogador. A casa
+     * precisa servir de residência (fechada, com porta, luz e chão). Usada de novo na mesma casa,
+     * mostra a situação dela.
+     */
+    public static void useOnBed(ServerPlayer player, ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, ItemStack stack) {
+        BlockPos head = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART)
+                == net.minecraft.world.level.block.state.properties.BedPart.HEAD
+                ? pos : pos.relative(net.minecraft.world.level.block.BedBlock.getConnectedDirection(state));
+        CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+        HouseData house = Housing.houseWithBed(level, head).filter(HouseData::registered).orElse(null);
+        if (house != null && house.owner().isPresent() && !house.owner().get().equals(player.getUUID())) {
+            player.sendOverlayMessage(Component.translatable("villagercivilization.invite.not_yours"));
+            return;
+        }
+        if (house == null) {
+            List<String> problems = HouseScanner.scan(level, head).problems(true);
+            if (!problems.isEmpty()) {
+                net.minecraft.network.chat.MutableComponent text = Component.translatable("villagercivilization.house.invalid");
+                for (String problem : problems) {
+                    text.append("\n - ").append(Component.translatable("villagercivilization.house.problem." + problem));
+                }
+                player.sendSystemMessage(text);
+                return;
+            }
+            house = Housing.register(level, head, player);
+        } else {
+            Housing.rescan(level, house);
+        }
+        if (registry.findHouse(house.id()).isEmpty() || !house.valid()) {
+            player.sendOverlayMessage(Component.translatable("villagercivilization.invite.house_invalid"));
+            return;
+        }
+        if (boundHouse(stack).filter(house.id()::equals).isPresent()) {
+            if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, net.villagercivilization.network.HouseSheetPayload.TYPE)) {
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, net.villagercivilization.network.HouseSheetPayload.of(house, registry));
+            }
+            return;
+        }
+        bind(stack, house);
+        player.sendOverlayMessage(Component.translatable("villagercivilization.invite.bound", house.number()));
+    }
+
     /** O jogador entrega o convite: o cidadão responde, e o convite aceito é gasto. */
     public static Answer use(ServerPlayer player, ServerLevel level, LivingEntity target, ItemStack stack) {
         CitizenProfile profile = Citizens.resolve(level, target);

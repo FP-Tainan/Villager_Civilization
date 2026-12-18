@@ -128,8 +128,9 @@ public class HousingGameTest {
             helper.assertValueEqual(house.scan().quality(), 100, "qualidade");
 
             Villager villager = villager(helper, 4.5, 4.5);
-            helper.assertTrue(Housing.settle(level, villager), "o desabrigado deveria achar a casa registrada");
+            helper.assertTrue(!Housing.settle(level, villager), "ninguém entra sozinho numa casa com escritura");
             CitizenProfile resident = Citizens.resolve(level, villager);
+            helper.assertTrue(Housing.moveIn(CitizenRegistry.get(level.getServer()), resident, house), "com a escritura, ele se muda");
             helper.assertValueEqual(house.residents(), List.of(resident.id()), "moradores");
 
             // Tira as camas: a casa continua registrada, mas não abriga mais ninguém.
@@ -152,6 +153,132 @@ public class HousingGameTest {
         });
     }
 
+    /**
+     * A escritura: usada numa cama, registra a casa em nome do jogador; ninguém entra nela sozinho,
+     * nem toma uma cama dela; quem recebe a escritura se muda; e a casa não é contada duas vezes.
+     */
+    @GameTest(maxTicks = 120)
+    public void theDeedMakesTheHouse(GameTestHelper helper) {
+        buildHouse(helper, 2);
+        helper.setBlock(REGISTER, Blocks.AIR);
+        ServerLevel level = helper.getLevel();
+        HousingGameTest.afterLight(helper, () -> {
+            CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            Villager villager = villager(helper, 4.5, 4.5);
+            BlockPos foot = helper.absolutePos(new BlockPos(1, 1, 1));
+            BlockPos head = helper.absolutePos(new BlockPos(2, 1, 1));
+            HouseData house = null;
+            try {
+                ItemStack deed = new ItemStack(VillageContent.HOUSE_INVITATION);
+                helper.assertTrue(Invitations.boundHouse(deed).isEmpty(), "a escritura nasce em branco");
+                Invitations.useOnBed(player, level, foot, level.getBlockState(foot), deed);
+                house = Invitations.boundHouse(deed).flatMap(registry::findHouse).orElse(null);
+                helper.assertTrue(house != null, "usada na cama, a escritura passa a ser da casa");
+                helper.assertTrue(house.registered() && house.valid(), "a casa fica registrada e vale");
+                helper.assertValueEqual(house.anchor(), head.asLong(), "a âncora é a cabeceira da cama");
+                helper.assertTrue(house.owner().filter(player.getUUID()::equals).isPresent(), "em nome de quem lavrou");
+                helper.assertValueEqual(house.capacity(), 2, "camas");
+
+                // Sem a escritura ninguém mora ali, nem fica com uma cama de lá.
+                helper.assertTrue(!Housing.settle(level, villager), "ninguém entra sozinho");
+                villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), head));
+                helper.assertTrue(!Housing.settle(level, villager), "nem por ter tomado a cama");
+                helper.assertTrue(Beds.homeOf(level, villager).isEmpty(), "e a cama ele larga");
+                Beds.reserve(level, house);
+                helper.assertTrue(level.getPoiManager().take(type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
+                        (type, pos) -> pos.equals(head), head, 1).isEmpty(), "as camas ficam guardadas");
+
+                // Entregue a escritura a quem confia no jogador, ele se muda e fica com a cama.
+                CitizenProfile profile = Citizens.resolve(level, villager);
+                helper.assertValueEqual(Invitations.use(player, level, villager, deed), Invitations.Answer.NOT_FRIENDLY, "o desconhecido recusa");
+                profile.addReputation(player.getUUID(), 30);
+                helper.assertValueEqual(Invitations.use(player, level, villager, deed), Invitations.Answer.ACCEPTED, "o conhecido aceita");
+                helper.assertValueEqual(house.residents(), List.of(profile.id()), "morador");
+                helper.assertTrue(Beds.sleepsIn(level, villager, house), "com cama na casa");
+
+                // A mesma casa registrada de novo, pelo bloco antigo, continua sendo uma casa só.
+                helper.setBlock(REGISTER, VillageContent.HOUSE_REGISTER);
+                HouseData again = Housing.register(level, helper.absolutePos(REGISTER), null);
+                helper.assertTrue(again == house, "é a mesma casa");
+                helper.assertValueEqual(registry.houses().stream().filter(other -> other.scan().beds().contains(head.asLong())).count(), 1L,
+                        "uma cama, uma casa");
+                helper.assertValueEqual(house.residents(), List.of(profile.id()), "e o morador continua nela");
+            } finally {
+                helper.setBlock(REGISTER, Blocks.AIR);
+                for (int z = 1; z <= 2; z++) {
+                    helper.setBlock(2, 1, z, Blocks.AIR);
+                    helper.setBlock(1, 1, z, Blocks.AIR);
+                }
+                if (house != null) {
+                    Housing.rescan(level, house);
+                    helper.assertTrue(registry.findHouse(house.id()).isEmpty(), "sem cama nenhuma, a casa da escritura some");
+                }
+                villager.discard();
+                player.discard();
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A vila com gente sem casa pede uma casa nova: construída e com escritura, quem pediu se muda para ela. */
+    @GameTest(maxTicks = 120)
+    public void aHouseIsBuiltOnRequest(GameTestHelper helper) {
+        buildHouse(helper, 2);
+        helper.setBlock(REGISTER, Blocks.AIR);
+        ServerLevel level = helper.getLevel();
+        HousingGameTest.afterLight(helper, () -> {
+            CitizenRegistry registry = CitizenRegistry.get(level.getServer());
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            BlockPos marker = helper.absolutePos(new BlockPos(4, 1, 4));
+            player.setPos(marker.getX() + 0.5, marker.getY(), marker.getZ() + 0.5);
+            long now = level.getGameTime();
+            net.villagercivilization.settlement.VillageData village = net.villagercivilization.settlement.Villages.found(level, marker, player, "").village();
+            helper.assertTrue(village != null, "a vila é fundada");
+            Villager villager = villager(helper, 4.5, 5.5);
+            HouseData house = null;
+            net.villagercivilization.request.Requests.housingRequests = true;
+            try {
+                net.villagercivilization.settlement.Villages.assign(level, villager, false);
+                CitizenProfile roofless = Citizens.resolve(level, villager);
+                net.villagercivilization.request.RequestData request =
+                        net.villagercivilization.request.Requests.generate(registry, village, level.getRandom(), now).orElse(null);
+                helper.assertTrue(request != null, "a vila com gente sem casa pede alguma coisa");
+                helper.assertValueEqual(request.kind(), net.villagercivilization.request.RequestData.Kind.BUILD, "e o que pede é uma casa");
+                helper.assertValueEqual(request.requester(), roofless.id(), "quem assina é quem está sem teto");
+                helper.assertTrue(request.timeless(), "casa não tem prazo");
+                helper.assertValueEqual(net.villagercivilization.request.Requests.accept(level, player, request),
+                        net.villagercivilization.request.Requests.Result.OK, "aceitar");
+                helper.assertValueEqual(net.villagercivilization.request.Requests.deliver(level, player, request),
+                        net.villagercivilization.request.Requests.Result.MISSING, "sem escritura, a casa ainda não conta");
+
+                BlockPos head = helper.absolutePos(new BlockPos(2, 1, 1));
+                ItemStack deed = new ItemStack(VillageContent.HOUSE_INVITATION);
+                Invitations.useOnBed(player, level, head, level.getBlockState(head), deed);
+                house = Invitations.boundHouse(deed).flatMap(registry::findHouse).orElse(null);
+                helper.assertTrue(house != null && house.valid(), "a escritura é lavrada");
+                // Dito na conversa, vale como entregar no quadro.
+                net.villagercivilization.social.Dialogue.deliverTasks(player, level, roofless);
+                helper.assertValueEqual(request.state(), net.villagercivilization.request.RequestData.State.DONE, "o pedido é cumprido");
+                helper.assertValueEqual(house.residents(), List.of(roofless.id()), "e quem pediu mora na casa nova");
+            } finally {
+                net.villagercivilization.request.Requests.housingRequests = false;
+                for (int z = 1; z <= 2; z++) {
+                    helper.setBlock(2, 1, z, Blocks.AIR);
+                    helper.setBlock(1, 1, z, Blocks.AIR);
+                }
+                if (house != null) {
+                    Housing.rescan(level, house);
+                }
+                registry.findVillage(village.id()).ifPresent(left -> net.villagercivilization.settlement.Villages.dissolve(registry, left));
+                net.villagercivilization.request.Requests.expire(registry, now);
+                villager.discard();
+                player.discard();
+            }
+            helper.succeed();
+        });
+    }
+
     /** Dois amigos se casam e moram juntos; o filho nasce enquanto há cama, com sobrenome, pais e casa. */
     @GameTest(maxTicks = 120)
     public void familyGrowsWhileThereAreBeds(GameTestHelper helper) {
@@ -166,7 +293,7 @@ public class HousingGameTest {
             Villager second = villager(helper, 4.5, 5.5, Gender.FEMALE);
             CitizenProfile a = Citizens.resolve(level, first);
             CitizenProfile b = Citizens.resolve(level, second);
-            helper.assertTrue(Housing.settle(level, first), "o primeiro acha casa");
+            helper.assertTrue(Housing.moveIn(registry, a, house), "o primeiro recebe a casa");
 
             // Dois homens não se casam, por mais amigos que sejam.
             Villager other = villager(helper, 5.5, 4.5, Gender.MALE);

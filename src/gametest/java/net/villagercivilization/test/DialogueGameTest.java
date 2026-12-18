@@ -1,6 +1,7 @@
 package net.villagercivilization.test;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -78,8 +79,9 @@ public class DialogueGameTest {
 
             // O livro de diálogos veio do pacote de dados, e ao hostil ele dá a fala de hostil.
             helper.assertTrue(net.villagercivilization.social.DialogueBook.all().size() > 80, "o livro de diálogos foi lido");
-            helper.assertValueEqual(net.villagercivilization.social.DialogueBook.entry(net.villagercivilization.social.DialogueBook.all(),
-                    Dialogue.facts(player, level, citizen), new java.util.Random(1)).id(), "hostile_greeting", "a fala que abre a conversa com o hostil");
+            Integer worst = net.villagercivilization.social.DialogueBook.entry(net.villagercivilization.social.DialogueBook.all(),
+                    Dialogue.facts(player, level, citizen), new java.util.Random(1)).when().opinionMax();
+            helper.assertTrue(worst != null && worst <= -25, "a fala que abre a conversa com o hostil é de hostil");
             // Grosseria sempre pesa; o pedido de desculpas rende um pouco, uma vez por dia.
             helper.assertValueEqual(Dialogue.affinity(player, level, citizen, -3), -3, "a grosseria");
             // (o esquentado não aceita desculpa nenhuma; os outros cedem um pouco, uma vez por dia)
@@ -154,6 +156,91 @@ public class DialogueGameTest {
             helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 1, "a esmeralda do amigo próximo");
         }
         player.discard();
+        helper.succeed();
+    }
+
+    /** Quem ouve que a vila não conhece nenhuma outra pode se oferecer para procurar: o pedido de descoberta já sai aceito. */
+    @GameTest
+    public void theLonelyVillageAsksForNeighbors(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.villagercivilization.persistence.CitizenRegistry registry = net.villagercivilization.persistence.CitizenRegistry.get(level.getServer());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos marker = helper.absolutePos(new BlockPos(2, 1, 2));
+        player.setPos(marker.getX() + 0.5, marker.getY(), marker.getZ() + 1.5);
+        long now = level.getGameTime();
+        net.villagercivilization.settlement.VillageData village = net.villagercivilization.settlement.Villages.found(level, marker, player, "").village();
+        helper.assertTrue(village != null, "a vila é fundada");
+        net.minecraft.world.entity.npc.villager.Villager villager = HousingGameTest.villager(helper, 2.5, 3.5, null);
+        try {
+            net.villagercivilization.settlement.Villages.assign(level, villager, false);
+            net.villagercivilization.citizen.CitizenProfile citizen = net.villagercivilization.citizen.Citizens.resolve(level, villager);
+            helper.assertTrue(Dialogue.facts(player, level, citizen).village().contains("knows_none"), "a vila não conhece nenhuma outra");
+            helper.assertTrue(!Dialogue.facts(player, level, citizen).village().contains("player_task"), "e o jogador não lhe deve nada");
+
+            Dialogue.seekVillages(player, level, citizen);
+            net.villagercivilization.request.RequestData request = net.villagercivilization.request.Requests.active(registry, village).stream()
+                    .filter(found -> found.kind() == net.villagercivilization.request.RequestData.Kind.DISCOVER).findFirst().orElse(null);
+            helper.assertTrue(request != null, "a vila abre o pedido de descoberta");
+            helper.assertTrue(request.acceptedBy().filter(player.getUUID()::equals).isPresent(), "já aceito por quem se ofereceu");
+            helper.assertTrue(Dialogue.facts(player, level, citizen).village().contains("player_task"), "agora ele tem um pedido da vila");
+            Dialogue.seekVillages(player, level, citizen);
+            helper.assertValueEqual(net.villagercivilization.request.Requests.active(registry, village).size(), 1, "oferecer-se de novo não abre outro");
+            Dialogue.deliverTasks(player, level, citizen);
+            helper.assertValueEqual(request.state(), net.villagercivilization.request.RequestData.State.ACCEPTED, "sem vila encontrada, nada é pago");
+
+            // A ficha da criança mostra brincadeira, não o passatempo de adulto.
+            net.villagercivilization.network.CitizenSheetPayload adult = net.villagercivilization.network.CitizenSheetPayload.of(
+                    citizen, villager.getId(), player.getUUID(), now, registry);
+            helper.assertValueEqual(adult.favoriteActivity(), citizen.favoriteActivity(), "o adulto mostra o passatempo dele");
+            long childhood = citizen.birthTime() + 8 * net.villagercivilization.citizen.CitizenProfile.TICKS_PER_YEAR;
+            net.villagercivilization.network.CitizenSheetPayload child = net.villagercivilization.network.CitizenSheetPayload.of(
+                    citizen, villager.getId(), player.getUUID(), childhood, registry);
+            helper.assertTrue(child.favoriteActivity().startsWith("child_"), "aos oito anos, o passatempo era brincar");
+        } finally {
+            registry.findVillage(village.id()).ifPresent(left -> net.villagercivilization.settlement.Villages.dissolve(registry, left));
+            net.villagercivilization.request.Requests.expire(registry, now);
+            villager.discard();
+            player.discard();
+        }
+        helper.succeed();
+    }
+
+    /** Com a ficha ou a conversa aberta o aldeão fica parado; fechada a tela, ou longe o jogador, ele é solto. */
+    @GameTest
+    public void theCitizenWaitsWhileTalking(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.world.entity.npc.villager.Villager villager = HousingGameTest.villager(helper, 2.5, 2.5, null);
+        try {
+            BlockPos here = helper.absolutePos(new BlockPos(2, 1, 2));
+            player.setPos(here.getX() + 2.5, here.getY(), here.getZ() + 0.5);
+            Dialogue.hold(player, villager, level.getGameTime());
+            villager.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                    new net.minecraft.world.entity.ai.memory.WalkTarget(here.offset(6, 0, 6), 0.5f, 1));
+            villager.setDeltaMovement(0.3, 0.0, 0.3);
+            Dialogue.tick(level);
+            helper.assertTrue(Dialogue.held(villager), "o aldeão espera o jogador");
+            helper.assertTrue(villager.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).isEmpty(), "ele desiste de onde ia");
+            helper.assertTrue(villager.getDeltaMovement().horizontalDistanceSqr() == 0.0, "e para de andar");
+
+            // Outro jogador não o solta; quem o prendia, sim.
+            ServerPlayer other = helper.makeMockServerPlayerInLevel();
+            Dialogue.release(other, villager);
+            helper.assertTrue(Dialogue.held(villager), "outro jogador não solta o aldeão");
+            other.discard();
+            Dialogue.release(player, villager);
+            helper.assertTrue(!Dialogue.held(villager), "fechar a tela solta o aldeão");
+
+            // Se o jogador vai embora sem fechar nada, o aldeão não fica esperando para sempre.
+            Dialogue.hold(player, villager, level.getGameTime());
+            player.setPos(here.getX() + 40.5, here.getY(), here.getZ() + 0.5);
+            Dialogue.tick(level);
+            helper.assertTrue(!Dialogue.held(villager), "longe o jogador, o aldeão segue a vida");
+        } finally {
+            villager.discard();
+            player.discard();
+            Dialogue.clear();
+        }
         helper.succeed();
     }
 

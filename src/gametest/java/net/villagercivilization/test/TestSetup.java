@@ -12,5 +12,6 @@ public class TestSetup implements ModInitializer {
     @Override
     public void onInitialize() {
         Villages.automatic = false;
+        net.villagercivilization.request.Requests.housingRequests = false;
     }
 }

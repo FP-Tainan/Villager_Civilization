@@ -87,7 +87,6 @@ public final class VillageContent {
         FabricDefaultAttributeRegistry.register(VILLAGE_GUARD, VillageGuardEntity.attributes());
         VillagePieces.init();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
-            output.accept(HOUSE_REGISTER_ITEM);
             output.accept(HOUSE_INVITATION);
             output.accept(VILLAGE_MARKER_ITEM);
             output.accept(REQUEST_BOARD_ITEM);

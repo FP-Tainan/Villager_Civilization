@@ -54,6 +54,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_LEVEL_TICK.register(Conversations::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Housing::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Villages::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.social.Dialogue::tick);
         ServerTickEvents.END_LEVEL_TICK.register(Requests::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.intrigue.Intrigues::tick);
         ServerTickEvents.END_LEVEL_TICK.register(net.villagercivilization.economy.Economy::tick);
@@ -64,6 +65,7 @@ public final class CitizenEvents {
         ServerTickEvents.END_SERVER_TICK.register(Villages::tickPlayers);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Conversations.clear();
+            net.villagercivilization.social.Dialogue.clear();
             Villages.clear();
         });
 
@@ -76,6 +78,17 @@ public final class CitizenEvents {
         ServerLivingEntityEvents.AFTER_DEATH.register(CitizenEvents::afterDeath);
 
         UseEntityCallback.EVENT.register(CitizenEvents::interact);
+        // A escritura usada numa cama lavra a escritura da casa (e não deita o jogador).
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((user, world, hand, hit) -> {
+            net.minecraft.world.level.block.state.BlockState state = world.getBlockState(hit.getBlockPos());
+            if (!Invitations.isInvitation(user.getItemInHand(hand)) || !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
+                return InteractionResult.PASS;
+            }
+            if (world instanceof ServerLevel level && user instanceof ServerPlayer player) {
+                Invitations.useOnBed(player, level, hit.getBlockPos(), state, user.getItemInHand(hand));
+            }
+            return InteractionResult.SUCCESS;
+        });
     }
 
     private static void afterDeath(LivingEntity entity, DamageSource source) {

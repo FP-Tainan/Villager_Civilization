@@ -114,7 +114,7 @@ public final class VillageStock {
     public int food() {
         int total = 0;
         for (Map.Entry<String, Integer> entry : items.entrySet()) {
-            if (FOODS.contains(entry.getKey())) {
+            if (Foods.is(entry.getKey())) {
                 total += entry.getValue();
             }
         }
@@ -127,13 +127,13 @@ public final class VillageStock {
      */
     public String eat(List<String> favorites) {
         for (String favorite : favorites) {
-            if (FOODS.contains(favorite) && take(favorite, 1) == 1) {
+            if (Foods.is(favorite) && take(favorite, 1) == 1) {
                 return favorite;
             }
         }
         String best = null;
         for (Map.Entry<String, Integer> entry : items.entrySet()) {
-            if (FOODS.contains(entry.getKey()) && (best == null || entry.getValue() > items.get(best))) {
+            if (Foods.is(entry.getKey()) && (best == null || entry.getValue() > items.get(best))) {
                 best = entry.getKey();
             }
         }

@@ -24,17 +24,18 @@
       ]
     },
     "rumor_hearsay": {
+      "variants": 4,
       "responses_from": "common"
     },
     "rumor_mineshaft": {
       "entry": true,
       "priority": 3,
+      "variants": 3,
       "when": {
         "opinion_min": 10,
         "state": "near:mineshaft",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "where",
@@ -46,6 +47,7 @@
     "rumor_outpost": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:outpost",
@@ -62,6 +64,7 @@
     "rumor_ruined_portal": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:ruined_portal",
@@ -78,6 +81,7 @@
     "rumor_shipwreck": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:shipwreck",
@@ -94,6 +98,7 @@
     "rumor_ancient_city": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:ancient_city",
@@ -110,6 +115,7 @@
     "rumor_trial_chambers": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:trial_chambers",
@@ -126,6 +132,7 @@
     "rumor_desert_pyramid": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:desert_pyramid",
@@ -142,6 +149,7 @@
     "rumor_jungle_temple": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:jungle_temple",
@@ -158,6 +166,7 @@
     "rumor_ocean_monument": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:ocean_monument",
@@ -174,6 +183,7 @@
     "rumor_swamp_hut": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:swamp_hut",
@@ -190,6 +200,7 @@
     "rumor_igloo": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:igloo",
@@ -206,6 +217,7 @@
     "rumor_trail_ruins": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:trail_ruins",
@@ -222,6 +234,7 @@
     "rumor_stronghold": {
       "entry": true,
       "priority": 3,
+      "variants": 2,
       "when": {
         "opinion_min": 10,
         "state": "near:stronghold",
@@ -238,12 +251,12 @@
     "rumor_thefts": {
       "entry": true,
       "priority": 6,
+      "variants": 9,
       "when": {
         "opinion_min": 0,
         "state": "thefts",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "suspect",
@@ -266,11 +279,13 @@
       ]
     },
     "rumor_thefts_help": {
+      "variants": 3,
       "responses_from": "common"
     },
     "rumor_quiet": {
       "entry": true,
       "priority": 5,
+      "variants": 7,
       "when": {
         "opinion_min": 0,
         "state": "quieted_by_player",
@@ -281,11 +296,11 @@
     "thief_greeting": {
       "entry": true,
       "priority": 9,
+      "variants": 5,
       "when": {
         "state": "thief_fresh",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "accuse",
@@ -309,14 +324,15 @@
     "thief_relapse": {
       "entry": true,
       "priority": 9,
+      "variants": 5,
       "when": {
         "state": "thief_relapsed",
         "adult": true
       },
-      "variants": 2,
       "responses_from": "thief_greeting"
     },
     "thief_accused": {
+      "variants": 4,
       "responses": [
         {
           "id": "persuade",
@@ -363,11 +379,11 @@
     "thief_quiet": {
       "entry": true,
       "priority": 6,
+      "variants": 5,
       "when": {
         "state": "thief_quiet",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "sword",
@@ -383,12 +399,12 @@
     "heist_owner_sold": {
       "entry": true,
       "priority": 9,
+      "variants": 5,
       "when": {
         "opinion_min": -24,
         "state": "heist_owner_sold",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "return",
@@ -421,18 +437,20 @@
     "heist_owner_bandits": {
       "entry": true,
       "priority": 9,
+      "variants": 5,
       "when": {
         "opinion_min": -24,
         "state": "heist_owner_bandits",
         "adult": true
       },
-      "variants": 2,
       "responses_from": "heist_owner_sold"
     },
     "heist_reward": {
+      "variants": 3,
       "responses_from": "heist_owner_sold"
     },
     "heist_owner_after": {
+      "variants": 4,
       "responses": [
         {
           "id": "return",
@@ -460,12 +478,12 @@
     "heist_news": {
       "entry": true,
       "priority": 5,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "heist_news",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "where",
@@ -480,17 +498,18 @@
       "responses_from": "common"
     },
     "heist_news_help": {
+      "variants": 3,
       "responses_from": "common"
     },
     "heist_holder": {
       "entry": true,
       "priority": 9,
+      "variants": 5,
       "when": {
         "opinion_min": -24,
         "state": "heist_holder",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "buy",
@@ -519,6 +538,7 @@
       ]
     },
     "work_offer": {
+      "variants": 7,
       "responses": [
         {
           "id": "accept",
@@ -538,12 +558,12 @@
     "event_birth": {
       "entry": true,
       "priority": 6,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "birth",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "congrats",
@@ -560,12 +580,12 @@
     "event_wedding": {
       "entry": true,
       "priority": 6,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "wedding",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "nice",
@@ -582,12 +602,12 @@
     "event_death": {
       "entry": true,
       "priority": 6,
+      "variants": 5,
       "when": {
         "opinion_min": 0,
         "state": "death",
         "adult": true
       },
-      "variants": 2,
       "responses": [
         {
           "id": "sorry",
@@ -603,9 +623,611 @@
       "responses_from": "common"
     },
     "event_cheer": {
+      "variants": 4,
       "responses_from": "common"
     },
     "event_mourn": {
+      "variants": 4,
+      "responses_from": "common"
+    },
+    "d_quiet_farmer": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "quieted_by_player",
+        "profession": [
+          "minecraft:farmer"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quiet_guard": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "quieted_by_player",
+        "profession": [
+          "villagercivilization:village_guard"
+        ],
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quiet_cautious": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "state": "quieted_by_player",
+        "trait": "cautious",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "d_quiet_friend": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 50,
+        "state": "quieted_by_player",
+        "adult": true
+      },
+      "responses_from": "generic"
+    },
+    "e_birth_cleric": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "birth",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses": [
+        {
+          "id": "congrats",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_birth_lazy": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "birth",
+        "trait": "lazy"
+      },
+      "responses": [
+        {
+          "id": "congrats",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_birth_friendly": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "birth",
+        "trait": "friendly"
+      },
+      "responses": [
+        {
+          "id": "congrats",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "news"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_wedding_cleric": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "wedding",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses": [
+        {
+          "id": "nice",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "gossip"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_wedding_married": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "wedding",
+        "married": true
+      },
+      "responses": [
+        {
+          "id": "nice",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "gossip"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_wedding_shy": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "wedding",
+        "trait": "shy"
+      },
+      "responses": [
+        {
+          "id": "nice",
+          "next": "event_cheer",
+          "affinity": 1
+        },
+        {
+          "id": "more",
+          "action": "gossip"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_death_cowardly": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "death",
+        "trait": "cowardly"
+      },
+      "responses": [
+        {
+          "id": "sorry",
+          "next": "event_mourn",
+          "affinity": 1
+        },
+        {
+          "id": "talk",
+          "next": "event_mourn",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_death_cleric": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "death",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses": [
+        {
+          "id": "sorry",
+          "next": "event_mourn",
+          "affinity": 1
+        },
+        {
+          "id": "talk",
+          "next": "event_mourn",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_death_calm": {
+      "entry": true,
+      "priority": 6,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "death",
+        "trait": "calm"
+      },
+      "responses": [
+        {
+          "id": "sorry",
+          "next": "event_mourn",
+          "affinity": 1
+        },
+        {
+          "id": "talk",
+          "next": "event_mourn",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_death_friend": {
+      "entry": true,
+      "priority": 7,
+      "when": {
+        "opinion_min": 50,
+        "adult": true,
+        "state": "death"
+      },
+      "responses": [
+        {
+          "id": "sorry",
+          "next": "event_mourn",
+          "affinity": 1
+        },
+        {
+          "id": "talk",
+          "next": "event_mourn",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_thief_fresh_lazy": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "adult": true,
+        "state": "thief_fresh",
+        "trait": "lazy"
+      },
+      "responses_from": "thief_greeting"
+    },
+    "e_thief_fresh_cowardly": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "adult": true,
+        "state": "thief_fresh",
+        "trait": "cowardly"
+      },
+      "responses_from": "thief_greeting"
+    },
+    "e_thief_fresh_friendly": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "adult": true,
+        "state": "thief_fresh",
+        "trait": "friendly"
+      },
+      "responses_from": "thief_greeting"
+    },
+    "e_thief_relapsed_humble": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "adult": true,
+        "state": "thief_relapsed",
+        "trait": "humble"
+      },
+      "responses_from": "thief_greeting"
+    },
+    "e_thief_relapsed_short_tempered": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "adult": true,
+        "state": "thief_relapsed",
+        "trait": "short_tempered"
+      },
+      "responses_from": "thief_greeting"
+    },
+    "e_thief_quiet_cautious": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "adult": true,
+        "state": "thief_quiet",
+        "trait": "cautious"
+      },
+      "responses_from": "generic"
+    },
+    "e_thefts_farmer": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "thefts",
+        "profession": [
+          "minecraft:farmer"
+        ]
+      },
+      "responses_from": "rumor_thefts"
+    },
+    "e_thefts_guard": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "thefts",
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses_from": "rumor_thefts"
+    },
+    "e_thefts_cleric": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "thefts",
+        "profession": [
+          "minecraft:cleric"
+        ]
+      },
+      "responses_from": "rumor_thefts"
+    },
+    "e_thefts_cowardly": {
+      "entry": true,
+      "priority": 5,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "thefts",
+        "trait": "cowardly"
+      },
+      "responses_from": "rumor_thefts"
+    },
+    "e_thefts_short_tempered": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "thefts",
+        "trait": "short_tempered"
+      },
+      "responses_from": "rumor_thefts"
+    },
+    "e_heist_news_guard": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "heist_news",
+        "profession": [
+          "villagercivilization:village_guard"
+        ]
+      },
+      "responses": [
+        {
+          "id": "help",
+          "next": "heist_news_help",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_heist_news_smith": {
+      "entry": true,
+      "priority": 6,
+      "variants": 2,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "heist_news",
+        "profession": [
+          "minecraft:armorer",
+          "minecraft:weaponsmith",
+          "minecraft:toolsmith"
+        ]
+      },
+      "responses": [
+        {
+          "id": "help",
+          "next": "heist_news_help",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_heist_news_curious": {
+      "entry": true,
+      "priority": 5,
+      "when": {
+        "opinion_min": 0,
+        "adult": true,
+        "state": "heist_news",
+        "trait": "curious"
+      },
+      "responses": [
+        {
+          "id": "help",
+          "next": "heist_news_help",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "e_heist_holder_friendly": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_holder",
+        "trait": "friendly"
+      },
+      "responses_from": "heist_holder"
+    },
+    "e_heist_holder_short_tempered": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_holder",
+        "trait": "short_tempered"
+      },
+      "responses_from": "heist_holder"
+    },
+    "e_heist_sold_short_tempered": {
+      "entry": true,
+      "priority": 9,
+      "variants": 2,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_owner_sold",
+        "trait": "short_tempered"
+      },
+      "responses_from": "heist_owner_sold"
+    },
+    "e_heist_sold_calm": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_owner_sold",
+        "trait": "calm"
+      },
+      "responses_from": "heist_owner_sold"
+    },
+    "e_heist_bandits_cowardly": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_owner_bandits",
+        "trait": "cowardly"
+      },
+      "responses_from": "heist_owner_sold"
+    },
+    "e_heist_bandits_brave": {
+      "entry": true,
+      "priority": 9,
+      "when": {
+        "opinion_min": -24,
+        "adult": true,
+        "state": "heist_owner_bandits",
+        "trait": "brave"
+      },
+      "responses_from": "heist_owner_sold"
+    },
+    "discover_offer": {
+      "responses": [
+        {
+          "id": "seek",
+          "action": "request:discover",
+          "affinity": 1
+        },
+        {
+          "id": "later",
+          "next": "hub"
+        },
+        {
+          "id": "bye",
+          "action": "close"
+        }
+      ]
+    },
+    "alone_greeting": {
+      "entry": true,
+      "priority": 4,
+      "variants": 3,
+      "when": {
+        "opinion_min": 0,
+        "state": "knows_none",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "seek",
+          "action": "request:discover",
+          "affinity": 1
+        }
+      ],
+      "responses_from": "common"
+    },
+    "task_check": {
+      "entry": true,
+      "priority": 8,
+      "variants": 3,
+      "when": {
+        "opinion_min": -24,
+        "state": "player_task",
+        "adult": true
+      },
+      "responses": [
+        {
+          "id": "done",
+          "action": "request:deliver"
+        },
+        {
+          "id": "not_yet",
+          "next": "task_wait"
+        }
+      ],
+      "responses_from": "common"
+    },
+    "task_wait": {
       "responses_from": "common"
     }
   }

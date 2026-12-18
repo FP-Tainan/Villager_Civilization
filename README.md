@@ -13,7 +13,8 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   da entidade: a entidade só guarda o UUID lógico.
 - **Ficha.** Olhe para um aldeão e aperte **V** (a tecla pode ser trocada nos controles do jogo). A mesma
   tecla fecha a ficha.
-- **Conversa.** O botão **Conversar** da ficha abre a conversa: o aldeão fala e você escolhe uma
+- **Conversa.** Com a ficha ou a conversa aberta o aldeão fica parado, olhando para você, e volta a andar
+  quando a tela fecha. São mais de 1.300 falas de aldeão e 400 respostas suas, em português e inglês. O botão **Conversar** da ficha abre a conversa: o aldeão fala e você escolhe uma
   resposta, que leva a outra fala, faz uma pergunta ou encerra. A fala que abre a conversa sai do que ele
   é e do momento: o primeiro encontro, o ofício (lavrador, ferreiro, bibliotecário, cartógrafo, clérigo,
   pescador, pastor, açougueiro, flecheiro, pedreiro, coureiro, guarda), o jeito dele, a opinião sobre
@@ -67,17 +68,19 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   que conhece. Quem só ouviu falar sente um quarto (-7 por uma agressão), e a notícia chega com atraso.
 - **Presentes.** Agachado, com comida na mão, clique num cidadão: a comida preferida dele vale +5,
   outra comida vale +2. Um presente por dia de jogo para cada cidadão.
-- **Residências.** O bloco **Registro de Residência** (8 tábuas em volta de um papel), posto dentro de
-  uma construção, registra-a como casa. A casa é medida por dentro: precisa ser fechada, ter cama, porta,
-  chão livre e iluminação; baú ou barril melhora a qualidade. Cada cama abriga um morador. Clique no bloco
-  para abrir o registro da casa. As casas das vilas geradas são reconhecidas sozinhas, pela cama do aldeão.
-- **Moradores.** Quem não tem casa procura uma: a da cama que já usa, a do cônjuge ou dos pais, ou a
-  casa registrada com vaga mais próxima (até 48 blocos). Casa que deixa de valer desabriga os moradores.
-- **Cama da casa.** O morador de uma casa registrada recebe uma cama dela e passa a dormir lá.
-- **Convite.** O **Convite de Residência** (papel + esmeralda) é ligado a uma casa clicando no Registro
-  dela e depois entregue a um cidadão. Ele aceita se é amigável com você (+25), se a casa fica a até 128
-  blocos, se cabe a família toda (cônjuge e filhos crianças) e se a casa nova não é pior que a atual.
-  Aceito, a família inteira se muda de uma vez.
+- **Escritura.** A **Escritura de Residência** (papel + esmeralda), usada numa cama, registra a casa em
+  seu nome. A casa é medida por dentro: precisa ser fechada, ter cama, porta, chão livre e iluminação; baú
+  ou barril melhora a qualidade. Cada cama abriga um morador. Usada de novo na mesma casa, a escritura
+  abre o registro dela. As casas das vilas geradas são reconhecidas sozinhas, pela cama do aldeão.
+- **Só mora quem recebe a escritura.** Entregue a escritura a um cidadão: ele aceita se é amigável com
+  você (+25), se a casa fica a até 128 blocos, se cabe a família toda (cônjuge e filhos crianças) e se a
+  casa nova não é pior que a atual. Aceito, a família inteira se muda de uma vez. Na casa com escritura
+  ninguém entra por conta própria nem toma uma cama: as camas ficam guardadas para os moradores. Quem não
+  tem casa procura a da cama que já usa ou a do cônjuge ou dos pais.
+- **Uma cama, uma casa.** Duas casas nunca dividem cama: a casa registrada antes de ficar pronta e
+  reconhecida depois pela cama é uma casa só, e o painel da vila conta só as casas que valem.
+- **Bloco antigo.** O Registro de Residência das versões anteriores continua funcionando nos mundos que
+  já o têm, mas não tem mais receita.
 - **Famílias.** Um homem e uma mulher, adultos e solteiros, que ficam amigos (amizade 15) se casam, passam a ter o mesmo
   sobrenome e a morar juntos. Um filho só nasce de um casal e só se a casa tem cama sobrando; a criança
   já nasce com sobrenome, pais anotados e casa. Quando o jogo a faz crescer, ela vira adulta no registro.
@@ -92,6 +95,15 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   marco dissolve a vila fundada.
 - **Reputação comunitária e expulsão.** A vila pensa de você a média do que os moradores pensam. Se a média
   é hostil (-25 ou menos), você é avisado ao entrar e os guardas da vila o atacam enquanto estiver no território.
+- **Pedidos de todo tipo.** Quem não tem ofício pede a comida de que gosta ou coisas para a casa (tochas,
+  tábuas, lã, baú). A vila com gente sem casa pede uma **casa nova**: construa, lavre a escritura, e quem
+  pediu se muda para ela. A vila que não conhece nenhuma outra aceita, na conversa, que você vá **procurar
+  vilas**. Todo pedido aceito pode ser entregue na conversa ("Está cumprido") ou no quadro.
+- **Outros mods.** Todo item de outro mod que o jogo trata como comida vale como comida para a vila, e pode
+  ser o prato preferido de um aldeão. Com mods de plantação (pelas tags comuns, como o Farms and Crops), o
+  lavrador pede colheitas e sementes, o pescador peixes e o açougueiro carnes de lá. Com o Wild Animals, o
+  guarda pede que feras sejam afastadas da vila, e o coureiro e o açougueiro pedem caça.
+- **Criança brinca.** Na ficha da criança o passatempo é uma brincadeira; o de adulto aparece quando ela cresce.
 - **Quadro de Pedidos.** O bloco **Quadro de Pedidos** (tábuas, papel e graveto), dentro de uma vila, mostra
   o que os moradores dela estão pedindo; as vilas geradas já vêm com um, ao lado do marco. Cada morador pede o
   que o ofício dele gasta (o bibliotecário, papel e cana; o ferreiro, ferro e carvão; o guarda, abates de
@@ -161,7 +173,7 @@ sociedades. O plano completo está em [Villager_Civilization_Projeto.pdf](Villag
   20% de desconto entre aliados e dentro do mesmo reino. A carga que vai por estrada sem patrulha pode ser
   roubada. `/vc trade` mostra o que a vila quer e as cargas em viagem; `/vc kingdom` mostra o reino.
 - **Mapa territorial.** O botão **Mapa** do painel da vila (ou `/vc map`) abre o mapa do que a vila
-  conhece: as vilas, cada uma com o território na cor do reino, as terras livres em cinza, as estradas, as
+  conhece: as vilas, cada uma com o território na cor do reino, a área das vilas sem reino em cinza, as estradas, as
   ligações por mar e onde você está. Uma vila que a sua não conhece não aparece. O fundo é o chão em volta, nas cores dos mapas do jogo; o que o
   servidor não tem carregado fica em branco.
 - **Configuração.** `config/villagercivilization.json` é criado na primeira vez, com: a população que funda
@@ -240,7 +252,7 @@ Codex Arcanum, do mesmo autor, onde são um porte do Witchery de Emoniph.
 
 ## Testes e desempenho
 
-`./gradlew build` roda os testes de unidade e 33 testes de jogo num servidor dedicado de teste. O plano de
+`./gradlew build` roda os testes de unidade e 37 testes de jogo num servidor dedicado de teste. O plano de
 testes do documento (seção 13) está coberto assim:
 
 | Item do plano | Onde |

@@ -59,10 +59,11 @@ class DialogueBookTest {
         for (int n = 0; n < 200; n++) {
             grudge.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true, Set.of(), Set.of("attack_villager")), random).id());
             clean.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).id());
-            assertEquals("ruler_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", 10, false, true, Set.of("is_ruler"), Set.of()), random).id());
+            assertEquals("is_ruler", DialogueBook.entry(BOOK, facts("minecraft:farmer", 10, false, true, Set.of("is_ruler"), Set.of()), random).when().village());
         }
-        assertEquals(Set.of("crime_assault", "hostile_greeting"), grudge);
-        assertEquals(Set.of("hostile_greeting"), clean);
+        assertTrue(grudge.contains("crime_assault") && grudge.contains("hostile_greeting"), grudge.toString());
+        assertTrue(clean.contains("hostile_greeting"), clean.toString());
+        assertTrue(clean.stream().allMatch(id -> BOOK.get(id).when().remembers() == null), clean.toString());
         // Depois do pedido de desculpas a conversa continua nas respostas de quem foi acusado.
         List<String> answers = DialogueBook.responses(BOOK, BOOK.get("crime_assault"),
                 facts("minecraft:farmer", -40, false, true)).stream().map(DialogueBook.Response::id).toList();
@@ -112,15 +113,18 @@ class DialogueBookTest {
     void theRightLineOpensTheConversation() {
         Random random = new Random(7);
         for (int n = 0; n < 50; n++) {
-            assertEquals("first_meeting", DialogueBook.entry(BOOK, facts("minecraft:librarian", 0, true, true), random).id());
-            assertEquals("hostile_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).id());
-            assertEquals("enemy_greeting", DialogueBook.entry(BOOK, facts("minecraft:farmer", -90, true, true), random).id());
-            assertEquals("child_greeting", DialogueBook.entry(BOOK, facts("minecraft:none", 0, true, false), random).id());
-            assertEquals("guard_greeting", DialogueBook.entry(BOOK, facts("villagercivilization:village_guard", 0, true, true), random).id());
+            assertEquals(Boolean.TRUE, DialogueBook.entry(BOOK, facts("minecraft:librarian", 0, true, true), random).when().firstMeeting());
+            DialogueBook.Conditions hostile = DialogueBook.entry(BOOK, facts("minecraft:farmer", -40, false, true), random).when();
+            assertTrue(hostile.opinionMax() != null && hostile.opinionMax() <= -25 && hostile.opinionMin() >= -74, hostile.toString());
+            DialogueBook.Conditions enemy = DialogueBook.entry(BOOK, facts("minecraft:farmer", -90, true, true), random).when();
+            assertTrue(enemy.opinionMax() != null && enemy.opinionMax() <= -75, enemy.toString());
+            assertEquals(Boolean.FALSE, DialogueBook.entry(BOOK, facts("minecraft:none", 0, true, false), random).when().adult());
+            assertEquals(List.of("villagercivilization:village_guard"),
+                    DialogueBook.entry(BOOK, facts("villagercivilization:village_guard", 0, true, true), random).when().profession());
         }
         // Um lavrador conhecido: às vezes fala do ofício, às vezes da hora, nunca do ofício dos outros.
         Set<String> seen = new TreeSet<>();
-        for (int n = 0; n < 400; n++) {
+        for (int n = 0; n < 3000; n++) {
             seen.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 10, false, true), random).id());
         }
         assertTrue(seen.contains("farmer_greeting"), seen.toString());
@@ -136,13 +140,14 @@ class DialogueBookTest {
         Random random = new Random(3);
         Set<String> plain = new TreeSet<>();
         Set<String> mine = new TreeSet<>();
-        for (int n = 0; n < 600; n++) {
+        for (int n = 0; n < 3000; n++) {
             plain.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 30, false, true), random).id());
             mine.add(DialogueBook.entry(BOOK, facts("minecraft:farmer", 30, false, true, Set.of("near:mineshaft"), Set.of()), random).id());
-            assertEquals("thief_greeting", DialogueBook.entry(BOOK, facts("minecraft:nitwit", 0, false, true, Set.of("is_thief", "thief_fresh"), Set.of()), random).id());
-            assertEquals("heist_holder", DialogueBook.entry(BOOK, facts("minecraft:farmer", 0, false, true, Set.of("heist_holder"), Set.of()), random).id());
+            assertEquals("thief_fresh", DialogueBook.entry(BOOK, facts("minecraft:nitwit", 0, false, true, Set.of("is_thief", "thief_fresh"), Set.of()), random).when().village());
+            assertEquals("heist_holder", DialogueBook.entry(BOOK, facts("minecraft:farmer", 0, false, true, Set.of("heist_holder"), Set.of()), random).when().village());
         }
-        assertTrue(plain.stream().noneMatch(id -> id.startsWith("rumor_") && !id.equals("rumor_good_word")), plain.toString());
+        assertTrue(plain.stream().allMatch(id -> BOOK.get(id).when().village() == null), plain.toString());
+        assertTrue(mine.stream().allMatch(id -> BOOK.get(id).when().village() == null || BOOK.get(id).when().village().equals("near:mineshaft")), mine.toString());
         assertTrue(mine.contains("rumor_mineshaft"), mine.toString());
         assertFalse(mine.contains("rumor_outpost"), mine.toString());
         // O ferreiro só oferece "aqui está" a quem traz a peça; o ladrão só ouve conselho enquanto rouba.

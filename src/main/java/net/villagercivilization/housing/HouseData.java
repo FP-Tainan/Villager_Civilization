@@ -34,9 +34,9 @@ public final class HouseData {
     private final UUID id;
     private final int number;
     private final String dimension;
-    private final long anchor;
-    private final boolean registered;
-    private final Optional<UUID> owner;
+    private long anchor;
+    private boolean registered;
+    private Optional<UUID> owner;
     private HouseScan scan;
     private final List<UUID> residents;
     private long scannedAt;
@@ -74,6 +74,17 @@ public final class HouseData {
 
     public boolean registered() {
         return registered;
+    }
+
+    /** A casa reconhecida passa a ter escritura: fica registrada, em nome de quem a lavrou. */
+    public void claim(Optional<UUID> owner) {
+        this.registered = true;
+        this.owner = owner;
+    }
+
+    /** A âncora muda quando a cama que servia de âncora some e a casa ainda tem outra. */
+    public void setAnchor(long anchor) {
+        this.anchor = anchor;
     }
 
     /** O jogador que registrou a casa, se foi um jogador. */
